@@ -39,8 +39,8 @@ pub fn should_draw_colony_plan(campaign: &CampaignState) -> bool {
     !campaign.strategy.campaign_complete
 }
 
-pub fn mission_briefing_bounds() -> Rect {
-    Rect::new(878.0, 478.0, 362.0, 30.0)
+pub const fn mission_briefing_bounds() -> Rect {
+    Rect::new(878.0, 310.0, 362.0, 44.0)
 }
 
 pub fn character_event_card_bounds() -> Rect {

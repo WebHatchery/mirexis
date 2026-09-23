@@ -31,14 +31,14 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
         upgrades::draw_modal(campaign, mouse, actions);
         return;
     }
-    if let Some(focus) = operations_focus {
-        actions.clear();
-        super::focus::draw_modal(campaign, data, assets, visuals, focus, mouse, actions);
-        return;
-    }
     if salvage_open {
         actions.clear();
         salvage::draw_modal(campaign, mouse, actions);
+        return;
+    }
+    if let Some(focus) = operations_focus {
+        actions.clear();
+        super::focus::draw_modal(campaign, data, assets, visuals, focus, mouse, actions);
         return;
     }
     let panel = Rect::new(862.0, 74.0, 408.0, 608.0);
@@ -50,30 +50,6 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
             .with_header(42.0, Color::new(0.08, 0.105, 0.115, 1.0)),
         TextStyle::new(17.0, dark::TEXT),
     );
-    let resources = &campaign.colony.resources;
-    draw_ui_text_ex(
-        &format!(
-            "MATERIALS {:>3}  //  POWER {:>2}/{:>2}  //  FOOD {:>3}",
-            resources.materials,
-            campaign.colony.power_supply(),
-            campaign.colony.power_demand(),
-            resources.food
-        ),
-        878.0,
-        166.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
-    );
-    draw_ui_text_ex(
-        &format!(
-            "BIOMASS {:>2}  //  ALIEN COMPONENTS {:>2}",
-            resources.biomass, resources.alien_components
-        ),
-        878.0,
-        192.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
-    );
-    crate::field_notes_ui::draw_launcher(&campaign.colony_story, mouse, actions);
-    crate::memorial_ui::draw_launcher(campaign, mouse, actions);
     if campaign.first_hour.stage == crate::first_hour::FirstHourStage::MakeInvestment {
         crate::first_hour_investment_ui::draw(campaign, mouse, actions);
         return;
@@ -117,45 +93,44 @@ fn draw_operations_summary(
                 threat.operations_until, threat.strength
             ),
             878.0,
-            218.0,
+            144.0,
             TextStyle::new(15.0, dark::WARNING).params(),
         );
     } else {
         draw_ui_text_ex(
             "NO IMMINENT ASSAULT",
             878.0,
-            218.0,
+            144.0,
             TextStyle::new(15.0, dark::POSITIVE).params(),
         );
     }
-    if colony_button(
-        Rect::new(878.0, 232.0, 362.0, 38.0),
-        "VIEW STATUS · FACTIONS · PLAN",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::OpenOperationsFocus(
+    let choosing_path = (campaign.strategy.isolation_complete
+        && campaign.strategy.contact_protocol_id.is_empty())
+        || (campaign.strategy.escalation_operation_completed
+            && campaign.strategy.escalation_response_id.is_empty())
+        || (campaign.strategy.escalation_complete && campaign.strategy.mirexis_path_id.is_empty());
+    let offset = if choosing_path { -180.0 } else { 0.0 };
+    for (y, label, focus) in [
+        (
+            386.0,
+            "PREPARATION & RECORDS",
+            crate::ui_action::OperationsFocus::Preparation,
+        ),
+        (
+            442.0,
+            "COLONY STATUS",
             crate::ui_action::OperationsFocus::Status,
-        ));
+        ),
+    ] {
+        if colony_button(
+            Rect::new(878.0, y + offset, 362.0, 44.0),
+            label,
+            true,
+            mouse,
+        ) {
+            actions.push(UiAction::OpenOperationsFocus(focus));
+        }
     }
-    if colony_button(
-        Rect::new(878.0, 274.0, 362.0, 32.0),
-        "MANAGE ROSTER // TRAINING & GEAR",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::OpenRoster);
-    }
-    if colony_button(
-        Rect::new(878.0, 312.0, 176.0, 32.0),
-        &medical::treatment_button_label(campaign),
-        campaign.can_treat_first_injury(),
-        mouse,
-    ) {
-        actions.push(UiAction::TreatInjury);
-    }
-    upgrades::draw_launcher(campaign, mouse, actions);
-    salvage::draw_launcher(campaign, mouse, actions);
     pending_research
 }
 
@@ -309,8 +284,6 @@ fn draw_decision_panel(
     } else {
         None
     };
-    commons::draw(campaign, decision.is_none(), mouse, actions);
-    relay::draw(campaign, decision.is_none(), mouse, actions);
     if let Some(decision) = decision {
         crate::colony_decision_ui::draw_decision_dossier(decision, campaign, assets, visuals);
     } else {
@@ -324,15 +297,15 @@ fn draw_decision_panel(
                 "MISSION OFFERS"
             },
             878.0,
-            380.0,
+            178.0,
             TextStyle::new(15.0, dark::ACCENT).params(),
         );
-        crate::first_hour_investment_ui::draw_active_summary(campaign, vec2(1002.0, 380.0));
+        crate::first_hour_investment_ui::draw_active_summary(campaign, vec2(878.0, 370.0));
         for (index, mission) in campaign.strategy.mission_offers.iter().take(3).enumerate() {
             let selected = mission.id == campaign.strategy.selected_mission_id;
             let danger = crate::danger_rating::for_instance(mission, data);
             if colony_button(
-                Rect::new(878.0, 386.0 + index as f32 * 28.0, 362.0, 26.0),
+                Rect::new(878.0, 190.0 + index as f32 * 38.0, 362.0, 34.0),
                 &format!(
                     "{}{} // {}",
                     if selected { "> " } else { "" },
@@ -513,4 +486,46 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         choosing_mirexis,
         actions,
     );
+}
+
+/// Secondary colony work stays one tap away from mission selection.
+pub(super) fn draw_preparation(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
+    draw_surface_with_title(
+        Rect::new(862.0, 74.0, 408.0, 608.0),
+        Some("COLONY PREPARATION"),
+        &SurfaceStyle::new(Color::new(0.055, 0.07, 0.08, 1.0))
+            .with_border(1.0, dark::ACCENT)
+            .with_header(42.0, Color::new(0.08, 0.105, 0.115, 1.0)),
+        TextStyle::new(17.0, dark::TEXT),
+    );
+    crate::field_notes_ui::draw_launcher(&campaign.colony_story, mouse, actions);
+    crate::memorial_ui::draw_launcher(campaign, mouse, actions);
+    if colony_button(
+        Rect::new(878.0, 232.0, 362.0, 44.0),
+        "ROSTER // TRAINING & GEAR",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenRoster);
+    }
+    if colony_button(
+        Rect::new(878.0, 312.0, 176.0, 32.0),
+        &medical::treatment_button_label(campaign),
+        campaign.can_treat_first_injury(),
+        mouse,
+    ) {
+        actions.push(UiAction::TreatInjury);
+    }
+    upgrades::draw_launcher(campaign, mouse, actions);
+    commons::draw(campaign, true, mouse, actions);
+    relay::draw(campaign, true, mouse, actions);
+    salvage::draw_launcher(campaign, mouse, actions);
+    if colony_button(
+        Rect::new(878.0, 612.0, 362.0, 44.0),
+        "BACK TO OPERATIONS",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::CloseOperationsFocus);
+    }
 }

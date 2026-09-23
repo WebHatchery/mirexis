@@ -28,12 +28,6 @@ pub fn draw_available(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<U
     if pending == 0 {
         return;
     }
-    draw_ui_text_ex(
-        "FIELD DOCTRINES",
-        878.0,
-        516.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
-    );
     if super::colony_button(
         research_launcher_bounds(),
         &format!("COMPARE {pending} AVAILABLE DOCTRINES"),
@@ -56,6 +50,9 @@ pub fn draw_completed_summary(
         .iter()
         .filter(|research| research.completed)
         .count();
+    if completed == 0 {
+        return;
+    }
     if research_surface_visible {
         draw_ui_text_ex(
             &format!("{completed} FIELD DOCTRINES COMPLETED"),

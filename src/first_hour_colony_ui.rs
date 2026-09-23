@@ -4,8 +4,8 @@ use crate::first_hour::{FirstHourProgress, FirstHourStage};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, TextStyle};
 
-pub const OPERATIONS_BUTTON: Rect = Rect::new(1028.0, 22.0, 124.0, 28.0);
-pub const BRIEFING_BUTTON: Rect = Rect::new(878.0, 478.0, 362.0, 30.0);
+pub const OPERATIONS_BUTTON: Rect = crate::colony_header_ui::operations_bounds();
+pub const BRIEFING_BUTTON: Rect = crate::colony_ui::mission_briefing_bounds();
 pub const INVESTMENT_CHOICES: Rect = Rect::new(878.0, 348.0, 362.0, 212.0);
 
 pub fn draw_focus(

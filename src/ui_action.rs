@@ -29,6 +29,7 @@ pub enum RosterChoice {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OperationsFocus {
+    Preparation,
     Status,
     Research,
     CharacterEvent,

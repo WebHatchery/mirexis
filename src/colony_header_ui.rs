@@ -10,7 +10,7 @@ pub fn utility_bounds() -> Rect {
     Rect::new(1152.0, 18.0, 96.0, 36.0)
 }
 
-pub fn operations_bounds() -> Rect {
+pub const fn operations_bounds() -> Rect {
     Rect::new(404.0, 18.0, 132.0, 36.0)
 }
 

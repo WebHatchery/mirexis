@@ -13,11 +13,11 @@ fn mission_handoff_focus_moves_from_header_to_briefing_button() {
     let progress = progress(FirstHourStage::PrepareFirstOperation);
 
     let closed = focus_target(&progress, false, None).unwrap();
-    assert_eq!(closed.0, OPERATIONS_BUTTON);
+    assert_eq!(closed.0, mirexis::colony_header_ui::operations_bounds());
     assert_eq!(closed.1, "OPERATIONS");
 
     let open = focus_target(&progress, true, None).unwrap();
-    assert_eq!(open.0, BRIEFING_BUTTON);
+    assert_eq!(open.0, mirexis::colony_ui::mission_briefing_bounds());
     assert_eq!(open.1, "BRIEF SELECTED MISSION");
 }
 

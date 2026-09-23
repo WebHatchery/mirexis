@@ -31,7 +31,7 @@ with 96-pixel bars above and below; they confirm the layout's small labels need 
 | --- | --- | --- | --- |
 | Title | Start or resume a colony; the survey team and launch choices dominate. | **NEW OPERATION** and **CONTINUE** follow one short premise; overwriting a colony still requires confirmation. | Mission story belongs in briefing; phase and faction detail belongs in play. Settings has a separate labelled 56-pixel-high control. |
 | Colony exploration | Where to walk, inspect, or build; the colony map fills the play area. | Tap a route, facility, or Build plot; show the selected site's cost, power, and construction constraints beside confirmation. Keep urgent assault and power warnings visible. | History, save management, and detailed preparation open through labelled routes. Keep the map selectable beside an open inspector; visible zoom and return controls serve touch. |
-| Operations | Which mission or strategic choice to take; mission comparison is the main area when opened. | Select an offer and **BRIEF SELECTED MISSION** with rewards, threat, squad readiness, and food cost nearby. Pending events and branches get focused equal-choice views. | Archives and facility details move behind visible access. The colony map resumes dominance when Operations closes; touch can return without losing selection. |
+| Operations | Which mission or strategic choice to take; mission comparison is the main area when opened. | Select an offer and **BRIEF SELECTED MISSION** with rewards, threat, squad readiness, and food cost nearby. Pending events and branches get focused equal-choice views. | Mission offers and the larger briefing action lead the drawer; resources appear only in the colony header. PREPARATION & RECORDS opens roster, treatment, facilities, and archives; COLONY STATUS opens strategic detail. The colony map resumes dominance when Operations closes; touch can return without losing selection. |
 | Roster | Which preparation to inspect and commit for one colonist; a Training, Techniques, or Equipment comparison is dominant. | Inspect first, then commit with XP, material cost, effects, replacement, and locks next to that action. Selected loadout supports comparison. | Long and advanced collections paginate or scroll; a visible view selector and back control replace hover-only details. |
 | Gene Lab | Which mutation or treatment changes a selected colonist; the candidate comparison is dominant. | Inspect effects, biomass cost, complications, and irreversible changes before the explicit choice. | Unavailable branches and history stay in contextual detail; touch inspection and cancellation work without hover. |
 | Briefing | Whether to deploy this mission and squad; mission and selected squad dominate. | **DEPLOY SQUAD** sits with food cost, formation, threats, and eligibility. | Long intelligence and loadout detail open on selection. Guidance occupies allocated space; tap colonist and formation controls, then deploy or return. |
@@ -40,6 +40,23 @@ with 96-pixel bars above and below; they confirm the layout's small labels need 
 
 Each normal state should have no more than three strong attention regions: its dominant
 world or comparison, decision support, and the advancing action. Utilities remain quiet.
+
+### Operations review (23 September 2026)
+
+The tutorial uses the same bounds as the visible Operations and briefing controls.
+Reviewed `ui_first_hour_header`, `ui_first_hour_operations`, and
+`ui_operations_preparation` at 1280x720 and their `_1024` captures at 1024x768
+in `docs/verification/`; also reviewed Contact and the denser Escalation drawer.
+The header and briefing outlines follow their controls at both sizes, resources
+have one home, and mission actions precede secondary management. The completed
+research count stays hidden until there is a completed doctrine.
+
+The published preview was exercised with browser pointer clicks: Operations,
+Preparation & Records, Upgrades, return to Preparation, return to Operations,
+and the selected mission briefing. Capture processes exited normally. This
+checks visible click navigation, not physical touch. The 1024x768 captures still
+scale smaller labels and archive controls; the minimum touch/embedded viewport
+remains unaccepted as described above.
 
 ## What works now
 

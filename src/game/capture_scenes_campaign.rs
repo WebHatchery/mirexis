@@ -181,6 +181,11 @@ impl Game {
                 self.capture_research();
                 true
             }
+            "operations_preparation_1024" | "operations_preparation" => {
+                self.capture_research();
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Preparation);
+                true
+            }
             "operations_status" => {
                 self.capture_research();
                 self.operations_focus = Some(crate::ui_action::OperationsFocus::Status);
@@ -275,7 +280,12 @@ impl Game {
                 self.capture_first_hour_promise();
                 true
             }
-            "first_hour_operations" => {
+            "first_hour_header_1024" | "first_hour_header" => {
+                self.capture_first_hour_operations();
+                self.colony_operations_open = false;
+                true
+            }
+            "first_hour_operations_1024" | "first_hour_operations" => {
                 self.capture_first_hour_operations();
                 true
             }

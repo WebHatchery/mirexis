@@ -9,7 +9,7 @@ use crate::ui_widgets::button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface_with_title, SurfaceStyle, TextStyle};
 
-pub const SALVAGE_RECT: Rect = Rect::new(1064.0, 312.0, 176.0, 32.0);
+pub const SALVAGE_RECT: Rect = Rect::new(878.0, 386.0, 362.0, 38.0);
 
 pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
     if !campaign
