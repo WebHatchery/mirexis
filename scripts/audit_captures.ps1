@@ -30,7 +30,10 @@ $scenes = [regex]::Matches($sceneBlock.Groups['scenes'].Value, '"(?<scene>[^"]+)
 
 Add-Type -AssemblyName System.Drawing
 $expectedNames = @($scenes | ForEach-Object { "ui_$_.png" })
-$supplementalNames = @("ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png")
+$supplementalNames = @(
+    "ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png",
+    "ui_facility_upgrades_1024.png"
+)
 $actualFiles = @(Get-ChildItem $captureDir -Filter "ui_*.png" -File)
 $actualNames = @($actualFiles.Name)
 $missing = @($expectedNames | Where-Object { $_ -notin $actualNames })
@@ -146,7 +149,7 @@ $lines.Add("")
 $lines.Add("## Integrity summary")
 $lines.Add("")
 $lines.Add("- $($scenes.Count) manifest scenes and $($records.Count) canonical root PNG files; no scene is stored in a capture subfolder.")
-$lines.Add("- Canonical captures use the standard 1280 x 720 logical target; three supplemental native captures use a 1024 x 768 window.")
+$lines.Add("- Canonical captures use the standard 1280 x 720 logical target; $($supplementalNames.Count) supplemental native captures use a 1024 x 768 window.")
 $lines.Add("- The harness overwrites each canonical ``ui_<scene>.png`` file in place.")
 $lines.Add("- Tactical inspection covers default gameplay, movement routes, class targeting, valid shots, hazards, hostile intent, readable active effects, and the off-center zoom variant.")
 $lines.Add("- Colony inspection covers the default settlement, construction placement, damage, repair, and power loss.")
@@ -164,6 +167,7 @@ $lines.Add("- ``ui_intent.png``: inspected hostile intent names active status ef
 $lines.Add("- ``ui_colony.png``: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.")
 $lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, audio, title, deletion confirmation route, and return are grouped in a separate menu.")
 $lines.Add("- ``ui_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
+$lines.Add("- ``ui_facility_upgrades.png`` and ``ui_facility_upgrades_1024.png``: level-two choices use full-card touch targets, readable descriptions, and visible costs at both review sizes.")
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")
 $lines.Add("- ``ui_memorial.png``: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.")
 $lines.Add("- ``ui_memorial_page_two.png``: the paginated Operations register keeps older long-campaign entries reachable with an explicit PREVIOUS path.")

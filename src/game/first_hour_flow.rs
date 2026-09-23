@@ -67,6 +67,10 @@ impl Game {
     pub fn draw_first_hour(&self, ui: &VirtualUi, actions: &mut Vec<UiAction>) {
         if !self.show_field_notes
             && !self.show_memorial
+            && !self.show_settings
+            && !self.show_utilities
+            && !self.facility_upgrade_open
+            && !self.salvage_open
             && self.state != AppState::Title
             && self.state != AppState::DemoComplete
             && !(self.campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete

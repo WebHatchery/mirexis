@@ -68,7 +68,11 @@ Status: automated and internal verification complete; external playtests pending
   titles and speakers remain legible. The refreshed 111-scene capture set and
   three provisional 1024×768 captures passed the image audit, while formatting,
   tests, source-size checks, strict Clippy, and publishing passed on the same
-  checkout. Dense roster and facility choice layouts remain under review.
+  checkout. Dense roster layouts remain under review.
+- The facility upgrade choices now use a full-width two-column modal with
+  larger names, wrapped effects, visible costs, and full-card touch targets.
+  The first-hour goal banner stays hidden while the modal is open. A dedicated
+  provisional 1024×768 facility capture joins the visual evidence.
 - The same checkout passed formatting, the complete test suite and source-size
   gate, strict Clippy, and the capture audit. `publish.ps1` completed Windows and
   WebGL release builds, packaging, and local preview deployment. Project Roost

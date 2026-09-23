@@ -33,7 +33,7 @@ impl Game {
                 self.save_exists = true;
                 true
             }
-            "facility_upgrades" => {
+            "facility_upgrades_1024" | "facility_upgrades" => {
                 self.capture_facility_upgrades();
                 true
             }
