@@ -2,12 +2,12 @@
 
 use crate::campaign::CampaignState;
 use crate::ui::{UiAction, LOGICAL_WIDTH};
-use crate::ui_widgets::button;
+use crate::ui_widgets::readable_button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface, SurfaceStyle, TextStyle};
 
 pub fn utility_bounds() -> Rect {
-    Rect::new(1160.0, 22.0, 88.0, 28.0)
+    Rect::new(1152.0, 18.0, 96.0, 36.0)
 }
 
 pub fn operations_bounds() -> Rect {
@@ -37,12 +37,12 @@ pub fn draw(
         &campaign.strategy.phase_name,
         224.0,
         40.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
+        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
     );
     let resources = &campaign.colony.resources;
     text(
         &format!(
-            "MAT {}  //  POWER {}/{}  //  FOOD {}  //  BIOMASS {}  //  XENO {}",
+            "MAT {}   POWER {}/{}   FOOD {}   BIOMASS {}   XENO {}",
             resources.materials,
             campaign.colony.power_supply(),
             campaign.colony.power_demand(),
@@ -52,9 +52,9 @@ pub fn draw(
         ),
         550.0,
         40.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
-    if button(
+    if readable_button(
         operations_bounds(),
         if operations_open {
             "CLOSE"
@@ -66,12 +66,11 @@ pub fn draw(
     ) {
         actions.push(UiAction::ToggleOperations);
     }
-    if button(utility_bounds(), "MENU", interaction_enabled, mouse) {
+    if readable_button(utility_bounds(), "MENU", interaction_enabled, mouse) {
         actions.push(UiAction::ToggleUtilities);
     }
 }
 
-pub fn text<'a>(value: &str, x: f32, y: f32, mut params: TextParams<'a>) -> TextDimensions {
-    params.font = None;
+pub fn text<'a>(value: &str, x: f32, y: f32, params: TextParams<'a>) -> TextDimensions {
     draw_text_ex(value, x, y, params)
 }

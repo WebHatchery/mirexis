@@ -20,9 +20,9 @@ Status: automated and internal verification complete; external playtests pending
 
 | Concern | Implemented response | Remaining observation target |
 |---|---|---|
-| Touch/click completion | Every required action has a labelled button, map target, speech marker, or direct tap gesture; first-hour advance goals focus BEGIN ARRIVAL and CONTINUE CAMPAIGN, briefing guidance focuses DEPLOY SQUAD or a selectable colonist row, guided attacks add a visible forecast-card ATTACK confirmation and a NEXT cue on the confirmation itself, objective guidance focuses SECURE OBJECTIVE once actionable, hostile replay guidance focuses SKIP REPLAY, the enemy-phase rail shows READY beside END PHASE and the drawer shows READY, SPENT, and INCAP counts, return goals focus RETURN TO COLONY, and required conversations focus CONTINUE after the correct speaker opens; skipped guidance suppresses focus cues; no keyboard-only first-hour action | Confirm in two human touch-primary sessions |
-| Text scale | Fixed 1280×720 virtual UI scales uniformly and preserves layout at audited desktop sizes | Ask testers to assess smallest 1024×768 labels |
-| Contrast | Bright text, outlined panels, dark surfaces, and high-luminance goal accents remain legible in captures | Observe low-quality displays and glare |
+| Touch/click completion | Every required action has a labelled button, map target, speech marker, or direct tap gesture; first-hour advance goals focus BEGIN ARRIVAL and CONTINUE CAMPAIGN, briefing guidance focuses DEPLOY SQUAD or a selectable colonist row, guided attacks add a visible forecast-card ATTACK confirmation and a NEXT cue on the confirmation itself, objective guidance focuses SECURE OBJECTIVE once actionable, hostile replay guidance focuses SKIP REPLAY, the enemy-phase rail shows READY beside END PHASE, return goals focus RETURN TO COLONY, and required conversations focus CONTINUE after the correct speaker opens; skipped guidance suppresses focus cues; no keyboard-only first-hour action | Confirm in two human touch-primary sessions |
+| Text scale | Fixed 1280×720 virtual UI scales uniformly; the colony header, tactical rail, utility menus, and key drawer status lines now use larger semibold text in native 1280×720 and provisional 1024×768 captures | Assess the smallest browser canvas and dense layouts with touch users |
+| Contrast | Primary labels use brighter text on dark surfaces; redundant tiny drawer status and last-event lines have been removed | Observe low-quality displays and glare |
 | Colour-independent meaning | Buttons and status text name state; target rings, icons, forecasts, and event prose do not rely on hue alone | Include colour-vision feedback in external sessions |
 | Motion | Persistent **REDUCED MOTION** completes unit presentation immediately and suppresses hostile replay animation | Confirm the faster state changes remain comprehensible |
 | Audio | Persistent 0–100% volume and mute; critical events retain text, markers, meters, and debrief state | Listen for fatigue and overlap in observed sessions |
@@ -57,6 +57,11 @@ Status: automated and internal verification complete; external playtests pending
   rail taps from world commands. Normal native captures and provisional 1024×768
   native captures are inventoried; browser canvas measurements and live touch
   interaction remain open in `../todo.md`.
+- A readability follow-up strengthened navigation and status typography, moved
+  the hazard legend below the objective, and split drawer weapon details into
+  bounded lines. Dense and selected tactical captures were reviewed at the
+  reference size; colony, battlefield, and utility captures were also reviewed
+  at the provisional 1024×768 native size.
 - The same checkout passed formatting, the complete test suite and source-size
   gate, strict Clippy, and the capture audit. `publish.ps1` completed Windows and
   WebGL release builds, packaging, and local preview deployment. Project Roost

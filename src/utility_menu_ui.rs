@@ -1,7 +1,7 @@
 //! Quiet, touch-visible access to save and application utilities.
 
 use crate::ui::UiAction;
-use crate::ui_widgets::button;
+use crate::ui_widgets::readable_button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface, SurfaceStyle, TextStyle};
 
@@ -42,7 +42,7 @@ pub fn draw_modal(
         },
         466.0,
         199.0,
-        TextStyle::new(14.0, dark::TEXT_DIM).params(),
+        TextStyle::new(17.0, dark::TEXT).params(),
     );
     for (index, (label, enabled, action)) in [
         ("SAVE", true, UiAction::Save),
@@ -63,7 +63,7 @@ pub fn draw_modal(
     .into_iter()
     .enumerate()
     {
-        if button(
+        if readable_button(
             Rect::new(466.0, 216.0 + index as f32 * 56.0, 348.0, 44.0),
             label,
             enabled,

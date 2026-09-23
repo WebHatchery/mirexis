@@ -7,9 +7,9 @@ use macroquad_toolkit::prelude::{dark, TextStyle};
 pub fn draw_legend(panel: Rect) {
     draw_text_ex(
         "HAZARDS // + FIRE LANE   O SPORE BLOOM   <> STATIC RIFT",
-        panel.x + 310.0,
-        panel.y + 54.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        panel.x + 24.0,
+        panel.y + 110.0,
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
 }
 

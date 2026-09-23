@@ -2,10 +2,11 @@
 
 use crate::state::TacticalPhase;
 use crate::ui::{draw_ui_text_ex, UiAction, UiContext};
-use crate::ui_widgets::{action_status, button, event_summary};
+use crate::ui_widgets::{action_status, button, readable_button};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{
-    dark, draw_badge, draw_surface, draw_surface_with_title, meter, SurfaceStyle, TextStyle,
+    dark, draw_badge, draw_surface, draw_surface_with_title, draw_text_block, meter, SurfaceStyle,
+    TextStyle,
 };
 
 pub const EDGE_X: f32 = 1184.0;
@@ -41,23 +42,17 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
             .with_border(1.0, Color::new(0.28, 0.78, 0.66, 0.82))
             .with_left_accent(4.0, Color::new(0.34, 0.86, 0.68, 1.0)),
     );
-    draw_ui_text_ex(
+    draw_text_ex(
         "MIREXIS",
         identity.x + 16.0,
-        identity.y + 27.0,
-        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
+        identity.y + 30.0,
+        TextStyle::new(20.0, dark::TEXT_BRIGHT).params(),
     );
-    draw_ui_text_ex(
+    draw_text_ex(
         &ctx.mission.name,
         identity.x + 112.0,
-        identity.y + 19.0,
-        TextStyle::new(12.0, dark::TEXT).params(),
-    );
-    draw_ui_text_ex(
-        "TACTICAL FIELD // PLANNING",
-        identity.x + 112.0,
-        identity.y + 33.0,
-        TextStyle::new(9.0, Color::new(0.38, 0.72, 0.67, 1.0)).params(),
+        identity.y + 28.0,
+        TextStyle::new(15.0, dark::TEXT_BRIGHT).params(),
     );
 
     let objective = Rect::new(24.0, 68.0, 500.0, 28.0);
@@ -66,14 +61,14 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
         &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.76))
             .with_border(1.0, Color::new(0.20, 0.44, 0.42, 0.72)),
     );
-    draw_ui_text_ex(
-        &format!(
+    draw_text_ex(
+        format!(
             "OBJECTIVE // {}",
             crate::objective_ui::progress(ctx.session, ctx.mission)
         ),
         objective.x + 10.0,
-        objective.y + 19.0,
-        TextStyle::new(11.0, Color::new(0.48, 0.90, 0.72, 1.0)).params(),
+        objective.y + 20.0,
+        TextStyle::new(14.0, Color::new(0.62, 0.96, 0.80, 1.0)).params(),
     );
 
     let phase = match ctx.session.tactical.phase {
@@ -93,14 +88,14 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
         dark::TEXT,
     );
     if let Some(selected) = ctx.session.selected_unit() {
-        draw_ui_text_ex(
-            &format!(
+        draw_text_ex(
+            format!(
                 "SELECTED // {} · {} AP",
                 selected.name, selected.action_points
             ),
             548.0,
             42.0,
-            TextStyle::new(11.0, dark::TEXT_DIM).params(),
+            TextStyle::new(14.0, dark::TEXT).params(),
         );
     }
     crate::first_hour_investment_ui::draw_tactical_summary(ctx.first_hour, vec2(548.0, 56.0));
@@ -112,11 +107,11 @@ pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
         &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.92))
             .with_border(1.0, Color::new(0.20, 0.50, 0.48, 0.85)),
     );
-    draw_ui_text_ex(
+    draw_text_ex(
         "ACTIONS",
-        EDGE_X + 12.0,
-        116.0,
-        TextStyle::new(9.0, Color::new(0.40, 0.72, 0.68, 1.0)).params(),
+        EDGE_X + 9.0,
+        121.0,
+        TextStyle::new(13.0, Color::new(0.62, 0.90, 0.82, 1.0)).params(),
     );
     edge_button(
         command_button_bounds(),
@@ -129,7 +124,7 @@ pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
         actions,
         UiAction::ToggleTacticalPanel,
     );
-    if button(
+    if readable_button(
         edge_button_bounds(1),
         "NEXT READY",
         crate::phase_readiness::ready_count(ctx.session) > 0,
@@ -143,14 +138,14 @@ pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
     } else {
         "END PHASE"
     };
-    if button(end_phase_button_bounds(), end_label, true, mouse) {
+    if readable_button(end_phase_button_bounds(), end_label, true, mouse) {
         actions.push(UiAction::EndPhase);
     }
-    draw_ui_text_ex(
-        &format!("{ready} READY"),
+    draw_text_ex(
+        format!("{ready} READY"),
         EDGE_X + 10.0,
-        290.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
+        294.0,
+        TextStyle::new(14.0, dark::TEXT_BRIGHT).params(),
     );
     edge_button(
         Rect::new(EDGE_X, 318.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
@@ -192,7 +187,7 @@ pub fn edge_button(
     actions: &mut Vec<UiAction>,
     action: UiAction,
 ) {
-    if button(rect, label, true, mouse) {
+    if readable_button(rect, label, true, mouse) {
         actions.push(action);
     }
 }
@@ -226,16 +221,6 @@ pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
         draw_selected_unit(ctx, panel, x, selected);
     }
 
-    let readiness = crate::phase_readiness::counts(ctx.session);
-    draw_ui_text_ex(
-        &format!(
-            "ACTION STATUS // READY {} · SPENT {} · INCAP {}",
-            readiness.ready, readiness.spent, readiness.incapacitated
-        ),
-        x,
-        panel.y + 364.0,
-        TextStyle::new(10.0, Color::new(0.46, 0.68, 0.66, 1.0)).params(),
-    );
     draw_objective_action(ctx, panel, selected, mouse, actions);
     crate::skill_ui::draw_action_buttons(
         ctx,
@@ -246,23 +231,15 @@ pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
     );
     draw_ability_actions(ctx, panel, selected, x, mouse, actions);
     draw_overwatch_action(ctx, panel, selected, x, mouse, actions);
-    draw_ui_text_ex(
-        &format!(
-            "MATERIALS {} // ROUND LIMIT {}",
+    draw_text_ex(
+        format!(
+            "MATERIALS {}   ROUND LIMIT {}",
             ctx.session.tactical.materials, ctx.mission.round_limit
         ),
         x,
         panel.bottom() - 36.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
-    if let Some(event) = ctx.session.tactical.event_log.last() {
-        draw_ui_text_ex(
-            &event_summary(event),
-            x,
-            panel.bottom() - 14.0,
-            TextStyle::new(11.0, dark::TEXT_DIM).params(),
-        );
-    }
 }
 
 pub fn draw_selected_unit(
@@ -271,11 +248,11 @@ pub fn draw_selected_unit(
     x: f32,
     selected: Option<&crate::state::UnitState>,
 ) {
-    draw_ui_text_ex(
+    draw_text_ex(
         "SELECTED COLONIST",
         x,
         panel.y + 164.0,
-        TextStyle::new(14.0, Color::new(0.43, 0.83, 0.69, 1.0)).params(),
+        TextStyle::new(15.0, Color::new(0.62, 0.96, 0.80, 1.0)).params(),
     );
     let Some(unit) = selected else {
         draw_ui_text_ex(
@@ -307,16 +284,21 @@ pub fn draw_selected_unit(
         panel.y + 198.0,
         TextStyle::new(21.0, dark::TEXT_BRIGHT).params(),
     );
-    draw_ui_text_ex(
-        &format!("{} // {}", unit.role, unit.mutation),
+    draw_text_ex(
+        format!("{} // {}", unit.role, unit.mutation),
         detail_x,
         panel.y + 222.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
-    draw_ui_text_ex(
-        &format!(
-            "{} // {} DMG · R{} · {} AP · A{} · M{}",
-            weapon_name,
+    draw_text_ex(
+        weapon_name,
+        detail_x,
+        panel.y + 242.0,
+        TextStyle::new(14.0, dark::ACCENT).params(),
+    );
+    draw_text_ex(
+        format!(
+            "{} DMG · R{} · {} AP · A{} · M{}",
             unit.effective_weapon_damage(),
             unit.weapon_range,
             unit.weapon_ap_cost,
@@ -324,8 +306,8 @@ pub fn draw_selected_unit(
             unit.move_range
         ),
         detail_x,
-        panel.y + 242.0,
-        TextStyle::new(10.0, dark::ACCENT).params(),
+        panel.y + 260.0,
+        TextStyle::new(13.0, dark::ACCENT).params(),
     );
     meter(
         Rect::new(x, panel.y + 278.0, panel.w - 36.0, 20.0),
@@ -341,11 +323,15 @@ pub fn draw_selected_unit(
         Color::new(0.33, 0.65, 0.92, 1.0),
         Some(&format!("ACTION POINTS {}", unit.action_points)),
     );
-    draw_ui_text_ex(
+    draw_text_block(
         &action_status(unit),
         x,
-        panel.y + 340.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
+        panel.y + 332.0,
+        panel.w - 36.0,
+        46.0,
+        14.0,
+        2.0,
+        dark::TEXT,
     );
 }
 

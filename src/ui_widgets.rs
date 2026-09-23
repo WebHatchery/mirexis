@@ -175,6 +175,24 @@ pub fn button(rect: Rect, label: &str, enabled: bool, mouse: Vec2) -> bool {
     button_with_state(rect, label, enabled, false, mouse)
 }
 
+pub fn readable_button(rect: Rect, label: &str, enabled: bool, mouse: Vec2) -> bool {
+    draw_button(
+        rect,
+        label,
+        enabled,
+        false,
+        mouse,
+        TextStyle::new(
+            19.0,
+            if enabled {
+                dark::TEXT_BRIGHT
+            } else {
+                dark::TEXT_DIM
+            },
+        ),
+    )
+}
+
 pub fn action_button_label(
     label: &str,
     targeting: bool,
@@ -196,6 +214,25 @@ pub fn button_with_state(
     enabled: bool,
     focused: bool,
     mouse: Vec2,
+) -> bool {
+    draw_button(
+        rect,
+        label,
+        enabled,
+        focused,
+        mouse,
+        TextStyle::new(16.0, if enabled { dark::TEXT } else { dark::TEXT_DIM })
+            .with_macroquad_font(),
+    )
+}
+
+fn draw_button(
+    rect: Rect,
+    label: &str,
+    enabled: bool,
+    focused: bool,
+    mouse: Vec2,
+    text_style: TextStyle<'_>,
 ) -> bool {
     let hovered = enabled && rect.contains_point(mouse);
     let fill = if !enabled {
@@ -244,14 +281,6 @@ pub fn button_with_state(
             );
         }
     }
-    draw_text_centered_in_box_ex(
-        label,
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        TextStyle::new(16.0, if enabled { dark::TEXT } else { dark::TEXT_DIM })
-            .with_macroquad_font(),
-    );
+    draw_text_centered_in_box_ex(label, rect.x, rect.y, rect.w, rect.h, text_style);
     hovered && is_mouse_button_released(MouseButton::Left)
 }
