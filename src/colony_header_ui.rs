@@ -1,4 +1,4 @@
-//! Colony identity header and its touch-visible title recovery control.
+//! Colony identity header with separate preparation and utility routes.
 
 use crate::campaign::CampaignState;
 use crate::ui::{UiAction, LOGICAL_WIDTH};
@@ -6,16 +6,12 @@ use crate::ui_widgets::button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface, SurfaceStyle, TextStyle};
 
-pub fn title_bounds() -> Rect {
+pub fn utility_bounds() -> Rect {
     Rect::new(1160.0, 22.0, 88.0, 28.0)
 }
 
 pub fn operations_bounds() -> Rect {
-    Rect::new(1028.0, 22.0, 124.0, 28.0)
-}
-
-pub fn settings_bounds() -> Rect {
-    Rect::new(924.0, 22.0, 96.0, 28.0)
+    Rect::new(404.0, 18.0, 132.0, 36.0)
 }
 
 pub fn draw(
@@ -54,13 +50,10 @@ pub fn draw(
             resources.biomass,
             resources.alien_components
         ),
-        448.0,
+        550.0,
         40.0,
         TextStyle::new(12.0, dark::TEXT_DIM).params(),
     );
-    if button(settings_bounds(), "SETTINGS", interaction_enabled, mouse) {
-        actions.push(UiAction::ToggleSettings);
-    }
     if button(
         operations_bounds(),
         if operations_open {
@@ -73,8 +66,8 @@ pub fn draw(
     ) {
         actions.push(UiAction::ToggleOperations);
     }
-    if button(title_bounds(), "TITLE", interaction_enabled, mouse) {
-        actions.push(UiAction::ReturnToTitle);
+    if button(utility_bounds(), "MENU", interaction_enabled, mouse) {
+        actions.push(UiAction::ToggleUtilities);
     }
 }
 

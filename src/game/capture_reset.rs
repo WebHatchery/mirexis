@@ -36,6 +36,7 @@ impl Game {
         self.show_battle_log = false;
         self.battle_log_filter = crate::ui_action::BattleLogFilter::default();
         self.tactical_panel_open = false;
+        self.show_utilities = false;
         self.combat_feedback = CombatFeedback::default();
         self.observed_event_count = 0;
         self.played_audio_event_count = 0;

@@ -88,15 +88,18 @@ pub fn draw_command_focus(ctx: &UiContext<'_>) {
     }
     let panel = crate::ui::tactical_command_panel_rect();
     let x = panel.x + 18.0;
-    let rect = if !ctx.tactical_panel_open
+    let rect = if ctx.first_hour.lesson == TacticalLesson::EnemyPhase {
+        crate::tactical_hud::end_phase_button_bounds()
+    } else if !ctx.tactical_panel_open
         && matches!(
             ctx.first_hour.lesson,
-            TacticalLesson::EnemyPhase | TacticalLesson::Objective | TacticalLesson::Ability
-        ) {
+            TacticalLesson::Objective | TacticalLesson::Ability
+        )
+    {
         crate::tactical_hud::command_button_bounds()
     } else {
         match ctx.first_hour.lesson {
-            TacticalLesson::EnemyPhase => crate::ui::end_phase_button_bounds(panel),
+            TacticalLesson::EnemyPhase => unreachable!("handled above"),
             TacticalLesson::Ability => {
                 let Some(slot) = ability_focus_slot(ctx.session) else {
                     return;

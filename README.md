@@ -15,6 +15,31 @@ accepted: five uncoached first-time playtests, including two touch-primary sessi
 have to satisfy its exit criteria. See [docs/PLAYABLE_GAME_PHASE_1.md](docs/PLAYABLE_GAME_PHASE_1.md)
 and [docs/PHASE_1_PLAYTEST_LOG.md](docs/PHASE_1_PLAYTEST_LOG.md).
 
+## Screen decisions and viewport target
+
+The normal reference is a 1280×720 logical canvas (`src/ui.rs`). The next desktop layout target is
+1024×768; earlier live browser checks covered that window size, but did not record the
+canvas's CSS dimensions or check every screen. Touch and embedded minimum sizes remain
+undecided until the actual canvases, text, hit targets, and interactions are measured.
+Uniform scaling of the 1280×720 layout alone does not establish support at a smaller size.
+At a 1024-pixel-wide canvas, a 44-pixel logical control would be only about 35 CSS pixels
+high, so compact layouts must preserve usable touch targets before that size is accepted.
+The 23 September native 1024×768 captures show the 1280×720 scene scaled to 1024×576,
+with 96-pixel bars above and below; they confirm the layout's small labels need reflow.
+
+| Screen | Current decision and dominant area | Advancing action and essential context | Deferred information, layout, and touch path |
+| --- | --- | --- | --- |
+| Colony exploration | Where to walk, inspect, or build; the colony map fills the play area. | Tap a route, facility, or Build plot; show the selected site's cost, power, and construction constraints beside confirmation. Keep urgent assault and power warnings visible. | History, save management, and detailed preparation open through labelled routes. Keep the map selectable beside an open inspector; visible zoom and return controls serve touch. |
+| Operations | Which mission or strategic choice to take; mission comparison is the main area when opened. | Select an offer and **BRIEF SELECTED MISSION** with rewards, threat, squad readiness, and food cost nearby. Pending events and branches get focused equal-choice views. | Archives and facility details move behind visible access. The colony map resumes dominance when Operations closes; touch can return without losing selection. |
+| Roster | Which preparation to inspect and commit for one colonist; a Training, Techniques, or Equipment comparison is dominant. | Inspect first, then commit with XP, material cost, effects, replacement, and locks next to that action. Selected loadout supports comparison. | Long and advanced collections paginate or scroll; a visible view selector and back control replace hover-only details. |
+| Gene Lab | Which mutation or treatment changes a selected colonist; the candidate comparison is dominant. | Inspect effects, biomass cost, complications, and irreversible changes before the explicit choice. | Unavailable branches and history stay in contextual detail; touch inspection and cancellation work without hover. |
+| Briefing | Whether to deploy this mission and squad; mission and selected squad dominate. | **DEPLOY SQUAD** sits with food cost, formation, threats, and eligibility. | Long intelligence and loadout detail open on selection. Guidance occupies allocated space; tap colonist and formation controls, then deploy or return. |
+| Tactical selection and targeting | Which unit, tile, or target to act on; battlefield is dominant, compact mission state supports it. | Show selected AP/vitals and action forecast beside the selected action; **NEXT READY**, objective interaction, and **END PHASE** share the gameplay action area with readiness warning. | Log, guide, and save utilities stay behind labelled access. Touch can select, inspect/confirm, cancel targeting, pan, zoom, and recover the selected squad without hidden gestures. |
+| Debrief | What happened to the returning squad and how to continue; result and squad consequences dominate. | **RETURN TO COLONY** follows recovery, injuries, losses, and permanent changes. | Detailed history and learned technique inspection remain available after notices fade; touch can inspect a result and continue. |
+
+Each normal state should have no more than three strong attention regions: its dominant
+world or comparison, decision support, and the advancing action. Utilities remain quiet.
+
 ## What works now
 
 - A title-to-city-to-operation-to-debrief loop with native and browser saves, including a
@@ -210,6 +235,8 @@ shortcuts.
 - Tactical missions: select a colonist, then use visible grid and command controls to
   move, attack, use techniques or equipment, complete objectives, and end the phase. During
   guided attacks, tap a hostile to inspect its forecast, then tap ATTACK in the forecast card.
+- Colony and tactical screens: tap MENU for save, load, audio/readability, title, and
+  delete-save controls; RETURN TO GAME closes the menu.
 - `W` / `A` / `S` / `D`: city movement.
 - `E`: talk to an adjacent city NPC.
 - Arrow keys: tactical cursor.

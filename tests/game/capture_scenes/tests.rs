@@ -16,7 +16,7 @@ fn capture_script_manifest_is_unique_and_every_scene_has_an_explicit_builder() {
         include_str!("../../../src/game/capture_scenes_tactical.rs")
     );
     let scenes = capture_manifest();
-    assert_eq!(scenes.len(), 109, "update the audited capture inventory");
+    assert_eq!(scenes.len(), 111, "update the audited capture inventory");
     assert_eq!(
         scenes.iter().copied().collect::<BTreeSet<_>>().len(),
         scenes.len(),

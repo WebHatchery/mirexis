@@ -4,6 +4,17 @@ use mirexis::grid_ui::{STRUCTURE_ART_PIVOT, STRUCTURE_ART_SCALE};
 use mirexis::state::GameSession;
 
 #[test]
+fn combat_controls_and_open_drawer_exclude_world_commands() {
+    let rail = mirexis::tactical_hud::rail_bounds();
+    let command = mirexis::ui::tactical_command_panel_rect();
+    assert!(!map_input_enabled(true, false, rail.center()));
+    assert!(!map_input_enabled(true, true, command.center()));
+    assert!(map_input_enabled(true, false, command.center()));
+    assert!(map_input_enabled(true, true, vec2(500.0, 400.0)));
+    assert!(!map_input_enabled(false, false, vec2(500.0, 400.0)));
+}
+
+#[test]
 fn cancel_targeting_control_is_visible_without_covering_the_target_portrait() {
     let card = super::targeting_card::card_bounds(tactical_panel());
     let cancel = super::targeting_card::cancel_bounds(card);

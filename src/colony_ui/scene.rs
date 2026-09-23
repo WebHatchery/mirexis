@@ -18,6 +18,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         facility_upgrade_open,
         salvage_open,
         settings_open,
+        utilities_open,
         field_notes_open,
         memorial_open,
         memorial_page,
@@ -34,7 +35,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
     );
     let interaction_enabled = colony_map_input_enabled(
         campaign.first_hour.help_open,
-        settings_open,
+        settings_open || utilities_open,
         field_notes_open,
         memorial_open,
         facility_upgrade_open,

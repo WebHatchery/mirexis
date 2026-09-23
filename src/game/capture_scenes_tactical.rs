@@ -7,6 +7,12 @@ use crate::state::{BattleEvent, TacticalPhase};
 impl Game {
     pub(super) fn capture_tactical_scene(&mut self, scene: &str) -> bool {
         match scene {
+            "tactical_utilities_1024" | "tactical_utilities" => {
+                self.reset_capture_session(AppState::Tactical);
+                self.show_utilities = true;
+                self.save_exists = true;
+                true
+            }
             "reinforcement_warning" => {
                 self.capture_template_operation(
                     "escalation_three_knives",
@@ -146,7 +152,7 @@ impl Game {
                 );
                 true
             }
-            "gameplay" => {
+            "gameplay_1024" | "gameplay" => {
                 self.reset_capture_session(AppState::Tactical);
                 true
             }

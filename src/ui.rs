@@ -78,16 +78,6 @@ pub fn set_ui_clip(ui: &VirtualUi, rect: Option<Rect>) {
     }
 }
 
-pub fn end_phase_button_bounds(panel: Rect) -> Rect {
-    let phase_width = (panel.w - 44.0) * 0.46;
-    Rect::new(
-        panel.x + 18.0 + phase_width + 8.0,
-        panel.bottom() - 104.0,
-        panel.w - 44.0 - phase_width,
-        44.0,
-    )
-}
-
 pub fn ui_clip_pixels(ui: &VirtualUi, rect: Rect, dpi: f32) -> (i32, i32, i32, i32) {
     let x = (ui.offset.x + rect.x * ui.scale) * dpi;
     let top = (ui.offset.y + rect.y * ui.scale) * dpi;
@@ -152,8 +142,6 @@ pub struct UiContext<'a> {
     pub visuals: &'a VisualCatalog,
     pub mission: &'a MissionDef,
     pub session: &'a GameSession,
-    pub save_exists: bool,
-    pub delete_save_armed: bool,
     pub first_hour: &'a crate::first_hour::FirstHourProgress,
     pub ui: &'a VirtualUi,
     pub pointer_override: Option<Vec2>,
@@ -163,6 +151,7 @@ pub struct UiContext<'a> {
     pub battle_log_filter: crate::ui_action::BattleLogFilter,
     pub show_settings: bool,
     pub tactical_panel_open: bool,
+    pub show_utilities: bool,
 }
 
 pub struct TitleDrawContext<'a> {
@@ -385,7 +374,7 @@ pub fn draw_tactical(
         ctx.show_battle_log,
         ctx.phase_replay.is_active(),
         ctx.first_hour.help_open,
-        ctx.show_settings,
+        ctx.show_settings || ctx.show_utilities,
     );
     let suppress_actions =
         crate::tactical_map_ui::draw(&ctx, camera, mouse, input_enabled, &mut actions);

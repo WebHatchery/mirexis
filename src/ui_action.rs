@@ -83,6 +83,7 @@ pub enum UiAction {
     ToggleTacticalHelp,
     ToggleBattleLog,
     ToggleTacticalPanel,
+    ToggleUtilities,
     SetBattleLogFilter(BattleLogFilter),
     AdvanceFirstHour,
     AcknowledgeColonist(String),

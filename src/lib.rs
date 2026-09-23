@@ -89,5 +89,6 @@ pub mod ui;
 pub mod ui_action;
 pub mod ui_debrief;
 pub mod ui_widgets;
+pub mod utility_menu_ui;
 pub mod visual_assets;
 pub mod world_art;

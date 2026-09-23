@@ -8,7 +8,7 @@ Status: automated and internal verification complete; external playtests pending
 |---|---|---|
 | New game | Touch-visible **NEW OPERATION**, two-step replacement confirmation when a save exists, immediate autosave | pass |
 | Continue | Browser refresh followed by **CONTINUE** restores the serialized city goal; finished tactical saves reopen the debrief with its reconstructed outcome and materialized mission context | pass |
-| Tactical save/load | Existing persistence tests and visible battle **SAVE** / **LOAD** controls | pass |
+| Tactical save/load | Existing persistence tests and **MENU** → **SAVE** / **LOAD** controls | pass |
 | Victory and defeat | Deterministic outcome tests plus first-hour tests for both outcome values | pass |
 | Recovery | Failure advances to debrief and city; Ilya's routed recovery conversation precedes preparation; contextual and Operations treatment actions share injury, biomass, and infirmary gates; emergency stores guarantee one 24-material preparation | pass |
 | Tutorial restart/skip | Visible field-guide controls; both preserve the essential campaign goal | pass |
@@ -20,7 +20,7 @@ Status: automated and internal verification complete; external playtests pending
 
 | Concern | Implemented response | Remaining observation target |
 |---|---|---|
-| Touch/click completion | Every required action has a labelled button, map target, speech marker, or direct tap gesture; first-hour advance goals focus BEGIN ARRIVAL and CONTINUE CAMPAIGN, briefing guidance focuses DEPLOY SQUAD or a selectable colonist row, guided attacks add a visible forecast-card ATTACK confirmation and a NEXT cue on the confirmation itself, objective guidance focuses SECURE OBJECTIVE once actionable, hostile replay guidance focuses SKIP REPLAY, the enemy-phase rail shows READY, SPENT, and INCAP counts beside the confirmation action, return goals focus RETURN TO COLONY, and required conversations focus CONTINUE after the correct speaker opens; skipped guidance suppresses focus cues; no keyboard-only first-hour action | Confirm in two human touch-primary sessions |
+| Touch/click completion | Every required action has a labelled button, map target, speech marker, or direct tap gesture; first-hour advance goals focus BEGIN ARRIVAL and CONTINUE CAMPAIGN, briefing guidance focuses DEPLOY SQUAD or a selectable colonist row, guided attacks add a visible forecast-card ATTACK confirmation and a NEXT cue on the confirmation itself, objective guidance focuses SECURE OBJECTIVE once actionable, hostile replay guidance focuses SKIP REPLAY, the enemy-phase rail shows READY beside END PHASE and the drawer shows READY, SPENT, and INCAP counts, return goals focus RETURN TO COLONY, and required conversations focus CONTINUE after the correct speaker opens; skipped guidance suppresses focus cues; no keyboard-only first-hour action | Confirm in two human touch-primary sessions |
 | Text scale | Fixed 1280×720 virtual UI scales uniformly and preserves layout at audited desktop sizes | Ask testers to assess smallest 1024×768 labels |
 | Contrast | Bright text, outlined panels, dark surfaces, and high-luminance goal accents remain legible in captures | Observe low-quality displays and glare |
 | Colour-independent meaning | Buttons and status text name state; target rings, icons, forecasts, and event prose do not rely on hue alone | Include colour-vision feedback in external sessions |
@@ -39,7 +39,7 @@ Status: automated and internal verification complete; external playtests pending
   rendering generally use capture review and manual interaction checks.
 - External asset-registry and Rust source-size gates pass.
 - `publish.ps1` passes without parameters for Windows and WebGL and deploys to preview.
-- The canonical set contains 105 audited 1280×720 scenes, including the settings, Field Notes, and paginated Memorial Register
+- The canonical set contains 111 audited 1280×720 scenes, including the settings, Field Notes, and paginated Memorial Register
   overlay and first-hour
   field guide, guided tactical lesson, second-operation tactical lesson, actionable
   ability lesson, first-return recovery handoff, promise consequence, and colony handoff;
@@ -52,6 +52,16 @@ Status: automated and internal verification complete; external playtests pending
   The three ending captures also open the Operations drawer so each path-specific identity
   card and bounded colony legacy register is visible without the obsolete colony
   plan line colliding with its lower rows in the canonical evidence.
+- The 23 September 2026 UI pass added separate colony and tactical utility menus,
+  placed NEXT READY and END PHASE together on the battlefield rail, and excluded
+  rail taps from world commands. Normal native captures and provisional 1024×768
+  native captures are inventoried; browser canvas measurements and live touch
+  interaction remain open in `../todo.md`.
+- The same checkout passed formatting, the complete test suite and source-size
+  gate, strict Clippy, and the capture audit. `publish.ps1` completed Windows and
+  WebGL release builds, packaging, and local preview deployment. Project Roost
+  publish tracking reported a refused connection to `127.0.0.1:80`; the
+  publisher still reported completion.
 
 ## Honest boundary
 

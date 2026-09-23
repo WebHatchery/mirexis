@@ -22,9 +22,15 @@ impl Game {
                 self.title_hover_preview = true;
                 true
             }
-            "colony" => {
+            "colony_1024" | "colony" => {
                 self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::MeetCoordinator;
                 self.state = AppState::Colony;
+                true
+            }
+            "colony_utilities" => {
+                self.state = AppState::Colony;
+                self.show_utilities = true;
+                self.save_exists = true;
                 true
             }
             "facility_upgrades" => {

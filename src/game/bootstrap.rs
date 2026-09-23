@@ -87,6 +87,7 @@ impl Game {
             show_battle_log: false,
             battle_log_filter: BattleLogFilter::default(),
             tactical_panel_open: false,
+            show_utilities: false,
             combat_feedback: CombatFeedback::default(),
             observed_event_count: 0,
             played_audio_event_count: 0,

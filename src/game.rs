@@ -77,6 +77,7 @@ pub struct Game {
     show_battle_log: bool,
     battle_log_filter: BattleLogFilter,
     tactical_panel_open: bool,
+    show_utilities: bool,
     combat_feedback: CombatFeedback,
     observed_event_count: usize,
     played_audio_event_count: usize,
@@ -165,6 +166,7 @@ impl Game {
                     facility_upgrade_open: self.facility_upgrade_open,
                     salvage_open: self.salvage_open,
                     settings_open: self.show_settings,
+                    utilities_open: self.show_utilities,
                     field_notes_open: self.show_field_notes,
                     memorial_open: self.show_memorial,
                     memorial_page: self.memorial_page,
@@ -206,8 +208,6 @@ impl Game {
                     visuals: &self.visuals,
                     mission: &self.active_mission,
                     session: &self.session,
-                    save_exists: self.save_exists,
-                    delete_save_armed: self.delete_save_armed,
                     first_hour: &self.campaign.first_hour,
                     ui: &virtual_ui,
                     pointer_override: self.capture_pointer,
@@ -235,6 +235,7 @@ impl Game {
                     battle_log_filter: self.battle_log_filter,
                     show_settings: self.show_settings,
                     tactical_panel_open: self.tactical_panel_open,
+                    show_utilities: self.show_utilities,
                 },
                 &mut self.tactical_camera,
             ),
@@ -254,6 +255,14 @@ impl Game {
             }
         };
         self.draw_first_hour(&virtual_ui, &mut actions);
+        crate::utility_menu_ui::draw_modal(
+            self.show_utilities,
+            self.state == AppState::Tactical,
+            self.save_exists,
+            self.delete_save_armed,
+            ui::pointer_position(&virtual_ui),
+            &mut actions,
+        );
         self.draw_settings(&virtual_ui, &mut actions);
         end_virtual_ui_frame();
         for action in actions {

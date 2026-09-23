@@ -10,11 +10,19 @@ use macroquad_toolkit::prelude::{
 
 pub const EDGE_X: f32 = 1184.0;
 pub const EDGE_WIDTH: f32 = 80.0;
-pub const EDGE_BUTTON_HEIGHT: f32 = 38.0;
+pub const EDGE_BUTTON_HEIGHT: f32 = 44.0;
 pub const EDGE_GAP: f32 = 6.0;
 
 pub fn command_button_bounds() -> Rect {
     Rect::new(EDGE_X, 126.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT)
+}
+
+pub fn end_phase_button_bounds() -> Rect {
+    edge_button_bounds(2)
+}
+
+pub fn rail_bounds() -> Rect {
+    Rect::new(EDGE_X - 4.0, 108.0, EDGE_WIDTH + 8.0, 370.0)
 }
 
 pub fn draw(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<UiAction>) {
@@ -99,9 +107,14 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
 }
 
 pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<UiAction>) {
+    draw_surface(
+        rail_bounds(),
+        &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.92))
+            .with_border(1.0, Color::new(0.20, 0.50, 0.48, 0.85)),
+    );
     draw_ui_text_ex(
-        "VIEW",
-        EDGE_X + 22.0,
+        "ACTIONS",
+        EDGE_X + 12.0,
         116.0,
         TextStyle::new(9.0, Color::new(0.40, 0.72, 0.68, 1.0)).params(),
     );
@@ -116,62 +129,49 @@ pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
         actions,
         UiAction::ToggleTacticalPanel,
     );
-    edge_button(
+    if button(
         edge_button_bounds(1),
+        "NEXT READY",
+        crate::phase_readiness::ready_count(ctx.session) > 0,
+        mouse,
+    ) {
+        actions.push(UiAction::SelectNextReady);
+    }
+    let ready = crate::phase_readiness::ready_count(ctx.session);
+    let end_label = if ctx.end_phase_armed {
+        "CONFIRM END"
+    } else {
+        "END PHASE"
+    };
+    if button(end_phase_button_bounds(), end_label, true, mouse) {
+        actions.push(UiAction::EndPhase);
+    }
+    draw_ui_text_ex(
+        &format!("{ready} READY"),
+        EDGE_X + 10.0,
+        290.0,
+        TextStyle::new(10.0, dark::TEXT_DIM).params(),
+    );
+    edge_button(
+        Rect::new(EDGE_X, 318.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
         "LOG",
         mouse,
         actions,
         UiAction::ToggleBattleLog,
     );
     edge_button(
-        edge_button_bounds(2),
+        Rect::new(EDGE_X, 368.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
         "GUIDE",
         mouse,
         actions,
         UiAction::ToggleTacticalHelp,
     );
     edge_button(
-        edge_button_bounds(3),
-        "AUDIO",
+        Rect::new(EDGE_X, 418.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
+        "MENU",
         mouse,
         actions,
-        UiAction::ToggleSettings,
-    );
-    if button(
-        edge_button_bounds(4),
-        "NEXT",
-        crate::phase_readiness::ready_count(ctx.session) > 0,
-        mouse,
-    ) {
-        actions.push(UiAction::SelectNextReady);
-    }
-
-    if button(edge_button_bounds(5), "SAVE", true, mouse) {
-        actions.push(UiAction::Save);
-    }
-    if button(edge_button_bounds(6), "LOAD", ctx.save_exists, mouse) {
-        actions.push(UiAction::Load);
-    }
-    if button(edge_button_bounds(7), "TITLE", true, mouse) {
-        actions.push(UiAction::ReturnToTitle);
-    }
-    if button(
-        edge_button_bounds(8),
-        if ctx.delete_save_armed {
-            "CONFIRM"
-        } else {
-            "DELETE"
-        },
-        ctx.save_exists,
-        mouse,
-    ) {
-        actions.push(UiAction::DeleteSave);
-    }
-    draw_ui_text_ex(
-        "TAP WORLD TO INSPECT",
-        EDGE_X + 3.0,
-        688.0,
-        TextStyle::new(8.0, dark::TEXT_DIM).params(),
+        UiAction::ToggleUtilities,
     );
 }
 
@@ -245,7 +245,7 @@ pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
         actions,
     );
     draw_ability_actions(ctx, panel, selected, x, mouse, actions);
-    draw_phase_actions(ctx, panel, selected, x, mouse, actions);
+    draw_overwatch_action(ctx, panel, selected, x, mouse, actions);
     draw_ui_text_ex(
         &format!(
             "MATERIALS {} // ROUND LIMIT {}",
@@ -419,7 +419,7 @@ pub fn draw_ability_actions(
     );
 }
 
-pub fn draw_phase_actions(
+pub fn draw_overwatch_action(
     ctx: &UiContext<'_>,
     panel: Rect,
     selected: Option<&crate::state::UnitState>,
@@ -427,30 +427,13 @@ pub fn draw_phase_actions(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    let phase_width = (panel.w - 44.0) * 0.46;
-    let ready = crate::phase_readiness::ready_count(ctx.session);
-    let end_phase_label = if ctx.end_phase_armed {
-        format!("CONFIRM END · {} READY", ready)
-    } else if ready > 0 {
-        format!("END PHASE · {} READY", ready)
-    } else {
-        "END COLONY PHASE".to_owned()
-    };
     let overwatch_enabled = ctx.session.can_set_selected_overwatch();
     if button(
-        Rect::new(x, panel.bottom() - 104.0, phase_width, 44.0),
+        Rect::new(x, panel.bottom() - 104.0, panel.w - 36.0, 44.0),
         crate::overwatch::overwatch_button_label(selected, overwatch_enabled),
         overwatch_enabled,
         mouse,
     ) {
         actions.push(UiAction::SetOverwatch);
-    }
-    if button(
-        crate::ui::end_phase_button_bounds(panel),
-        &end_phase_label,
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::EndPhase);
     }
 }

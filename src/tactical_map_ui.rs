@@ -24,6 +24,12 @@ pub fn tactical_viewport(panel: Rect) -> Rect {
     Rect::new(panel.x + 8.0, panel.y + 8.0, panel.w - 16.0, panel.h - 16.0)
 }
 
+pub fn map_input_enabled(input_enabled: bool, command_open: bool, mouse: Vec2) -> bool {
+    input_enabled
+        && !crate::tactical_hud::rail_bounds().contains(mouse)
+        && !(command_open && crate::ui::tactical_command_panel_rect().contains(mouse))
+}
+
 pub fn camera_art_insets(zoom: f32) -> CameraInsets {
     CameraInsets {
         left: 4.0 * zoom,
@@ -201,8 +207,7 @@ pub fn draw(
             .with_left_accent(4.0, Color::new(0.18, 0.54, 0.48, 0.9)),
     );
     let grid_rect = tactical_viewport(panel);
-    let map_input_enabled = input_enabled
-        && !(ctx.tactical_panel_open && crate::ui::tactical_command_panel_rect().contains(mouse));
+    let map_input_enabled = map_input_enabled(input_enabled, ctx.tactical_panel_open, mouse);
     if map_input_enabled {
         camera.reveal_changed_tactical_selection(ctx.session.tactical.selected_tile, grid_rect);
     }

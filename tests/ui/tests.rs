@@ -104,12 +104,12 @@ fn capture_pointer_is_fixed_off_canvas() {
 
 #[test]
 fn end_phase_focus_bounds_stay_inside_the_command_rail() {
-    let panel = Rect::new(920.0, 74.0, 350.0, 608.0);
-    let button = end_phase_button_bounds(panel);
-    assert!(button.x >= panel.x);
-    assert!(button.right() <= panel.right());
-    assert!(button.y >= panel.y);
-    assert!(button.bottom() <= panel.bottom());
+    let rail = mirexis::tactical_hud::rail_bounds();
+    let button = mirexis::tactical_hud::end_phase_button_bounds();
+    assert!(button.x >= rail.x);
+    assert!(button.right() <= rail.right());
+    assert!(button.y >= rail.y);
+    assert!(button.bottom() <= rail.bottom());
     assert_eq!(button.h, 44.0);
 }
 

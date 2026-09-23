@@ -53,12 +53,25 @@ pub(super) fn apply_phase_action(game: &mut Game, action: UiAction) -> bool {
             }
             true
         }
+        UiAction::ToggleUtilities => {
+            game.show_utilities = !game.show_utilities;
+            game.delete_save_armed = false;
+            if game.show_utilities {
+                game.targeting = None;
+                game.clear_colony_explorer_motion();
+            }
+            true
+        }
         UiAction::SetBattleLogFilter(filter) => {
             game.battle_log_filter = filter;
             true
         }
         UiAction::Save => {
-            game.save_game();
+            if game.state == AppState::Colony {
+                game.autosave_campaign_only("Colony saved");
+            } else {
+                game.save_game();
+            }
             true
         }
         UiAction::Load => {

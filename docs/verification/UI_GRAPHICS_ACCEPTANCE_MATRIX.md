@@ -70,6 +70,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | title_controller | Title/controller focus | No visible gamepad focus or controller-specific confirmation cue | `ui_title_controller.png` | PASS |
 | title_hover | Title/mouse hover | Hover treatment not represented in deterministic evidence | `ui_title_hover.png` | PASS |
 | colony | Colony | Prototype island lacks full inhabited/state detail | `ui_colony.png` | PASS |
+| colony_utilities | Colony utility menu | Settings and title recovery competed with Operations in the header | `ui_colony_utilities.png` | PASS |
 | facility_upgrades | Facility-upgrade modal | Facility headers overlapped the first branch row and descriptions ran beneath queue controls | `ui_facility_upgrades.png` | PASS |
 | settings | Settings overlay | No canonical visual reference for persistent audio/readability controls | `ui_settings.png` | PASS |
 | field_notes | Field Notes archive | Acknowledged story beats could not be revisited after dialogue | `ui_field_notes.png` | PASS |
@@ -128,6 +129,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | loadout_briefing | Briefing/loadout | Equipment is text-only | `ui_loadout_briefing.png` | PASS |
 | pressure | Colony | Pressure state primarily textual | `ui_pressure.png` | PASS |
 | gameplay | Tactical | Flat rectangular board / procedural units | `ui_gameplay.png` | PASS |
+| tactical_utilities | Tactical utility menu | Save management competed with combat actions on the rail | `ui_tactical_utilities.png` | PASS |
 | first_hour_tactical | Tactical/first-hour lesson | Next action is text-only and does not point at the battlefield or command rail | `ui_first_hour_tactical.png` | PASS |
 | first_hour_attack | Tactical/first-hour attack lesson | Valid forecast exposes ATTACK and the confirmation itself receives a guided focus cue | `ui_first_hour_attack.png` | PASS |
 | first_hour_enemy_phase | Tactical/first-hour enemy-phase lesson | End-phase confirmation does not explain the ready, spent, and incapacitated squad state | `ui_first_hour_enemy_phase.png` | PASS |

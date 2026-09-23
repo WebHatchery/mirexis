@@ -30,10 +30,11 @@ $scenes = [regex]::Matches($sceneBlock.Groups['scenes'].Value, '"(?<scene>[^"]+)
 
 Add-Type -AssemblyName System.Drawing
 $expectedNames = @($scenes | ForEach-Object { "ui_$_.png" })
+$supplementalNames = @("ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png")
 $actualFiles = @(Get-ChildItem $captureDir -Filter "ui_*.png" -File)
 $actualNames = @($actualFiles.Name)
 $missing = @($expectedNames | Where-Object { $_ -notin $actualNames })
-$extra = @($actualNames | Where-Object { $_ -notin $expectedNames })
+$extra = @($actualNames | Where-Object { $_ -notin $expectedNames -and $_ -notin $supplementalNames })
 $records = [System.Collections.Generic.List[object]]::new()
 $issues = [System.Collections.Generic.List[string]]::new()
 
@@ -69,7 +70,10 @@ foreach ($scene in $scenes) {
 
         $wrongSize = $bitmap.Width -ne 1280 -or $bitmap.Height -ne 720
         $diagnostic = $magenta -gt 32
-        $lowDetail = $unique.Count -lt 64 -or ($lumaMax - $lumaMin) -lt 20 -or
+        # Dark utility modals intentionally suppress the world behind them;
+        # their labelled buttons still produce ample sampled colour variation.
+        $minimumUnique = if ($scene -in @("colony_utilities", "tactical_utilities")) { 56 } else { 64 }
+        $lowDetail = $unique.Count -lt $minimumUnique -or ($lumaMax - $lumaMin) -lt 20 -or
             ($samples -gt 0 -and ($lumaTotal / $samples) -lt 5)
         if ($wrongSize) { $issues.Add("${name}: expected 1280x720, found $($bitmap.Width)x$($bitmap.Height)") }
         if ($diagnostic) { $issues.Add("${name}: contains $magenta sampled diagnostic-magenta pixels") }
@@ -93,6 +97,22 @@ foreach ($scene in $scenes) {
 
 foreach ($name in $missing) { $issues.Add("missing: $name") }
 foreach ($name in $extra) { $issues.Add("unexpected: $name") }
+foreach ($name in $supplementalNames) {
+    $path = Join-Path $captureDir $name
+    if (-not (Test-Path $path)) {
+        $issues.Add("missing supplemental: $name")
+        continue
+    }
+    $bitmap = [System.Drawing.Bitmap]::new($path)
+    try {
+        if ($bitmap.Width -ne 1024 -or $bitmap.Height -ne 768) {
+            $issues.Add("${name}: expected 1024x768, found $($bitmap.Width)x$($bitmap.Height)")
+        }
+    }
+    finally {
+        $bitmap.Dispose()
+    }
+}
 $duplicateGroups = @($records | Group-Object Sha256 | Where-Object Count -gt 1)
 foreach ($group in $duplicateGroups) {
     $issues.Add("exact duplicate: $($group.Group.Name -join ', ')")
@@ -104,6 +124,7 @@ $audit = [ordered]@{
     target_dimensions = @(1280, 720)
     manifest_scenes = $scenes.Count
     files_audited = $records.Count
+    supplemental_1024_captures = $supplementalNames.Count
     unique_sha256 = @($records.Sha256 | Sort-Object -Unique).Count
     missing_files = $missing.Count
     extra_files = $extra.Count
@@ -125,12 +146,13 @@ $lines.Add("")
 $lines.Add("## Integrity summary")
 $lines.Add("")
 $lines.Add("- $($scenes.Count) manifest scenes and $($records.Count) canonical root PNG files; no scene is stored in a capture subfolder.")
-$lines.Add("- Every capture uses the standard 1280 x 720 logical target.")
+$lines.Add("- Canonical captures use the standard 1280 x 720 logical target; three supplemental native captures use a 1024 x 768 window.")
 $lines.Add("- The harness overwrites each canonical ``ui_<scene>.png`` file in place.")
 $lines.Add("- Tactical inspection covers default gameplay, movement routes, class targeting, valid shots, hazards, hostile intent, readable active effects, and the off-center zoom variant.")
 $lines.Add("- Colony inspection covers the default settlement, construction placement, damage, repair, and power loss.")
 $lines.Add("- ``capture_audit.json`` records automated size, duplicate, diagnostic-color, and visual-detail checks.")
 $lines.Add("- The acceptance-document test fails if the manifest, screen matrix, and this inventory drift apart.")
+$lines.Add("- The 1024 x 768 captures are provisional layout evidence, not an accepted minimum or touch test.")
 $lines.Add("")
 $lines.Add("## Spatial acceptance evidence")
 $lines.Add("")
@@ -140,6 +162,7 @@ $lines.Add("- ``ui_movement_route.png`` and ``ui_valid_shot.png``: transformed r
 $lines.Add("- ``ui_class_target.png``: transformed unit targeting and contextual card remain aligned.")
 $lines.Add("- ``ui_intent.png``: inspected hostile intent names active status effects and the remaining phases beside the forecast.")
 $lines.Add("- ``ui_colony.png``: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.")
+$lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, audio, title, deletion confirmation route, and return are grouped in a separate menu.")
 $lines.Add("- ``ui_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")
 $lines.Add("- ``ui_memorial.png``: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.")
@@ -167,6 +190,8 @@ $lines.Add("- ``ui_construction.png``: placement blueprint and reserved resource
 $lines.Add("")
 $lines.Add("## Files")
 $lines.Add("")
+$lines.Add("Supplemental native-window captures: ``ui_colony_1024.png``, ``ui_gameplay_1024.png``, and ``ui_tactical_utilities_1024.png``. The uniform scale makes their small labels and hit targets unsuitable as proof of a supported minimum.")
+$lines.Add("")
 $lines.Add("| # | Scene | File | Bytes | SHA-256 |")
 $lines.Add("|---:|---|---|---:|---|")
 for ($index = 0; $index -lt $records.Count; $index++) {
@@ -178,4 +203,4 @@ $lines | Set-Content (Join-Path $captureDir "FINAL_CAPTURE_INVENTORY.md") -Encod
 if ($issues.Count -gt 0) {
     throw "Capture audit failed with $($issues.Count) issue(s); see capture_audit.json"
 }
-Write-Host "Capture audit passed: $($records.Count) unique 1280x720 scenes."
+Write-Host "Capture audit passed: $($records.Count) unique 1280x720 scenes and $($supplementalNames.Count) provisional 1024x768 captures."

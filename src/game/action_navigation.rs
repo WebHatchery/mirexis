@@ -60,6 +60,7 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
         }
         UiAction::ReturnToTitle => {
             game.reset_tactical_transients(false);
+            game.show_utilities = false;
             game.facility_upgrade_open = false;
             game.salvage_open = false;
             game.show_memorial = false;

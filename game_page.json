@@ -13,7 +13,7 @@
     { "key": "Arrow Keys", "desc": "Move the tactical cursor" },
     { "key": "Enter", "desc": "Confirm screens; tap CONTINUE or END PHASE for the visible equivalent" },
     { "key": "Controller", "desc": "D-pad moves focus; A confirms; B cancels; X opens the log; Y opens help; Start ends the tactical phase" },
-    { "key": "S / L", "desc": "Save / load; tap SAVE or LOAD in the battle rail" },
+    { "key": "S / L", "desc": "Save / load; tap MENU in the battle rail to open utilities" },
     { "key": "Escape", "desc": "Step back; tap the visible BACK, CLOSE, or RETURN control" }
   ],
   "details": [

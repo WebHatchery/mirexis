@@ -189,7 +189,7 @@ impl Game {
         }
         let interaction_enabled = crate::colony_ui::colony_map_input_enabled(
             self.campaign.first_hour.help_open,
-            self.show_settings,
+            self.show_settings || self.show_utilities,
             self.show_field_notes,
             self.show_memorial,
             self.facility_upgrade_open,
@@ -241,6 +241,12 @@ impl Game {
         if self.show_settings {
             // Keep queued UI actions drainable, but do not let physical input
             // fall through to the screen underneath the settings modal.
+            return false;
+        }
+        if self.show_utilities {
+            if input.escape_pressed || pad.cancel {
+                self.events.push(UiAction::ToggleUtilities);
+            }
             return false;
         }
         if let Some(action) =

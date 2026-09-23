@@ -19,6 +19,7 @@ pub struct ColonyDrawContext<'a> {
     pub facility_upgrade_open: bool,
     pub salvage_open: bool,
     pub settings_open: bool,
+    pub utilities_open: bool,
     pub field_notes_open: bool,
     pub memorial_open: bool,
     pub memorial_page: usize,
