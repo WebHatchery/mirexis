@@ -233,6 +233,8 @@ shortcuts.
 
 - City: tap terrain to walk, hold the movement pad to move freely, tap a colonist to
   approach and talk, and use Build mode for construction and repairs.
+- Tactical camera: drag the field to pan, tap **-** / **+** to zoom, and tap
+  **FOCUS UNIT** to return to the selected colonist without spending AP.
 - Tactical missions: select a colonist, then use visible grid and command controls to
   move, attack, use techniques or equipment, complete objectives, and end the phase. During
   guided attacks, tap a hostile to inspect its forecast, then tap ATTACK in the forecast card.

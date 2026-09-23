@@ -7,6 +7,16 @@ use mirexis::state::GameSession;
 fn combat_controls_and_open_drawer_exclude_world_commands() {
     let rail = mirexis::tactical_hud::rail_bounds();
     let command = mirexis::ui::tactical_command_panel_rect();
+    let camera = mirexis::camera_controls::tactical_bounds();
+    assert!(!map_input_enabled(true, false, camera.center()));
+    assert!(!camera.overlaps(&command));
+    assert!(!camera.overlaps(&super::targeting_card::card_bounds(tactical_panel())));
+    assert!(
+        !camera.overlaps(&mirexis::action_preview_ui::attack_card_bounds(
+            tactical_panel()
+        ))
+    );
+    assert!(camera.h * (1024.0 / 1280.0) >= 44.0);
     assert!(!map_input_enabled(true, false, rail.center()));
     assert!(!map_input_enabled(true, true, command.center()));
     assert!(map_input_enabled(true, false, command.center()));

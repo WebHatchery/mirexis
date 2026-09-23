@@ -47,7 +47,7 @@
     "tactical_read_field_lines": [
       "Tap/click a colonist to make them active.",
       "Green tiles are reachable this activation.",
-      "Drag to pan; use the mouse wheel to zoom.",
+      "Drag to pan; tap - / + to zoom, FOCUS UNIT to return.",
       "Tap a hostile to inspect its forecast, then tap ATTACK to fire."
     ],
     "tactical_spend_phase_lines": [

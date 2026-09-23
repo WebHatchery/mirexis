@@ -92,6 +92,8 @@ pub enum UiAction {
     TreatInjury,
     SelectTile(TilePos),
     SelectNextReady,
+    ZoomTactical(bool),
+    RecenterTactical,
     MoveSelected(TilePos),
     AttackSelected(String),
     AttackCover(TilePos),

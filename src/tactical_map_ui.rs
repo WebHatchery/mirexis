@@ -9,10 +9,10 @@ use crate::grid_ui::{
     TERRAIN_ART_SCALE,
 };
 use crate::state::{GameSession, ObjectiveState};
-use crate::ui::{draw_ui_text_ex, TargetingView, UiAction, UiContext};
+use crate::ui::{TargetingView, UiAction, UiContext};
 use macroquad::prelude::*;
 use macroquad_toolkit::grid::TilePos;
-use macroquad_toolkit::prelude::{draw_surface, SurfaceStyle, TextStyle};
+use macroquad_toolkit::prelude::{draw_surface, SurfaceStyle};
 
 pub mod targeting_card;
 
@@ -26,6 +26,7 @@ pub fn tactical_viewport(panel: Rect) -> Rect {
 
 pub fn map_input_enabled(input_enabled: bool, command_open: bool, mouse: Vec2) -> bool {
     input_enabled
+        && !crate::camera_controls::tactical_bounds().contains(mouse)
         && !crate::tactical_hud::rail_bounds().contains(mouse)
         && !(command_open && crate::ui::tactical_command_panel_rect().contains(mouse))
 }
@@ -117,7 +118,6 @@ struct TacticalControlsContext<'a, 'b> {
     hovered_unit: Option<&'b crate::state::UnitState>,
     hovered: Option<TilePos>,
     preview_tile: TilePos,
-    zoom: f32,
     mouse: Vec2,
     input_enabled: bool,
     map_input_enabled: bool,
@@ -134,7 +134,6 @@ fn draw_tactical_controls(context: TacticalControlsContext<'_, '_>) {
         hovered_unit,
         hovered,
         preview_tile,
-        zoom,
         mouse,
         input_enabled,
         map_input_enabled,
@@ -172,15 +171,6 @@ fn draw_tactical_controls(context: TacticalControlsContext<'_, '_>) {
     if ctx.targeting.is_some() {
         targeting_card::draw(ctx, preview_tile, panel, mouse, actions);
     }
-    draw_ui_text_ex(
-        &format!(
-            "TAP TILE TO MOVE OR INSPECT // DRAG TO PAN // WHEEL TO ZOOM // {:>3}%",
-            (zoom * 100.0) as i32
-        ),
-        panel.x + 22.0,
-        panel.bottom() - 7.0,
-        TextStyle::new(10.0, Color::new(0.46, 0.68, 0.66, 1.0)).params(),
-    );
     handle_click(
         ctx,
         hovered,
@@ -211,8 +201,27 @@ pub fn draw(
     if map_input_enabled {
         camera.reveal_changed_tactical_selection(ctx.session.tactical.selected_tile, grid_rect);
     }
-    let camera_dragged = if map_input_enabled {
+    let over_camera_controls = crate::camera_controls::tactical_bounds().contains(mouse);
+    let world_gesture_active = camera.primary_gesture_active();
+    if input_enabled && over_camera_controls && is_mouse_button_pressed(MouseButton::Left) {
+        camera.guard_next_primary_release();
+    }
+    let over_forecast = crate::action_preview_ui::attack_card_bounds(panel).contains(mouse)
+        && crate::action_preview_ui::attack_preview_is_valid(
+            ctx.session,
+            ctx.session.tactical.selected_tile,
+        );
+    let over_targeting =
+        ctx.targeting.is_some() && targeting_card::card_bounds(panel).contains(mouse);
+    let camera_dragged = if map_input_enabled && !over_forecast && !over_targeting {
         camera.update(grid_rect, mouse)
+    } else if input_enabled && over_camera_controls {
+        if is_mouse_button_released(MouseButton::Left) {
+            camera.clear_pointer_interaction();
+            world_gesture_active
+        } else {
+            false
+        }
     } else {
         camera.clear_pointer_interaction();
         false
@@ -276,12 +285,17 @@ pub fn draw(
         hovered_unit,
         hovered,
         preview_tile,
-        zoom: camera.zoom,
         mouse,
         input_enabled,
         map_input_enabled,
         suppress_map_click,
         actions,
     });
+    crate::camera_controls::draw_tactical(
+        mouse,
+        input_enabled && !world_gesture_active,
+        ctx.session.selected_unit().is_some(),
+        actions,
+    );
     camera_dragged
 }

@@ -29,8 +29,7 @@
   remove the brand box, duplicated drawer objective, second Close, unearned
   technique placeholder, resource footer, and permanent event prose. Preserve
   costs, readiness, urgent deadlines, forecasts, cancellation, and Log history.
-- [ ] **Tactical camera:** Add visible zoom and recenter-selected controls; replace
-  the permanent mouse-wheel/percentage footer with Guide teaching. Verify framing,
+- [ ] **Tactical camera acceptance:** Exercise zoom and Focus Unit by touch. Verify framing,
   panning, map edges, elevation, resize, both zoom limits, and drawer/forecast input
   exclusion without changing selection or issuing commands.
 - [ ] **Guidance, utilities, and records:** Retire completed teaching, including on

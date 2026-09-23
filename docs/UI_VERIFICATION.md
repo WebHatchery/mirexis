@@ -26,4 +26,39 @@ were used for this change. No gameplay rule changed.
 
 The first preview publish succeeded. A subsequent publish after aligning the premise
 font with the warmed atlas built both targets but failed copying the shared runtime
-to the WSL preview path (macroquad-gamepads-0.1.js). Deployment needs a retry.
+to the WSL preview path (macroquad-gamepads-0.1.js). The final parameterless publish after the camera change succeeded, including
+Windows/WebGL packaging and preview deployment.
+
+
+## Tactical touch camera controls
+
+The field has 56-pixel-high minus/plus buttons and Focus Unit beneath the guidance
+area. Focus Unit follows the actual selected colonist rather than an inspected
+tile, preserving zoom. The camera uses the existing toolkit-backed transform,
+zoom limits, and world bounds. Guide now names the visible controls; the permanent
+mouse-wheel/percentage footer is removed.
+
+`ui_gameplay.png`, `ui_first_hour_tactical.png`, and `ui_action_preview.png` cover
+normal play, guidance, and the open command drawer/attack forecast at 1280×720.
+`ui_gameplay_1024.png` covers the 1024×768 target (1024×576 letterboxed play area).
+The controls fit below guidance and outside drawer/forecast bounds at both sizes;
+the battlefield remains dominant. The existing small action rail labels and dense
+drawer still need the compact-layout work recorded in TODO.md.
+
+Live native mouse checks at 1280×720 resumed the existing tactical save and exercised
+plus, Focus Unit, and minus. Each changed the camera while preserving the selected
+Ilya Reed, AP, and round. An automated drag attempt did not establish reliable
+panning evidence; drag and touch acceptance remain open. No new operation was
+started and no save was explicitly written. The interactive and capture processes
+exited after review.
+
+Validation was batched: formatting and all-target/all-feature Clippy passed;
+38 existing camera, tactical-map, and source-size tests passed. The overlay
+regression now includes camera-control exclusion, separation from drawer and
+forecast cards, and the scaled control height. Existing broader regression suites
+were preserved rather than reduced to an arbitrary case count. The final
+parameterless publisher built Windows and WebGL and deployed the preview.
+
+Browser/embed, physical touch, compact live input, repeated boundary drags,
+forecast/drawer gesture transitions, resize, and dense late-game acceptance remain
+outstanding. Native screenshots and pure geometry tests do not certify these.
