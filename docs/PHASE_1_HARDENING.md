@@ -73,6 +73,15 @@ Status: automated and internal verification complete; external playtests pending
   larger names, wrapped effects, visible costs, and full-card touch targets.
   The first-hour goal banner stays hidden while the modal is open. A dedicated
   provisional 1024×768 facility capture joins the visual evidence.
+- Roster preparation now separates Training, Techniques, and Equipment into
+  bounded views. Each choice opens a persistent inspection panel with its
+  description, effects, current status, material or XP cost, and a separate
+  commit action; equipment inspection names the item it replaces. The
+  equipped and advanced choices remain inside the panel. Recruited, Ninth,
+  injury, and relationship states were reviewed in reference captures, with
+  training and equipment also captured at the provisional 1024×768 size.
+  The refreshed evidence contains 113 unique reference captures and six
+  provisional smaller-window captures; the capture audit passed.
 - The same checkout passed formatting, the complete test suite and source-size
   gate, strict Clippy, and the capture audit. `publish.ps1` completed Windows and
   WebGL release builds, packaging, and local preview deployment. Project Roost

@@ -19,15 +19,24 @@ pub(super) fn apply_colony_management_action(game: &mut Game, action: UiAction) 
         UiAction::SelectColonist(character_id) => {
             match game.campaign.select_character(&character_id) {
                 Ok(()) => {
-                    game.roster_inspection_id = None;
+                    game.roster_inspection = None;
                     game.autosave_campaign_only("Roster selection autosaved");
                 }
                 Err(err) => game.notifications.warning(err),
             }
             true
         }
-        UiAction::InspectRosterEquipment(equipment_id) => {
-            game.roster_inspection_id = Some(equipment_id);
+        UiAction::SelectRosterView(view) => {
+            game.roster_view = view;
+            game.roster_inspection = None;
+            true
+        }
+        UiAction::InspectRosterChoice(choice) => {
+            game.roster_inspection = Some(choice);
+            true
+        }
+        UiAction::CloseRosterInspection => {
+            game.roster_inspection = None;
             true
         }
         UiAction::SelectConstruction(kind) => {

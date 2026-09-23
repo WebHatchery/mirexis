@@ -65,7 +65,7 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
             game.salvage_open = false;
             game.show_memorial = false;
             game.memorial_page = 0;
-            game.roster_inspection_id = None;
+            game.roster_inspection = None;
             game.state = AppState::Title;
             true
         }
@@ -75,7 +75,7 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
             game.salvage_open = false;
             game.show_memorial = false;
             game.memorial_page = 0;
-            game.roster_inspection_id = None;
+            game.roster_inspection = None;
             game.state = if crate::demo::campaign_is_complete(game.campaign.operations_completed) {
                 AppState::DemoComplete
             } else {
@@ -92,6 +92,8 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
         }
         UiAction::OpenRoster => {
             game.state = AppState::Roster;
+            game.roster_view = crate::ui_action::RosterView::Training;
+            game.roster_inspection = None;
             true
         }
         _ => false,

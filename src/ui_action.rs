@@ -12,6 +12,21 @@ pub enum BattleLogFilter {
     System,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RosterView {
+    #[default]
+    Training,
+    Techniques,
+    Equipment,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RosterChoice {
+    Class(String),
+    Technique(String),
+    Equipment(String),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UiAction {
     StartMission,
@@ -42,7 +57,9 @@ pub enum UiAction {
     OpenRoster,
     OpenGeneLab,
     SelectColonist(String),
-    InspectRosterEquipment(String),
+    SelectRosterView(RosterView),
+    InspectRosterChoice(RosterChoice),
+    CloseRosterInspection,
     TrainSelected(String),
     LearnSelectedSkill(String),
     ToggleSelectedSkill(String),

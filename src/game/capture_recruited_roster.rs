@@ -70,7 +70,10 @@ impl Game {
 
     pub fn capture_recruited_roster_info(&mut self) {
         self.capture_recruited_roster(AppState::Roster);
-        self.roster_inspection_id = Some("mireborn_sense".to_owned());
+        self.roster_view = crate::ui_action::RosterView::Equipment;
+        self.roster_inspection = Some(crate::ui_action::RosterChoice::Equipment(
+            "mireborn_sense".to_owned(),
+        ));
     }
 
     pub fn capture_recruited_gene_lab(&mut self) {

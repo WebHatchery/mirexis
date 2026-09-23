@@ -1,11 +1,15 @@
 //! Colony roster, training, and equipment presentation.
+mod choice_modal;
 pub mod detail;
 pub use detail::*;
 
 use crate::campaign::{equipment_cost, CampaignState};
-use crate::colony::{BuildingKind, SIMULATION_HALL_UPGRADE, TRAUMA_WARD_UPGRADE};
+use crate::colony::{
+    BuildingKind, PRECISION_BENCH_UPGRADE, SIMULATION_HALL_UPGRADE, TRAUMA_WARD_UPGRADE,
+};
 use crate::data::GameData;
 use crate::ui::{UiAction, LOGICAL_HEIGHT, LOGICAL_WIDTH};
+use crate::ui_action::{RosterChoice, RosterView};
 use crate::ui_widgets::{button, button_with_state};
 use crate::visual_assets::VisualCatalog;
 use macroquad::prelude::*;
@@ -14,11 +18,11 @@ use macroquad_toolkit::prelude::*;
 use macroquad_toolkit::ui::{draw_ui_text_ex, VirtualUi};
 
 pub fn character_list_row_layout(roster_len: usize) -> (f32, f32) {
-    if roster_len <= 5 {
-        return (60.0, 54.0);
+    if roster_len <= 9 {
+        return (50.0, 46.0);
     }
-    let row_step = (374.0 / roster_len as f32).min(60.0);
-    (row_step, (row_step - 4.0).max(44.0))
+    let row_step = 450.0 / roster_len as f32;
+    (row_step, row_step - 4.0)
 }
 
 pub fn class_training_label(
@@ -90,9 +94,9 @@ pub fn equipment_label(
     }
 }
 
-pub const EQUIPMENT_ROW_START_Y: f32 = 548.0;
-pub const EQUIPMENT_ROW_STEP_Y: f32 = 25.0;
-pub const EQUIPMENT_ROW_HEIGHT: f32 = 24.0;
+pub const EQUIPMENT_ROW_START_Y: f32 = 394.0;
+pub const EQUIPMENT_ROW_STEP_Y: f32 = 54.0;
+pub const EQUIPMENT_ROW_HEIGHT: f32 = 50.0;
 
 pub fn equipment_row_rect(index: usize) -> Rect {
     let column = index % 3;
@@ -105,15 +109,34 @@ pub fn equipment_row_rect(index: usize) -> Rect {
     )
 }
 
+fn workshop_cost(campaign: &CampaignState, slot: &str, data: &GameData) -> u32 {
+    let base = equipment_cost(slot, &data.config);
+    if campaign
+        .colony
+        .has_active_upgrade(BuildingKind::Workshop, PRECISION_BENCH_UPGRADE)
+        && matches!(slot, "primary" | "armour")
+    {
+        base.saturating_sub(5)
+    } else {
+        base
+    }
+}
+
 pub fn draw_roster(
     campaign: &CampaignState,
     data: &GameData,
     assets: &AssetManager,
     visuals: &VisualCatalog,
     ui: &VirtualUi,
-    roster_inspection_id: Option<&str>,
+    view: RosterView,
+    roster_inspection: Option<&RosterChoice>,
 ) -> Vec<UiAction> {
     let mouse = crate::ui::pointer_position(ui);
+    let background_mouse = if roster_inspection.is_some() {
+        vec2(-1_000.0, -1_000.0)
+    } else {
+        mouse
+    };
     let mut actions = Vec::new();
     draw_rectangle(
         0.0,
@@ -123,22 +146,19 @@ pub fn draw_roster(
         Color::new(0.025, 0.04, 0.055, 1.0),
     );
     draw_header(campaign);
-    draw_character_list(campaign, assets, visuals, mouse, &mut actions);
+    draw_character_list(campaign, assets, visuals, background_mouse, &mut actions);
     draw_selected_character(
         campaign,
         data,
         assets,
         visuals,
-        mouse,
-        roster_inspection_id,
+        background_mouse,
+        view,
         &mut actions,
     );
-    draw_ui_text_ex(
-        "TOUCH / MOUSE // TAP COLONIST · TRAIN · CRAFT · EQUIP · COLONY  //  PAD // D-PAD · A · B",
-        28.0,
-        707.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
-    );
+    if let Some(choice) = roster_inspection {
+        choice_modal::draw(campaign, data, choice, mouse, &mut actions);
+    }
     actions
 }
 
@@ -160,7 +180,7 @@ pub fn draw_header(campaign: &CampaignState) {
         &format!("MATERIALS {}", campaign.colony.resources.materials),
         1040.0,
         54.0,
-        TextStyle::new(16.0, dark::TEXT_DIM).params(),
+        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
     );
 }
 
@@ -200,7 +220,7 @@ pub fn draw_character_list(
         crate::portrait_ui::draw_character_portrait(
             assets,
             visuals,
-            Rect::new(row.x + 5.0, row.y + 3.0, 44.0, 44.0),
+            Rect::new(row.x + 5.0, row.y + 3.0, 40.0, 40.0),
             &character.id,
             &character.name,
             if selected {
@@ -215,42 +235,42 @@ pub fn draw_character_list(
                 if selected { "> " } else { "" },
                 character.name.to_uppercase()
             ),
-            row.x + 62.0,
-            row.y + 22.0,
-            TextStyle::new(13.0, dark::TEXT_BRIGHT).params(),
+            row.x + 54.0,
+            row.y + 20.0,
+            TextStyle::new(15.0, dark::TEXT_BRIGHT).params(),
         );
         draw_ui_text_ex(
             &format!("LV{} // {}{}", character.level, deployment, legacy),
-            row.x + 62.0,
-            row.y + 40.0,
-            TextStyle::new(10.0, dark::TEXT_DIM).params(),
+            row.x + 54.0,
+            row.y + 38.0,
+            TextStyle::new(13.0, dark::TEXT).params(),
         );
     }
     let relationships = campaign.relationship_summaries(&campaign.selected_character_id);
     draw_ui_text_ex(
         "RELATIONSHIPS",
         40.0,
-        540.0,
-        TextStyle::new(13.0, dark::ACCENT).params(),
+        622.0,
+        TextStyle::new(15.0, dark::ACCENT).params(),
     );
     if relationships.is_empty() {
         draw_text_block(
             "No shared victories yet. Deploy colonists together or resolve their events.",
             40.0,
-            550.0,
+            626.0,
             230.0,
-            74.0,
-            12.0,
+            42.0,
+            14.0,
             3.0,
-            dark::TEXT_DIM,
+            dark::TEXT,
         );
     } else {
         for (index, relationship) in relationships.iter().take(2).enumerate() {
             draw_ui_text_ex(
                 relationship,
-                92.0,
-                570.0 + index as f32 * 42.0,
-                TextStyle::new(11.0, dark::TEXT_DIM).params(),
+                72.0,
+                643.0 + index as f32 * 20.0,
+                TextStyle::new(13.0, dark::TEXT).params(),
             );
         }
         let selected_id = &campaign.selected_character_id;
@@ -276,7 +296,7 @@ pub fn draw_character_list(
                 crate::portrait_ui::draw_character_portrait(
                     assets,
                     visuals,
-                    Rect::new(40.0, 548.0 + index as f32 * 42.0, 40.0, 40.0),
+                    Rect::new(40.0, 627.0 + index as f32 * 20.0, 24.0, 24.0),
                     &partner.id,
                     &partner.name,
                     Color::new(0.45, 0.78, 0.96, 1.0),
@@ -284,8 +304,4 @@ pub fn draw_character_list(
             }
         }
     }
-}
-
-pub fn equipment_info_rect(rect: Rect) -> Rect {
-    Rect::new(rect.x + rect.w - 28.0, rect.y, 28.0, rect.h)
 }

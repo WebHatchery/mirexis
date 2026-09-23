@@ -170,8 +170,18 @@ impl Game {
                 self.capture_legacy();
                 true
             }
-            "roster" => {
+            "roster_1024" | "roster" => {
                 self.state = AppState::Roster;
+                true
+            }
+            "roster_techniques" => {
+                self.state = AppState::Roster;
+                self.roster_view = crate::ui_action::RosterView::Techniques;
+                true
+            }
+            "roster_equipment_1024" | "roster_equipment" => {
+                self.state = AppState::Roster;
+                self.roster_view = crate::ui_action::RosterView::Equipment;
                 true
             }
             "recruited_roster" => {

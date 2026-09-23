@@ -3,12 +3,12 @@ use super::*;
 #[test]
 fn full_recruited_roster_stays_above_relationships() {
     let (default_step, default_height) = character_list_row_layout(5);
-    assert_eq!((default_step, default_height), (60.0, 54.0));
+    assert_eq!((default_step, default_height), (50.0, 46.0));
 
-    let (step, height) = character_list_row_layout(7);
-    let last_row_bottom = 150.0 + 6.0 * step + height;
-    assert!(step < default_step);
-    assert!(last_row_bottom <= 524.0);
+    let (step, height) = character_list_row_layout(9);
+    let last_row_bottom = 150.0 + 8.0 * step + height;
+    assert_eq!((step, height), (50.0, 46.0));
+    assert!(last_row_bottom < 610.0);
 }
 
 #[test]
@@ -62,21 +62,22 @@ fn equipment_labels_name_workshop_and_material_gates() {
 #[test]
 fn equipment_rows_clear_the_roster_footer() {
     let first_row = equipment_row_rect(0);
-    let last_row = equipment_row_rect(13);
+    let last_row = equipment_row_rect(14);
 
-    assert_eq!(first_row.y, 548.0);
-    assert_eq!(last_row.y, 648.0);
+    assert_eq!(first_row.y, 394.0);
+    assert_eq!(last_row.y, 610.0);
     assert!(last_row.y + last_row.h <= 676.0);
     assert!(last_row.y + last_row.h < 707.0);
 }
 
 #[test]
-fn equipment_info_targets_stay_inside_their_rows() {
-    let row = equipment_row_rect(4);
-    let info = equipment_info_rect(row);
+fn equipment_cards_have_separate_full_card_touch_targets() {
+    let first = equipment_row_rect(0);
+    let next = equipment_row_rect(1);
+    let below = equipment_row_rect(3);
 
-    assert_eq!(info.w, 28.0);
-    assert_eq!(info.h, row.h);
-    assert!(row.contains(Vec2::new(info.x + 1.0, info.y + 1.0)));
-    assert!(row.contains(Vec2::new(info.x + info.w - 1.0, info.y + info.h - 1.0)));
+    assert_eq!(first.h, 50.0);
+    assert_eq!(first.w, 282.0);
+    assert!(first.right() < next.x);
+    assert!(first.bottom() < below.y);
 }

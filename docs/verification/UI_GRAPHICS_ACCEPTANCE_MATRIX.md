@@ -114,6 +114,8 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | construction | Colony | Construction state lacks authored staging | `ui_construction.png` | PASS |
 | research | Research | Only the first unfinished doctrine was visible, hiding the non-linear choice space and its effects | `ui_research.png` | PASS |
 | roster | Roster | Procedural portrait, dense controls, and the final equipment row extending below the workshop panel | `ui_roster.png` | PASS |
+| roster_techniques | Roster | Technique descriptions, costs, and state need a separate readable comparison view | `ui_roster_techniques.png` | PASS |
+| roster_equipment | Roster | The full equipment catalog needs bounded, touch-visible comparison cards | `ui_roster_equipment.png` | PASS |
 | recruited_roster | Roster | Recruited colonists fall below the visible list/relationship boundary | `ui_recruited_roster.png` | PASS |
 | ninth_roster | Roster | Ninth's authored portrait, full name, origin, mutation, and carried resonance must remain readable in the expanded roster | `ui_ninth_roster.png` | PASS |
 | roster_info | Roster | Equipment descriptions were only available through pointer hover | `ui_roster_info.png` | PASS |
@@ -190,7 +192,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | Live WebGL checkpoint | Warning/error-free browser startup; title through tactical deployment and help exercised | PASS |
 | Final implementation gate | `cargo fmt --package mirexis -- --check`; 521 Mirexis unit tests, source-size gate, and strict Clippy with warnings denied | PASS |
 | Final publish/package gate | `publish.ps1`; Windows and WebGL release builds; 37-file/64.43 MB runtime asset package; preview deploy | PASS |
-| Final full capture | `FINAL_CAPTURE_INVENTORY.md`; 104 PNGs, SHA-256 digests, and machine audit in `capture_audit.json` | PASS |
+| Final full capture | `FINAL_CAPTURE_INVENTORY.md`; 113 PNGs, SHA-256 digests, and machine audit in `capture_audit.json` | PASS |
 | Visual regression baseline | Current deterministic PNG set and `FINAL_CAPTURE_INVENTORY.md`; one-off implementation audit reports retired after acceptance | PASS |
 | Ongoing requirement contract | This matrix remains the machine-checked scene contract; product-readiness criteria now live in `../PLAYABLE_GAME_PHASE_1.md` | PASS |
 | Minimum active work | Goal elapsed active work reached 14,408 seconds before closure | PASS |

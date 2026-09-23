@@ -105,7 +105,8 @@ pub struct Game {
     show_memorial: bool,
     memorial_page: usize,
     selected_field_note: usize,
-    roster_inspection_id: Option<String>,
+    roster_view: crate::ui_action::RosterView,
+    roster_inspection: Option<crate::ui_action::RosterChoice>,
 }
 
 impl Game {
@@ -180,7 +181,8 @@ impl Game {
                 &self.assets,
                 &self.visuals,
                 &virtual_ui,
-                self.roster_inspection_id.as_deref(),
+                self.roster_view,
+                self.roster_inspection.as_ref(),
             ),
             AppState::GeneLab => crate::gene_lab_ui::draw_gene_lab(
                 &self.campaign,

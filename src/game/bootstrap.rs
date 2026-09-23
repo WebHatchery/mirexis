@@ -115,7 +115,8 @@ impl Game {
             show_memorial: false,
             memorial_page: 0,
             selected_field_note: 0,
-            roster_inspection_id: None,
+            roster_view: crate::ui_action::RosterView::default(),
+            roster_inspection: None,
         }
     }
 }

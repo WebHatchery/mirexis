@@ -50,7 +50,8 @@ impl Game {
         self.show_memorial = false;
         self.memorial_page = 0;
         self.selected_field_note = 0;
-        self.roster_inspection_id = None;
+        self.roster_view = crate::ui_action::RosterView::default();
+        self.roster_inspection = None;
         self.title_hover_preview = false;
         self.capture_pointer = None;
         self.new_campaign_armed = false;

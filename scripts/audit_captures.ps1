@@ -32,7 +32,7 @@ Add-Type -AssemblyName System.Drawing
 $expectedNames = @($scenes | ForEach-Object { "ui_$_.png" })
 $supplementalNames = @(
     "ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png",
-    "ui_facility_upgrades_1024.png"
+    "ui_facility_upgrades_1024.png", "ui_roster_1024.png", "ui_roster_equipment_1024.png"
 )
 $actualFiles = @(Get-ChildItem $captureDir -Filter "ui_*.png" -File)
 $actualNames = @($actualFiles.Name)
@@ -183,7 +183,8 @@ $lines.Add("- ``ui_first_hour_dialogue.png``: required first-hour conversations 
 $lines.Add("- ``ui_first_hour_promise.png``: the promise beat distinguishes a hardened outer route from a second-operation breach and focuses CONTINUE CAMPAIGN before continuation.")
 $lines.Add("- ``ui_first_hour_operations.png``: guided colony handoff keeps the next mission briefing distinct from the framed event decision card, with both carrier choices and the colony plan visible inside the open Operations drawer.")
 $lines.Add("- ``ui_adaptation_operation.png`` and ``ui_escalation_operation.png``: threat-intelligence rows stay inside the right briefing column, with repeated hostile roles collapsed and long labels fitted before the deployment controls.")
-$lines.Add("- ``ui_roster.png``, ``ui_recruited_roster.png``, ``ui_roster_info.png``, and ``ui_advanced_roster.png``: the complete workshop equipment catalog stays inside the training panel and above the footer instruction line, with a persistent touch inspection reference.")
+$lines.Add("- ``ui_roster.png``, ``ui_roster_techniques.png``, and ``ui_roster_equipment.png``: preparation is split into three bounded comparison views with larger cards; ``ui_roster_info.png`` shows persistent touch inspection and a separate commit action.")
+$lines.Add("- ``ui_recruited_roster.png``, ``ui_ninth_roster.png``, ``ui_advanced_roster.png``, ``ui_relationships.png``, and ``ui_trauma.png``: expanded names, loadouts, histories, and advanced choices stay within their respective panels.")
 $lines.Add("- ``ui_battle_log.png`` and ``ui_phase_replay.png``: attack history and hostile replay beats use readable display names, name HIT/MISS outcomes with immediate damage consequences, and the battle log distinguishes ability, recovery, status, objective, and cover events with matching counts on each filter.")
 $lines.Add("- ``ui_debrief.png``: the operation result keeps rewards and squad consequences visible while the notification stack names each automatic technique learned by a readable colonist name.")
 $lines.Add("- ``ui_finale_debrief.png``: the completed-campaign title, bounded legacy summary, operation result, and reward card remain separated and readable.")
@@ -194,7 +195,8 @@ $lines.Add("- ``ui_construction.png``: placement blueprint and reserved resource
 $lines.Add("")
 $lines.Add("## Files")
 $lines.Add("")
-$lines.Add("Supplemental native-window captures: ``ui_colony_1024.png``, ``ui_gameplay_1024.png``, and ``ui_tactical_utilities_1024.png``. The uniform scale makes their small labels and hit targets unsuitable as proof of a supported minimum.")
+$supplementalList = ($supplementalNames | ForEach-Object { "``$_``" }) -join ", "
+$lines.Add("Supplemental native-window captures: $supplementalList. The uniform scale makes small labels and hit targets unsuitable as proof of a supported minimum.")
 $lines.Add("")
 $lines.Add("| # | Scene | File | Bytes | SHA-256 |")
 $lines.Add("|---:|---|---|---:|---|")

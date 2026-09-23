@@ -193,6 +193,7 @@ impl Game {
             .expect("capture Contact protocol is available");
         self.campaign.strategy.contact_trace_completed = true;
         self.state = AppState::Roster;
+        self.roster_view = crate::ui_action::RosterView::Equipment;
     }
 
     pub fn capture_contact_event(&mut self) {
