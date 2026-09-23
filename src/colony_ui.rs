@@ -26,17 +26,9 @@ pub mod upgrades;
 pub use context::{ColonyDrawContext, ColonyDrawResult};
 pub use scene::{colony_map_input_enabled, draw_colony};
 
-// Dense late-campaign hubs can exhaust Macroquad's per-font-size glyph atlas
-// when every label shares the toolkit font. The hub's buttons and map labels
-// already use the built-in font, so keep all colony text on that stable atlas.
-pub fn draw_ui_text_ex<'a>(
-    text: &str,
-    x: f32,
-    y: f32,
-    mut params: TextParams<'a>,
-) -> TextDimensions {
-    params.font = None;
-    draw_text_ex(text, x, y, params)
+// Dense late-campaign hubs share the built-in atlas and the heavier text pass.
+pub fn draw_ui_text_ex<'a>(text: &str, x: f32, y: f32, params: TextParams<'a>) -> TextDimensions {
+    crate::ui::draw_ui_text_ex(text, x, y, params)
 }
 
 // Operations panels combine several read-only presentation sources and a

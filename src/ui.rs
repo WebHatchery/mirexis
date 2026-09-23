@@ -56,9 +56,8 @@ pub fn pointer_position_for_capture(ui: &VirtualUi, capturing: bool) -> Vec2 {
     }
 }
 
-// Tactical screens combine dense prose, meters, fitted controls, and notifications.
-// Split ordinary labels and prose onto Macroquad's built-in atlas so neither font atlas
-// is exhausted by a long-running operation or deterministic capture.
+// Keep the built-in atlas for dense, varied labels. A second subpixel pass gives
+// that face enough stroke weight to remain legible beside the semibold UI font.
 pub fn draw_ui_text_ex<'a>(
     text: &str,
     x: f32,
@@ -66,7 +65,12 @@ pub fn draw_ui_text_ex<'a>(
     mut params: TextParams<'a>,
 ) -> TextDimensions {
     params.font = None;
-    draw_text_ex(text, x, y, params)
+    let stroke = params.clone();
+    let dimensions = draw_text_ex(text, x, y, params);
+    if stroke.font_size < 48 {
+        draw_text_ex(text, x + 0.75, y, stroke);
+    }
+    dimensions
 }
 
 pub fn set_ui_clip(ui: &VirtualUi, rect: Option<Rect>) {

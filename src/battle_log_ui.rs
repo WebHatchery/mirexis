@@ -38,7 +38,7 @@ pub fn draw(
         "Oldest at top · newest at bottom · review pauses commands",
         panel.x + 24.0,
         panel.y + 67.0,
-        TextStyle::new(13.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
     let filter_counts = FILTERS.map(|(option, _)| filtered_event_count(session, option));
     for (index, (option, label)) in FILTERS.iter().enumerate() {
@@ -80,19 +80,13 @@ pub fn draw(
             format!("{:02}", event_index + 1),
             row_rect.x + 34.0,
             row_rect.y + 14.0,
-            TextStyle::new(10.0, Color::new(0.46, 0.66, 0.62, 1.0)).params(),
+            TextStyle::new(13.0, dark::TEXT).params(),
         );
         draw_text_ex(
             event_summary(event).replace('_', " "),
             row_rect.x + 65.0,
             row_rect.y + 23.0,
-            TextStyle::new(13.0, event_color(event)).params(),
-        );
-        draw_text_ex(
-            event_kind(event),
-            row_rect.right() - 92.0,
-            row_rect.y + 12.0,
-            TextStyle::new(10.0, Color::new(0.45, 0.62, 0.60, 1.0)).params(),
+            TextStyle::new(16.0, event_color(event)).params(),
         );
     }
     if filtered_events.is_empty() {
@@ -104,7 +98,7 @@ pub fn draw(
             },
             panel.x + 24.0,
             panel.y + 236.0,
-            TextStyle::new(15.0, dark::TEXT_DIM).params(),
+            TextStyle::new(17.0, dark::TEXT).params(),
         );
     }
     if button(
@@ -272,6 +266,6 @@ pub fn event_color(event: &BattleEvent) -> Color {
         BattleEvent::PhaseStarted { .. } | BattleEvent::BattleEnded { .. } => {
             Color::new(0.46, 0.86, 0.72, 1.0)
         }
-        _ => dark::TEXT_DIM,
+        _ => dark::TEXT,
     }
 }

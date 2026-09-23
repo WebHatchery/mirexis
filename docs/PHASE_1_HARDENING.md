@@ -62,6 +62,13 @@ Status: automated and internal verification complete; external playtests pending
   bounded lines. Dense and selected tactical captures were reviewed at the
   reference size; colony, battlefield, and utility captures were also reviewed
   at the provisional 1024×768 native size.
+- A further text review gave the built-in UI font a heavier rendering pass,
+  brightened shared buttons, and enlarged title, settings, battle history, and
+  Field Notes copy. The archive now shows five taller note rows per view so
+  titles and speakers remain legible. The refreshed 111-scene capture set and
+  three provisional 1024×768 captures passed the image audit, while formatting,
+  tests, source-size checks, strict Clippy, and publishing passed on the same
+  checkout. Dense roster and facility choice layouts remain under review.
 - The same checkout passed formatting, the complete test suite and source-size
   gate, strict Clippy, and the capture audit. `publish.ps1` completed Windows and
   WebGL release builds, packaging, and local preview deployment. Project Roost

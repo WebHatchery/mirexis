@@ -221,8 +221,15 @@ pub fn button_with_state(
         enabled,
         focused,
         mouse,
-        TextStyle::new(16.0, if enabled { dark::TEXT } else { dark::TEXT_DIM })
-            .with_macroquad_font(),
+        TextStyle::new(
+            17.0,
+            if enabled {
+                dark::TEXT_BRIGHT
+            } else {
+                dark::TEXT_DIM
+            },
+        )
+        .with_macroquad_font(),
     )
 }
 
@@ -282,5 +289,8 @@ fn draw_button(
         }
     }
     draw_text_centered_in_box_ex(label, rect.x, rect.y, rect.w, rect.h, text_style);
+    if text_style.resolved_font().is_none() {
+        draw_text_centered_in_box_ex(label, rect.x + 0.75, rect.y, rect.w, rect.h, text_style);
+    }
     hovered && is_mouse_button_released(MouseButton::Left)
 }

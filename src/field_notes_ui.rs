@@ -7,7 +7,7 @@ use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface_with_title, SurfaceStyle, TextStyle};
 
 pub const LAUNCHER_BOUNDS: Rect = Rect::new(878.0, 130.0, 176.0, 24.0);
-pub const NOTE_ROWS: usize = 8;
+pub const NOTE_ROWS: usize = 5;
 pub const PANEL: Rect = Rect::new(160.0, 60.0, 960.0, 600.0);
 pub fn launcher_bounds() -> Rect {
     LAUNCHER_BOUNDS
@@ -45,7 +45,7 @@ pub fn draw_modal(
         ),
         190.0,
         142.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
 
     if notes.is_empty() {
@@ -62,7 +62,7 @@ pub fn draw_modal(
             "ARCHIVE // TAP A NOTE TO READ",
             190.0,
             164.0,
-            TextStyle::new(10.0, dark::ACCENT).params(),
+            TextStyle::new(14.0, dark::ACCENT).params(),
         );
         for row in 0..NOTE_ROWS {
             let index = start + row;
@@ -76,14 +76,14 @@ pub fn draw_modal(
             draw_ui_text_ex(
                 &format!("{} // {}", index + 1, note.title.to_uppercase()),
                 bounds.x + 10.0,
-                bounds.y + 16.0,
-                TextStyle::new(10.0, dark::TEXT_BRIGHT).params(),
+                bounds.y + 22.0,
+                TextStyle::new(15.0, dark::TEXT_BRIGHT).params(),
             );
             draw_ui_text_ex(
                 &note.speaker.to_uppercase(),
                 bounds.x + 10.0,
-                bounds.bottom() - 5.0,
-                TextStyle::new(8.0, dark::TEXT_DIM).params(),
+                bounds.bottom() - 8.0,
+                TextStyle::new(13.0, dark::TEXT).params(),
             );
         }
         let note = &notes[selected];
@@ -91,7 +91,7 @@ pub fn draw_modal(
             &note.speaker.to_uppercase(),
             520.0,
             190.0,
-            TextStyle::new(13.0, dark::ACCENT).params(),
+            TextStyle::new(16.0, dark::ACCENT).params(),
         );
         draw_ui_text_ex(
             &note.title,
@@ -104,7 +104,7 @@ pub fn draw_modal(
             &format!("ARCHIVED NOTE {} // {}", selected + 1, notes.len()),
             520.0,
             522.0,
-            TextStyle::new(11.0, dark::TEXT_DIM).params(),
+            TextStyle::new(14.0, dark::TEXT).params(),
         );
         if button(
             Rect::new(190.0, 522.0, 136.0, 30.0),
@@ -144,7 +144,7 @@ pub fn note_window_start(selected: usize, note_count: usize) -> usize {
 }
 
 pub fn note_row_bounds(row: usize) -> Rect {
-    Rect::new(190.0, 176.0 + row as f32 * 42.0, 286.0, 36.0)
+    Rect::new(190.0, 182.0 + row as f32 * 60.0, 286.0, 52.0)
 }
 
 pub fn draw_wrapped(value: &str, x: f32, y: f32, width: f32) {
@@ -154,9 +154,7 @@ pub fn draw_wrapped(value: &str, x: f32, y: f32, width: f32) {
         y - 16.0,
         width,
         (500.0 - y).max(16.0),
-        TextStyle::new(16.0, dark::TEXT)
-            .with_macroquad_font()
-            .with_line_gap(8.0),
+        TextStyle::new(18.0, dark::TEXT).with_line_gap(8.0),
         16.0,
     );
 }

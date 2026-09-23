@@ -23,10 +23,10 @@ pub fn draw_modal(settings: AudioSettings, open: bool, mouse: Vec2, actions: &mu
         "All critical events remain visible while muted.",
         432.0,
         258.0,
-        15.0,
-        dark::TEXT_DIM,
+        18.0,
+        dark::TEXT,
     );
-    text("MASTER VOLUME", 432.0, 314.0, 14.0, dark::ACCENT);
+    text("MASTER VOLUME", 432.0, 314.0, 17.0, dark::ACCENT);
     let meter = volume_meter_bounds();
     draw_rectangle(
         meter.x,
@@ -93,13 +93,6 @@ pub fn draw_modal(settings: AudioSettings, open: bool, mouse: Vec2, actions: &mu
     if button(Rect::new(432.0, 458.0, 386.0, 42.0), "RETURN", true, mouse) {
         actions.push(UiAction::ToggleSettings);
     }
-    text(
-        "Procedural palette // no external audio attribution required",
-        432.0,
-        534.0,
-        12.0,
-        dark::TEXT_DIM,
-    );
 }
 
 pub fn volume_meter_bounds() -> Rect {

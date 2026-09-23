@@ -34,7 +34,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
             "WEB DEMO  //  3 OPERATIONS",
             78.0,
             464.0,
-            TextStyle::new(12.0, dark::WARNING).params(),
+            TextStyle::new(15.0, dark::WARNING).params(),
         );
     }
     if button(
@@ -76,20 +76,20 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
             "PAD // LEFT/RIGHT SELECT  ·  A CONFIRM",
             78.0,
             568.0,
-            TextStyle::new(12.0, dark::WARNING).params(),
+            TextStyle::new(15.0, dark::WARNING).params(),
         );
     }
     draw_ui_text_ex(
         "PHASE ONE  /  ISOLATION",
         78.0,
         600.0,
-        TextStyle::new(13.0, Color::new(0.42, 0.78, 0.72, 1.0)).params(),
+        TextStyle::new(16.0, Color::new(0.62, 0.94, 0.85, 1.0)).params(),
     );
     draw_ui_text_ex(
         "KEEP THE COLONY ALIVE. DECIDE WHAT IT BECOMES.",
         78.0,
         626.0,
-        TextStyle::new(15.0, Color::new(0.58, 0.68, 0.67, 1.0)).params(),
+        TextStyle::new(17.0, dark::TEXT).params(),
     );
     actions
 }
@@ -150,7 +150,7 @@ pub fn draw_title_copy(data: &GameData) {
         "WEBHATCHERY / TACTICAL FRONTIER",
         78.0,
         76.0,
-        TextStyle::new(12.0, Color::new(0.36, 0.68, 0.64, 1.0)).params(),
+        TextStyle::new(15.0, Color::new(0.64, 0.88, 0.82, 1.0)).params(),
     );
     draw_ui_text_ex(
         "MIREXIS",
@@ -173,16 +173,14 @@ pub fn draw_title_copy(data: &GameData) {
         282.0,
         480.0,
         120.0,
-        TextStyle::new(18.0, dark::TEXT_DIM)
-            .with_line_gap(6.0)
-            .with_macroquad_font(),
-        12.0,
+        TextStyle::new(19.0, dark::TEXT).with_line_gap(6.0),
+        16.0,
     );
     draw_ui_text_ex(
         "DIRECTORATE  //  BROOD  //  ASCENDANTS",
         78.0,
         438.0,
-        TextStyle::new(12.0, Color::new(0.48, 0.62, 0.62, 1.0)).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
 }
 
@@ -231,13 +229,13 @@ pub fn draw_character_tableau(data: &GameData, assets: &AssetManager, visuals: &
             &role.to_uppercase(),
             rect.x + 12.0,
             rect.bottom() - 7.0,
-            TextStyle::new(10.0, accent).params(),
+            TextStyle::new(12.0, accent).params(),
         );
     }
     draw_ui_text_ex(
         "THE FIRST SURVEY TEAM",
         848.0,
         80.0,
-        TextStyle::new(12.0, Color::new(0.52, 0.74, 0.70, 1.0)).params(),
+        TextStyle::new(15.0, Color::new(0.66, 0.90, 0.84, 1.0)).params(),
     );
 }
