@@ -70,7 +70,7 @@ pub fn draw_modal(
         ),
         190.0,
         142.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
 
     let entries = memorial_entries(campaign);
@@ -83,7 +83,7 @@ pub fn draw_modal(
             "NO PERMANENT RECORDS YET // THE COLONY HAS NOT FORGOTTEN, BUT IT HAS NOT HAD TO MARK THE COST.",
             190.0,
             222.0,
-            TextStyle::new(13.0, dark::TEXT_DIM).params(),
+            TextStyle::new(15.0, dark::TEXT).params(),
         );
     } else {
         for (index, entry) in entries[start..end].iter().enumerate() {
@@ -125,7 +125,7 @@ pub fn draw_page_controls(
         page_status,
         190.0,
         582.0,
-        TextStyle::new(11.0, dark::TEXT_DIM).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
     if button(
         Rect::new(492.0, 596.0, 138.0, 34.0),
@@ -248,13 +248,13 @@ pub fn draw_record_row(character: &CharacterRecord, detail: CharacterDetail<'_>,
         label,
         row.x + 14.0,
         row.y + 44.0,
-        TextStyle::new(10.0, Color::new(0.82, 0.66, 0.32, 1.0)).params(),
+        TextStyle::new(14.0, Color::new(1.0, 0.76, 0.40, 1.0)).params(),
     );
     draw_text_ex(
         description,
         row.x + 264.0,
         row.y + 34.0,
-        TextStyle::new(12.0, dark::TEXT).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
 }
 
@@ -285,12 +285,12 @@ pub fn draw_lost_objective_row(objective: &LostObjectiveRecord, index: usize) {
         format!("OPERATION {}  //  ROUTE NOT RECOVERED", objective.operation),
         row.x + 14.0,
         row.y + 44.0,
-        TextStyle::new(10.0, Color::new(0.92, 0.48, 0.32, 1.0)).params(),
+        TextStyle::new(14.0, Color::new(1.0, 0.62, 0.42, 1.0)).params(),
     );
     draw_text_ex(
         &objective.objective,
         row.x + 264.0,
         row.y + 34.0,
-        TextStyle::new(12.0, dark::TEXT).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
 }

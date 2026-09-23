@@ -11,6 +11,7 @@ impl Game {
         }
         self.colony_operations_open = true;
         self.state = AppState::Colony;
+        self.operations_focus = Some(crate::ui_action::OperationsFocus::Research);
     }
 
     pub fn capture_field_notes(&mut self) {
@@ -206,10 +207,12 @@ impl Game {
             .expect("second Isolation capture event resolves");
         self.colony_operations_open = true;
         self.state = AppState::Colony;
+        self.operations_focus = Some(crate::ui_action::OperationsFocus::CharacterEvent);
     }
 
     pub fn capture_adaptation(&mut self) {
         self.capture_contact_event();
+        self.operations_focus = None;
         self.campaign
             .resolve_first_character_event(&self.data)
             .expect("Contact capture event resolves");

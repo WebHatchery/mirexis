@@ -86,7 +86,7 @@ pub fn draw_summary(session: &GameSession, mission: &MissionDef, x: f32, panel: 
         42.0,
         17.0,
         4.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
 }
 

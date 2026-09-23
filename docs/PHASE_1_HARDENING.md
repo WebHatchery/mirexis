@@ -21,7 +21,7 @@ Status: automated and internal verification complete; external playtests pending
 | Concern | Implemented response | Remaining observation target |
 |---|---|---|
 | Touch/click completion | Every required action has a labelled button, map target, speech marker, or direct tap gesture; first-hour advance goals focus BEGIN ARRIVAL and CONTINUE CAMPAIGN, briefing guidance focuses DEPLOY SQUAD or a selectable colonist row, guided attacks add a visible forecast-card ATTACK confirmation and a NEXT cue on the confirmation itself, objective guidance focuses SECURE OBJECTIVE once actionable, hostile replay guidance focuses SKIP REPLAY, the enemy-phase rail shows READY beside END PHASE, return goals focus RETURN TO COLONY, and required conversations focus CONTINUE after the correct speaker opens; skipped guidance suppresses focus cues; no keyboard-only first-hour action | Confirm in two human touch-primary sessions |
-| Text scale | Fixed 1280×720 virtual UI scales uniformly; the colony header, tactical rail, utility menus, and key drawer status lines now use larger semibold text in native 1280×720 and provisional 1024×768 captures | Assess the smallest browser canvas and dense layouts with touch users |
+| Text scale | Reference screens now use stronger type in dialogue, debrief, briefing, Gene Lab, archive, Memorial, tactical descriptions, and focused Operations decisions; native 1024×768 captures expose remaining compact-layout limits | Measure the smallest browser canvas and reflow narrow briefing details before declaring a touch minimum |
 | Contrast | Primary labels use brighter text on dark surfaces; redundant tiny drawer status and last-event lines have been removed | Observe low-quality displays and glare |
 | Colour-independent meaning | Buttons and status text name state; target rings, icons, forecasts, and event prose do not rely on hue alone | Include colour-vision feedback in external sessions |
 | Motion | Persistent **REDUCED MOTION** completes unit presentation immediately and suppresses hostile replay animation | Confirm the faster state changes remain comprehensible |
@@ -87,6 +87,15 @@ Status: automated and internal verification complete; external playtests pending
   WebGL release builds, packaging, and local preview deployment. Project Roost
   publish tracking reported a refused connection to `127.0.0.1:80`; the
   publisher still reported completion.
+- A further readability review moved research, events, faction paths, outsider
+  choices, colony status, and ending records into full-size Operations views.
+  Briefing guidance now sits above the mission panel, and its recovery, threat,
+  and selected-loadout lines have stronger type. Dialogue, debrief, Gene Lab,
+  Memorial, Field Notes, tactical objective copy, replay labels, and in-world
+  building markers were enlarged or brightened. First-hour tactical guidance
+  no longer covers a duplicate objective line. The canonical manifest now has
+  116 scenes and 16 provisional native 1024×768 captures. Browser canvas sizing,
+  live touch checks, and deeper compact-layout reflow remain in `../todo.md`.
 
 ## Honest boundary
 

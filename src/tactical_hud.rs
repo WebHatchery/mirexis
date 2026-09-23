@@ -1,5 +1,6 @@
 //! Minimal tactical chrome and the on-demand command drawer.
 
+use crate::first_hour::FirstHourStage;
 use crate::state::TacticalPhase;
 use crate::ui::{draw_ui_text_ex, UiAction, UiContext};
 use crate::ui_widgets::{action_status, button, readable_button};
@@ -55,21 +56,26 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
         TextStyle::new(15.0, dark::TEXT_BRIGHT).params(),
     );
 
-    let objective = Rect::new(24.0, 68.0, 500.0, 28.0);
-    draw_surface(
-        objective,
-        &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.76))
-            .with_border(1.0, Color::new(0.20, 0.44, 0.42, 0.72)),
-    );
-    draw_text_ex(
-        format!(
-            "OBJECTIVE // {}",
-            crate::objective_ui::progress(ctx.session, ctx.mission)
-        ),
-        objective.x + 10.0,
-        objective.y + 20.0,
-        TextStyle::new(14.0, Color::new(0.62, 0.96, 0.80, 1.0)).params(),
-    );
+    if !matches!(
+        ctx.first_hour.stage,
+        FirstHourStage::FirstOperation | FirstHourStage::SecondOperationTactical
+    ) {
+        let objective = Rect::new(24.0, 68.0, 500.0, 28.0);
+        draw_surface(
+            objective,
+            &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.76))
+                .with_border(1.0, Color::new(0.20, 0.44, 0.42, 0.72)),
+        );
+        draw_text_ex(
+            format!(
+                "OBJECTIVE // {}",
+                crate::objective_ui::progress(ctx.session, ctx.mission)
+            ),
+            objective.x + 10.0,
+            objective.y + 20.0,
+            TextStyle::new(14.0, Color::new(0.62, 0.96, 0.80, 1.0)).params(),
+        );
+    }
 
     let phase = match ctx.session.tactical.phase {
         TacticalPhase::Player => "COLONY PHASE",

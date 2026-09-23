@@ -32,7 +32,11 @@ Add-Type -AssemblyName System.Drawing
 $expectedNames = @($scenes | ForEach-Object { "ui_$_.png" })
 $supplementalNames = @(
     "ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png",
-    "ui_facility_upgrades_1024.png", "ui_roster_1024.png", "ui_roster_equipment_1024.png"
+    "ui_facility_upgrades_1024.png", "ui_roster_1024.png", "ui_roster_equipment_1024.png",
+    "ui_research_1024.png", "ui_contact_event_1024.png", "ui_outsider_arc_1024.png",
+    "ui_colony_legacy_1024.png", "ui_briefing_1024.png",
+    "ui_first_hour_dialogue_1024.png", "ui_debrief_1024.png",
+    "ui_gene_lab_1024.png", "ui_memorial_1024.png", "ui_field_notes_1024.png"
 )
 $actualFiles = @(Get-ChildItem $captureDir -Filter "ui_*.png" -File)
 $actualNames = @($actualFiles.Name)
@@ -171,24 +175,25 @@ $lines.Add("- ``ui_facility_upgrades.png`` and ``ui_facility_upgrades_1024.png``
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")
 $lines.Add("- ``ui_memorial.png``: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.")
 $lines.Add("- ``ui_memorial_page_two.png``: the paginated Operations register keeps older long-campaign entries reachable with an explicit PREVIOUS path.")
-$lines.Add("- ``ui_contact_event.png``: the active Contact aftermath event opens in the Operations drawer with its participants, carrier choices, and consequence summary visible.")
-$lines.Add("- ``ui_contact.png``, ``ui_research.png``, ``ui_adaptation.png``, ``ui_escalation_response.png``, and ``ui_mirexis_path.png``: progression references open the Operations drawer at the decision surface they represent, keeping dossier, every available doctrine, and path context visible.")
+$lines.Add("- ``ui_contact_event.png`` and ``ui_outsider_arc.png``: active conversations open focused, equal-choice views with participants, consequences, and visible costs.")
+$lines.Add("- ``ui_research.png``, ``ui_contact.png``, ``ui_escalation_response.png``, and ``ui_mirexis_path.png``: progression decisions open focused views with complete choices and explicit actions.")
+$lines.Add("- ``ui_operations_status.png`` and ``ui_colony_legacy.png``: dense colony status and ending records have dedicated readable views.")
 $lines.Add("- ``ui_briefing.png``: first-operation deployment guidance focuses DEPLOY SQUAD while preserving the selectable roster rows.")
 $lines.Add("- ``ui_first_hour_tactical.png``: guided tactical lesson marks a legal move target without blocking the battlefield inspection.")
 $lines.Add("- ``ui_first_hour_ability.png``: guided ability lesson focuses a currently actionable mutation, class action, or field item.")
 $lines.Add("- ``ui_first_hour_enemy_phase.png``: enemy-phase guidance pairs the focused END PHASE control with READY, SPENT, and INCAP counts.")
 $lines.Add("- ``ui_second_operation_tactical.png``: the persisted transfer lesson keeps the active preparation, ApplyLearning hostile focus, and forecast prompt visible after deployment.")
 $lines.Add("- ``ui_first_hour_return.png``: the first-return recovery handoff routes the player to Ilya's highlighted speech marker before preparation.")
-$lines.Add("- ``ui_first_hour_dialogue.png``: required first-hour conversations focus the visible CONTINUE control after the target speaker opens.")
+$lines.Add("- ``ui_first_hour_dialogue.png``: required first-hour conversations use enlarged names, notes, and story text beside the visible CONTINUE control.")
 $lines.Add("- ``ui_first_hour_promise.png``: the promise beat distinguishes a hardened outer route from a second-operation breach and focuses CONTINUE CAMPAIGN before continuation.")
-$lines.Add("- ``ui_first_hour_operations.png``: guided colony handoff keeps the next mission briefing distinct from the framed event decision card, with both carrier choices and the colony plan visible inside the open Operations drawer.")
+$lines.Add("- ``ui_first_hour_operations.png``: guided colony handoff keeps the next mission briefing visible beside the focused event route and colony plan.")
 $lines.Add("- ``ui_adaptation_operation.png`` and ``ui_escalation_operation.png``: threat-intelligence rows stay inside the right briefing column, with repeated hostile roles collapsed and long labels fitted before the deployment controls.")
 $lines.Add("- ``ui_roster.png``, ``ui_roster_techniques.png``, and ``ui_roster_equipment.png``: preparation is split into three bounded comparison views with larger cards; ``ui_roster_info.png`` shows persistent touch inspection and a separate commit action.")
 $lines.Add("- ``ui_recruited_roster.png``, ``ui_ninth_roster.png``, ``ui_advanced_roster.png``, ``ui_relationships.png``, and ``ui_trauma.png``: expanded names, loadouts, histories, and advanced choices stay within their respective panels.")
 $lines.Add("- ``ui_battle_log.png`` and ``ui_phase_replay.png``: attack history and hostile replay beats use readable display names, name HIT/MISS outcomes with immediate damage consequences, and the battle log distinguishes ability, recovery, status, objective, and cover events with matching counts on each filter.")
-$lines.Add("- ``ui_debrief.png``: the operation result keeps rewards and squad consequences visible while the notification stack names each automatic technique learned by a readable colonist name.")
+$lines.Add("- ``ui_debrief.png``: the operation result uses stronger report text for rewards and squad consequences; the notification stack names each automatic technique learned.")
 $lines.Add("- ``ui_finale_debrief.png``: the completed-campaign title, bounded legacy summary, operation result, and reward card remain separated and readable.")
-$lines.Add("- ``ui_redoubt_end.png``, ``ui_commonwealth_end.png``, and ``ui_threshold_end.png``: the identity ending card and bounded colony legacy register remain inside the open Operations drawer without the obsolete colony plan line colliding with the register.")
+$lines.Add("- ``ui_redoubt_end.png``, ``ui_commonwealth_end.png``, and ``ui_threshold_end.png``: ending summaries route to a dedicated colony legacy register without crowding Operations.")
 $lines.Add("- ``ui_gene_lab.png`` and ``ui_recruited_gene_lab.png``: the mutation anatomy scan label remains visible above the separated irreversible evolution cards.")
 $lines.Add("- ``ui_combat_feedback.png``: hit, miss, critical, damage, recovery, objective, and cover callouts remain anchored to their affected field locations in separate readable plates above unit effects.")
 $lines.Add("- ``ui_construction.png``: placement blueprint and reserved resources remain visible at fixed building scale.")

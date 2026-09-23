@@ -13,6 +13,7 @@ use crate::ui_widgets::button;
 use crate::visual_assets::VisualCatalog;
 use macroquad::prelude::*;
 use macroquad_toolkit::assets::AssetManager;
+use macroquad_toolkit::ui::{draw_ui_text_ex, TextStyle};
 pub const PLAYER_START: Vec2 = Vec2::new(9.0, 10.0);
 pub const WALK_SPEED: f32 = 3.6;
 pub const PLAYER_RADIUS: f32 = 0.22;
@@ -393,7 +394,7 @@ impl ColonyExplorer {
             return false;
         };
         let character = &npc.character;
-        let panel = Rect::new(66.0, 400.0, 722.0, 170.0);
+        let panel = Rect::new(66.0, 300.0, 722.0, 270.0);
         draw_rectangle(
             panel.x,
             panel.y,
@@ -409,40 +410,40 @@ impl ColonyExplorer {
             2.0,
             Color::new(0.32, 0.86, 0.72, 0.92),
         );
-        draw_text(
-            character.name.to_uppercase(),
+        draw_ui_text_ex(
+            &character.name.to_uppercase(),
             84.0,
-            428.0,
-            20.0,
-            Color::new(0.76, 1.0, 0.88, 1.0),
+            338.0,
+            TextStyle::new(26.0, Color::new(0.76, 1.0, 0.88, 1.0)).params(),
         );
-        draw_text(
-            npc_status(character, npc.guest),
+        draw_ui_text_ex(
+            &npc_status(character, npc.guest),
             84.0,
-            448.0,
-            12.0,
-            Color::new(0.45, 0.72, 0.66, 1.0),
+            365.0,
+            TextStyle::new(15.0, Color::new(0.69, 0.91, 0.83, 1.0)).params(),
         );
         let (title, text, heard) = dialogue_copy(campaign, character);
-        draw_text(
-            format!("FIELD NOTE // {title}"),
+        draw_ui_text_ex(
+            &format!("FIELD NOTE // {title}"),
             84.0,
-            470.0,
-            12.0,
-            Color::new(0.95, 0.78, 0.30, 1.0),
+            395.0,
+            TextStyle::new(16.0, Color::new(0.95, 0.78, 0.30, 1.0)).params(),
         );
-        draw_text(
+        draw_ui_text_ex(
             if heard { "ARCHIVED" } else { "NEW FIELD NOTE" },
             668.0,
-            470.0,
-            11.0,
-            if heard {
-                Color::new(0.45, 0.72, 0.66, 1.0)
-            } else {
-                Color::new(0.95, 0.78, 0.30, 1.0)
-            },
+            395.0,
+            TextStyle::new(
+                14.0,
+                if heard {
+                    Color::new(0.45, 0.72, 0.66, 1.0)
+                } else {
+                    Color::new(0.95, 0.78, 0.30, 1.0)
+                },
+            )
+            .params(),
         );
-        draw_wrapped(text, 84.0, 491.0, 660.0);
+        draw_wrapped(text, 84.0, 410.0, 660.0);
         if let Some(action) = npc_action(character, npc.guest) {
             let action_label = npc_action_button_label(campaign, data, character, npc.guest);
             if button(

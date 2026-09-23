@@ -40,6 +40,7 @@ pub fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 pub async fn main() {
+    macroquad_toolkit::ui::set_min_ui_font_size(13.0);
     warm_ui_font_atlases();
     let mut game = Game::new().await;
 

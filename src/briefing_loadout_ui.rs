@@ -45,11 +45,11 @@ pub fn draw(
             .collect::<Vec<_>>()
             .join(" · ")
     };
-    draw_text_ex(
+    macroquad_toolkit::ui::draw_ui_text_ex(
         "SELECTED LOADOUT",
         origin.x,
         origin.y,
-        TextStyle::new(15.0, dark::ACCENT).params(),
+        TextStyle::new(16.0, dark::ACCENT).params(),
     );
     crate::portrait_ui::draw_character_portrait(
         assets,
@@ -65,17 +65,14 @@ pub fn draw(
             character.name.to_uppercase(),
             class_name.to_uppercase()
         ),
+        unit.mutation.to_uppercase(),
+        weapon.to_uppercase(),
         format!(
-            "{} // {}",
-            unit.mutation.to_uppercase(),
-            weapon.to_uppercase()
-        ),
-        format!(
-            "HP {} · ACC {} · ARM {} · MOV {}",
+            "HP{} · ACC{} · ARM{} · MOV{}",
             unit.max_health, unit.accuracy, unit.armour, unit.move_range
         ),
         format!(
-            "WEAPON {} DMG · R{} · {} AP",
+            "{} DMG · R{} · {} AP",
             unit.weapon_damage, unit.weapon_range, unit.weapon_ap_cost
         ),
         if campaign.first_hour.investment_name.is_empty() {
@@ -92,11 +89,11 @@ pub fn draw(
     .iter()
     .enumerate()
     {
-        draw_text_ex(
+        macroquad_toolkit::ui::draw_ui_text_ex(
             line,
             origin.x + 76.0,
             origin.y + 20.0 + index as f32 * 17.0,
-            TextStyle::new(11.5, dark::TEXT_DIM).params(),
+            TextStyle::new(14.0, dark::TEXT).params(),
         );
     }
 }

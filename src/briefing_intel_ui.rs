@@ -8,15 +8,15 @@ use macroquad_toolkit::prelude::{dark, fit_text_to_box_ex, TextLayoutResult, Tex
 
 pub const INTEL_TEXT_WIDTH: f32 = 232.0;
 pub const INTEL_LINE_HEIGHT: f32 = 17.0;
-pub const INTEL_MIN_FONT_SIZE: f32 = 8.5;
+pub const INTEL_MIN_FONT_SIZE: f32 = 14.0;
 
 pub fn draw(campaign: &CampaignState, data: &GameData, mission: &MissionDef, origin: Vec2) {
     let danger = crate::danger_rating::for_mission(mission, data);
-    draw_text_ex(
-        format!("THREAT INTELLIGENCE // {} {}", danger.label(), danger.score),
+    macroquad_toolkit::ui::draw_ui_text_ex(
+        &format!("THREAT // {} {}", danger.label(), danger.score),
         origin.x,
         origin.y,
-        TextStyle::new(15.0, Color::new(0.96, 0.55, 0.35, 1.0)).params(),
+        TextStyle::new(16.0, Color::new(1.0, 0.67, 0.45, 1.0)).params(),
     );
     let cartography_active = campaign
         .colony
@@ -36,7 +36,7 @@ pub fn intel_line_layout(line: &str) -> TextLayoutResult {
         line,
         INTEL_TEXT_WIDTH,
         INTEL_LINE_HEIGHT,
-        TextStyle::new(12.5, dark::TEXT_DIM),
+        TextStyle::new(14.0, dark::TEXT),
         INTEL_MIN_FONT_SIZE,
     )
 }
@@ -44,11 +44,11 @@ pub fn intel_line_layout(line: &str) -> TextLayoutResult {
 pub fn draw_intel_line(line: &str, x: f32, y: f32) {
     let layout = intel_line_layout(line);
     let content = layout.lines.first().map(String::as_str).unwrap_or("");
-    draw_text_ex(
+    macroquad_toolkit::ui::draw_ui_text_ex(
         content,
         x,
         y,
-        TextStyle::new(layout.font_size, dark::TEXT_DIM).params(),
+        TextStyle::new(layout.font_size, dark::TEXT).params(),
     );
 }
 

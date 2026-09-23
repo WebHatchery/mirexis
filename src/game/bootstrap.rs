@@ -108,6 +108,7 @@ impl Game {
             colony_suppress_map_release: false,
             colony_operations_open: false,
             facility_upgrade_open: false,
+            operations_focus: None,
             salvage_open: false,
             audio,
             show_settings: false,

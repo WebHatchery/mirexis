@@ -15,6 +15,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
             game.colony_explorer.reset();
             game.colony_operations_open = false;
             game.facility_upgrade_open = false;
+            game.operations_focus = None;
             game.salvage_open = false;
             game.show_memorial = false;
             game.memorial_page = 0;
@@ -52,6 +53,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
         UiAction::CompleteResearch(research_id) => {
             match game.campaign.complete_research(&research_id) {
                 Ok(name) => {
+                    game.operations_focus = None;
                     game.campaign.first_hour.invested(name.clone());
                     game.notifications
                         .success(format!("Research complete: {}", name));
@@ -68,6 +70,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 &game.data,
             ) {
                 Ok(name) => {
+                    game.operations_focus = None;
                     game.notifications
                         .success(format!("Contact protocol active: {}", name));
                     game.autosave_campaign_only("Contact protocol autosaved");
@@ -83,6 +86,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 &game.data,
             ) {
                 Ok(name) => {
+                    game.operations_focus = None;
                     game.notifications
                         .success(format!("Escalation response committed: {}", name));
                     game.autosave_campaign_only("Escalation response autosaved");
@@ -98,6 +102,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 &game.data,
             ) {
                 Ok(name) => {
+                    game.operations_focus = None;
                     game.notifications
                         .success(format!("Mirexis path committed: {}", name));
                     game.autosave_campaign_only("Mirexis path autosaved");
@@ -126,6 +131,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 .resolve_first_character_event_for(&character_id, &game.data)
             {
                 Ok(title) => {
+                    game.operations_focus = None;
                     game.notifications
                         .success(format!("Event resolved: {}", title));
                     game.autosave_campaign_only("Character event autosaved");
@@ -151,6 +157,7 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 .resolve_outsider_beat(&game.data, stage, &choice_id)
             {
                 Ok(summary) => {
+                    game.operations_focus = None;
                     game.notifications.success(summary);
                     game.autosave_campaign_only("Outsider arc autosaved");
                 }

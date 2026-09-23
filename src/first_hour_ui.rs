@@ -30,6 +30,26 @@ pub fn draw(
     draw_goal(progress, copy, mouse, actions);
 }
 
+pub fn draw_in_briefing(
+    progress: &FirstHourProgress,
+    copy: &TutorialCopy,
+    mouse: Vec2,
+    actions: &mut Vec<UiAction>,
+) {
+    if progress.help_open {
+        actions.clear();
+        draw_help(progress, copy, mouse, actions);
+        return;
+    }
+    draw_goal_with_layout(
+        progress,
+        copy,
+        mouse,
+        actions,
+        briefing_goal_banner_layout(),
+    );
+}
+
 pub fn debrief_return_button_bounds() -> Rect {
     Rect::new(200.0, 574.0, 220.0, 48.0)
 }
@@ -48,7 +68,22 @@ pub fn draw_goal(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    let layout = goal_banner_layout(progress.stage);
+    draw_goal_with_layout(
+        progress,
+        copy,
+        mouse,
+        actions,
+        goal_banner_layout(progress.stage),
+    );
+}
+
+fn draw_goal_with_layout(
+    progress: &FirstHourProgress,
+    copy: &TutorialCopy,
+    mouse: Vec2,
+    actions: &mut Vec<UiAction>,
+    layout: GoalBannerLayout,
+) {
     draw_surface(
         layout.panel,
         &SurfaceStyle::new(Color::new(0.025, 0.065, 0.07, 0.97))
@@ -100,6 +135,16 @@ pub fn draw_goal(
     }
     if let Some(rect) = focus_target(progress) {
         draw_focus(rect);
+    }
+}
+
+pub fn briefing_goal_banner_layout() -> GoalBannerLayout {
+    GoalBannerLayout {
+        panel: Rect::new(150.0, 10.0, 980.0, 66.0),
+        text_origin: vec2(172.0, 45.0),
+        text_width: 810.0,
+        text_height: 25.0,
+        help_button: Rect::new(1010.0, 20.0, 98.0, 30.0),
     }
 }
 
@@ -235,13 +280,7 @@ pub fn draw_help(
     ) {
         actions.push(UiAction::SkipFirstHourTutorial);
     }
-    text(
-        &copy.first_hour_skip_notice,
-        240.0,
-        608.0,
-        13.0,
-        dark::TEXT_DIM,
-    );
+    text(&copy.first_hour_skip_notice, 240.0, 608.0, 13.0, dark::TEXT);
 }
 
 pub fn draw_metrics(progress: &FirstHourProgress) {
@@ -258,7 +297,7 @@ pub fn draw_metrics(progress: &FirstHourProgress) {
         240.0,
         420.0,
         14.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
     text(
         &format!(
@@ -275,7 +314,7 @@ pub fn draw_metrics(progress: &FirstHourProgress) {
         240.0,
         448.0,
         14.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
     text(
         &format!(
@@ -285,7 +324,7 @@ pub fn draw_metrics(progress: &FirstHourProgress) {
         240.0,
         476.0,
         14.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
 }
 
@@ -311,7 +350,7 @@ pub fn section<S: AsRef<str>>(x: f32, y: f32, title: &str, lines: &[S]) {
             x,
             y + 30.0 + index as f32 * 28.0,
             14.0,
-            dark::TEXT_DIM,
+            dark::TEXT,
         );
     }
 }

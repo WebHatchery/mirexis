@@ -16,6 +16,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         operations_open,
         suppress_map_release,
         facility_upgrade_open,
+        operations_focus,
         salvage_open,
         settings_open,
         utilities_open,
@@ -38,7 +39,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         settings_open || utilities_open,
         field_notes_open,
         memorial_open,
-        facility_upgrade_open,
+        facility_upgrade_open || operations_focus.is_some(),
         salvage_open,
     );
     crate::colony_map_ui::draw(crate::colony_map_ui::ColonyMapContext {
@@ -70,11 +71,17 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
             visuals,
             mouse,
             facility_upgrade_open,
+            operations_focus,
             salvage_open,
             actions: &mut actions,
         });
     }
-    if !facility_upgrade_open && !salvage_open && !field_notes_open && !memorial_open {
+    if !facility_upgrade_open
+        && operations_focus.is_none()
+        && !salvage_open
+        && !field_notes_open
+        && !memorial_open
+    {
         crate::first_hour_colony_ui::draw_focus(
             &campaign.first_hour,
             operations_open,

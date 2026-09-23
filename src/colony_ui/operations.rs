@@ -9,6 +9,7 @@ pub(super) struct OperationsDrawContext<'a> {
     pub(super) visuals: &'a VisualCatalog,
     pub(super) mouse: Vec2,
     pub(super) facility_upgrade_open: bool,
+    pub(super) operations_focus: Option<crate::ui_action::OperationsFocus>,
     pub(super) salvage_open: bool,
     pub(super) actions: &'a mut Vec<UiAction>,
 }
@@ -21,12 +22,18 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
         visuals,
         mouse,
         facility_upgrade_open,
+        operations_focus,
         salvage_open,
         actions,
     } = context;
     if facility_upgrade_open {
         actions.clear();
         upgrades::draw_modal(campaign, mouse, actions);
+        return;
+    }
+    if let Some(focus) = operations_focus {
+        actions.clear();
+        super::focus::draw_modal(campaign, data, assets, visuals, focus, mouse, actions);
         return;
     }
     if salvage_open {
@@ -71,7 +78,7 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
         crate::first_hour_investment_ui::draw(campaign, mouse, actions);
         return;
     }
-    let (pending_research, defense) = draw_operations_summary(campaign, data, mouse, actions);
+    let pending_research = draw_operations_summary(campaign, mouse, actions);
     let (decision, choosing_contact, choosing_escalation, choosing_mirexis) =
         draw_decision_panel(campaign, data, assets, visuals, mouse, actions);
     let surfaces = draw_campaign_surfaces(CampaignSurfacesContext {
@@ -87,8 +94,6 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
     draw_operations_footer(OperationsFooterContext {
         campaign,
         data,
-        assets,
-        visuals,
         mouse,
         actions,
         choosing_contact,
@@ -96,66 +101,43 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
         choosing_mirexis,
         evolution_pending: surfaces.evolution_pending,
         research_surface_visible: surfaces.research_surface_visible,
-        defense,
     });
 }
 
 fn draw_operations_summary(
     campaign: &CampaignState,
-    data: &GameData,
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
-) -> (bool, crate::colony::ColonyDefenseMap) {
-    let attention = campaign
-        .strategy
-        .factions
-        .iter()
-        .map(|faction| format!("{} {}", faction.name, faction.attention))
-        .collect::<Vec<_>>()
-        .join("  /  ");
-    draw_ui_text_ex(
-        &attention,
-        878.0,
-        218.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
-    );
-    let doctrine_complete = campaign
-        .strategy
-        .research
-        .iter()
-        .any(|research| research.completed);
+) -> bool {
     let pending_research = research::has_pending(campaign);
-    draw_phase_progress(campaign, data, doctrine_complete);
     if let Some(threat) = campaign.strategy.active_threat() {
         draw_ui_text_ex(
             &format!(
-                "{}  //  {} OPERATIONS  //  STRENGTH {}",
-                threat.name, threat.operations_until, threat.strength
+                "ASSAULT IN {} OPERATIONS · STRENGTH {}",
+                threat.operations_until, threat.strength
             ),
             878.0,
-            248.0,
-            TextStyle::new(12.0, dark::WARNING).params(),
+            218.0,
+            TextStyle::new(15.0, dark::WARNING).params(),
+        );
+    } else {
+        draw_ui_text_ex(
+            "NO IMMINENT ASSAULT",
+            878.0,
+            218.0,
+            TextStyle::new(15.0, dark::POSITIVE).params(),
         );
     }
-    let ready = campaign
-        .roster
-        .iter()
-        .filter(|character| character.availability == Availability::Ready)
-        .count();
-    let recovering = campaign.roster.len() - ready;
-    let defense = campaign.colony.defense_map();
-    draw_ui_text_ex(
-        &format!(
-            "ROSTER READY {} / RECOVERING {}  //  DEFENCE {} COVER / {} CRITICAL",
-            ready,
-            recovering,
-            defense.cover_tiles.len(),
-            defense.critical_objectives.len()
-        ),
-        878.0,
-        262.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
-    );
+    if colony_button(
+        Rect::new(878.0, 232.0, 362.0, 38.0),
+        "VIEW STATUS · FACTIONS · PLAN",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenOperationsFocus(
+            crate::ui_action::OperationsFocus::Status,
+        ));
+    }
     if colony_button(
         Rect::new(878.0, 274.0, 362.0, 32.0),
         "MANAGE ROSTER // TRAINING & GEAR",
@@ -174,10 +156,10 @@ fn draw_operations_summary(
     }
     upgrades::draw_launcher(campaign, mouse, actions);
     salvage::draw_launcher(campaign, mouse, actions);
-    (pending_research, defense)
+    pending_research
 }
 
-fn phase_progress_label(
+pub(super) fn phase_progress_label(
     campaign: &CampaignState,
     data: &GameData,
     doctrine_complete: bool,
@@ -297,24 +279,6 @@ fn phase_progress_label(
             }
         )
     }
-}
-
-fn draw_phase_progress(campaign: &CampaignState, data: &GameData, doctrine_complete: bool) {
-    let phase_progress = phase_progress_label(campaign, data, doctrine_complete);
-    draw_ui_text_ex(
-        &phase_progress,
-        878.0,
-        232.0,
-        TextStyle::new(
-            10.0,
-            if campaign.strategy.isolation_complete {
-                dark::POSITIVE
-            } else {
-                dark::TEXT_DIM
-            },
-        )
-        .params(),
-    );
 }
 
 fn draw_decision_panel(
@@ -451,22 +415,20 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
                 &path.ending_title,
                 968.0,
                 526.0,
-                TextStyle::new(14.0, dark::POSITIVE).params(),
+                TextStyle::new(17.0, dark::POSITIVE).params(),
             );
-            draw_ui_text_ex(
+            draw_text_block(
                 &path.revelation,
                 968.0,
-                548.0,
-                TextStyle::new(9.5, dark::TEXT).params(),
-            );
-            draw_ui_text_ex(
-                &path.legacy,
-                968.0,
-                565.0,
-                TextStyle::new(9.5, dark::TEXT_DIM).params(),
+                540.0,
+                266.0,
+                50.0,
+                15.0,
+                2.0,
+                dark::TEXT,
             );
             if let Some(dossier) = crate::epilogue::derive(campaign) {
-                draw_epilogue_dossier(&dossier);
+                draw_epilogue_dossier(&dossier, mouse, actions);
             }
         }
     } else if let Some(decision) = decision {
@@ -478,7 +440,7 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
             .iter()
             .any(|building| building.kind == BuildingKind::GeneLab);
         let lab_ready = campaign.colony.has_facility(BuildingKind::GeneLab);
-        draw_ui_text_ex(
+        draw_text_block(
             if lab_ready {
                 "GENE LAB READY // TAP THE FACILITY TO EVOLVE A COLONIST"
             } else if lab_exists {
@@ -487,8 +449,12 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
                 "GENE LAB REQUIRED // PLAN IT ON AN OPEN COLONY PLOT"
             },
             878.0,
-            514.0,
-            TextStyle::new(11.0, dark::ACCENT).params(),
+            520.0,
+            362.0,
+            72.0,
+            16.0,
+            3.0,
+            dark::ACCENT,
         );
     } else {
         if let Some(event) = campaign.strategy.available_event() {
@@ -496,7 +462,7 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
         } else if campaign.outsider_arc_available(data) {
             crate::outsider_ui::draw(campaign, data, assets, visuals, mouse, actions);
         } else if !campaign.outsider_recruit_available(data) {
-            research::draw_available(campaign, assets, visuals, mouse, actions);
+            research::draw_available(campaign, mouse, actions);
         }
     }
     CampaignSurfacesResult {
@@ -508,8 +474,6 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
 struct OperationsFooterContext<'a> {
     campaign: &'a CampaignState,
     data: &'a GameData,
-    assets: &'a AssetManager,
-    visuals: &'a VisualCatalog,
     mouse: Vec2,
     actions: &'a mut Vec<UiAction>,
     choosing_contact: bool,
@@ -517,15 +481,12 @@ struct OperationsFooterContext<'a> {
     choosing_mirexis: bool,
     evolution_pending: bool,
     research_surface_visible: bool,
-    defense: crate::colony::ColonyDefenseMap,
 }
 
 fn draw_operations_footer(context: OperationsFooterContext<'_>) {
     let OperationsFooterContext {
         campaign,
         data,
-        assets,
-        visuals,
         mouse,
         actions,
         choosing_contact,
@@ -533,7 +494,6 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         choosing_mirexis,
         evolution_pending,
         research_surface_visible,
-        defense,
     } = context;
     if !choosing_contact
         && !choosing_escalation
@@ -542,7 +502,7 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         && campaign.strategy.available_event().is_none()
         && !campaign.outsider_recruit_available(data)
     {
-        research::draw_completed_summary(campaign, assets, visuals, research_surface_visible);
+        research::draw_completed_summary(campaign, research_surface_visible, mouse, actions);
     }
     recruitment::draw(
         campaign,
@@ -553,17 +513,4 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         choosing_mirexis,
         actions,
     );
-    if should_draw_colony_plan(campaign) {
-        draw_ui_text_ex(
-            &format!(
-                "Plan: {} // {} materials // one operation // {} structures mapped",
-                campaign.colony.planned_construction.name(),
-                campaign.colony.planned_construction.material_cost(),
-                defense.blocked_tiles.len()
-            ),
-            878.0,
-            colony_plan_baseline(campaign, research_surface_visible),
-            TextStyle::new(12.0, dark::TEXT_DIM).params(),
-        );
-    }
 }

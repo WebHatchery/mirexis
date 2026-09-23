@@ -195,7 +195,7 @@ pub fn draw_attack_comparison(
     );
     draw_text_ex(
         format!(
-            "TARGET VITALITY {} > {}  //  ARMOUR {}  //  COVER -{}",
+            "TARGET {} > {}  //  ARMOUR {}  //  COVER -{}",
             target.health,
             (target.health - damage).max(0),
             target.effective_armour(),
@@ -203,7 +203,7 @@ pub fn draw_attack_comparison(
         ),
         x,
         rect.y + 67.0,
-        TextStyle::new(12.0, dark::TEXT_DIM).params(),
+        TextStyle::new(14.0, dark::TEXT).params(),
     );
     let attack_button = attack_button_bounds(rect);
     if interaction.interactive && button(attack_button, "ATTACK", true, interaction.mouse) {

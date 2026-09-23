@@ -315,7 +315,7 @@ impl Game {
                 self.capture_breach();
                 true
             }
-            "debrief" => {
+            "debrief_1024" | "debrief" => {
                 self.capture_debrief();
                 true
             }

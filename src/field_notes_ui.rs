@@ -159,5 +159,5 @@ pub fn draw_wrapped(value: &str, x: f32, y: f32, width: f32) {
     );
 }
 pub fn draw_ui_text_ex<'a>(value: &str, x: f32, y: f32, params: TextParams<'a>) -> TextDimensions {
-    crate::ui::draw_ui_text_ex(value, x, y, params)
+    macroquad_toolkit::ui::draw_ui_text_ex(value, x, y, params)
 }

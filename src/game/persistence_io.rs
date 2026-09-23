@@ -115,6 +115,7 @@ impl Game {
                 self.colony_explorer.reset();
                 self.colony_operations_open = false;
                 self.facility_upgrade_open = false;
+                self.operations_focus = None;
                 self.salvage_open = false;
                 self.show_memorial = false;
                 self.memorial_page = 0;

@@ -105,16 +105,21 @@ pub fn outer_route_label(second_outcome_won: Option<bool>) -> &'static str {
 }
 
 pub fn label(origin: Vec2, value: &str, accent: Color) {
-    let width = measure_text(value, None, 11, 1.0).width + 12.0;
+    let width = measure_text(value, None, 14, 1.0).width + 16.0;
     draw_rectangle(
         origin.x,
         origin.y,
         width,
-        18.0,
+        22.0,
         Color::new(0.02, 0.05, 0.055, 0.92),
     );
-    draw_rectangle_lines(origin.x, origin.y, width, 18.0, 1.0, accent);
-    draw_text(value, origin.x + 6.0, origin.y + 13.0, 11.0, accent);
+    draw_rectangle_lines(origin.x, origin.y, width, 22.0, 1.0, accent);
+    macroquad_toolkit::ui::draw_ui_text_ex(
+        value,
+        origin.x + 8.0,
+        origin.y + 16.0,
+        macroquad_toolkit::ui::TextStyle::new(14.0, accent).params(),
+    );
 }
 
 pub fn darken(color: Color) -> Color {

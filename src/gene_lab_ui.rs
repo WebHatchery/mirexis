@@ -90,7 +90,7 @@ pub fn draw_header(campaign: &CampaignState) {
         ),
         990.0,
         54.0,
-        TextStyle::new(15.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
 }
 
@@ -173,7 +173,7 @@ pub fn draw_character_list(
             &format!("{} // {}", mutation_name.to_uppercase(), status),
             row.x + 70.0,
             row.y + if compact { 39.0 } else { 51.0 },
-            TextStyle::new(11.0, dark::TEXT_DIM).params(),
+            TextStyle::new(13.0, dark::TEXT).params(),
         );
     }
     let evolution_note = if campaign
@@ -187,12 +187,12 @@ pub fn draw_character_list(
     draw_text_block(
         evolution_note,
         40.0,
-        574.0,
+        if compact { 574.0 } else { 592.0 },
         252.0,
         62.0,
         14.0,
         4.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
 }
 
@@ -275,7 +275,7 @@ pub fn draw_evolution_panel(
             60.0,
             16.0,
             4.0,
-            dark::TEXT_DIM,
+            dark::TEXT,
         );
     } else if mutation.evolutions.is_empty() {
         draw_text_block(
@@ -286,7 +286,7 @@ pub fn draw_evolution_panel(
             80.0,
             19.0,
             5.0,
-            dark::TEXT_DIM,
+            dark::TEXT,
         );
     } else {
         draw_ui_text_ex(
@@ -318,7 +318,7 @@ pub fn draw_evolution_panel(
                 48.0,
                 15.0,
                 3.0,
-                dark::TEXT_DIM,
+                dark::TEXT,
             );
             if button(
                 Rect::new(930.0, y + 30.0, 250.0, 48.0),
@@ -361,6 +361,6 @@ pub fn draw_anatomy_scan(rect: Rect, mutation: &str) {
         format!("BIO-SCAN // {}", mutation.to_uppercase()),
         rect.x,
         rect.bottom() + 18.0,
-        TextStyle::new(11.0, scan).params(),
+        TextStyle::new(13.0, Color::new(0.66, 0.98, 0.68, 1.0)).params(),
     );
 }

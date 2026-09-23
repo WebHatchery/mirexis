@@ -21,13 +21,7 @@ pub fn draw(copy: &TutorialCopy, mouse: Vec2, actions: &mut Vec<UiAction>) {
         30.0,
         dark::TEXT_BRIGHT,
     );
-    text(
-        &copy.tactical_manual_paused,
-        230.0,
-        166.0,
-        15.0,
-        dark::TEXT_DIM,
-    );
+    text(&copy.tactical_manual_paused, 230.0, 166.0, 15.0, dark::TEXT);
     section(
         230.0,
         210.0,
@@ -89,7 +83,7 @@ pub fn section<S: AsRef<str>>(x: f32, y: f32, title: &str, lines: &[S]) {
             x,
             y + 30.0 + index as f32 * 24.0,
             15.0,
-            dark::TEXT_DIM,
+            dark::TEXT,
         );
     }
 }

@@ -57,7 +57,7 @@ impl Game {
             self.show_settings,
             self.show_field_notes,
             self.show_memorial,
-            self.facility_upgrade_open,
+            self.facility_upgrade_open || self.operations_focus.is_some(),
             self.salvage_open,
         )
     }

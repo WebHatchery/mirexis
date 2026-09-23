@@ -1,7 +1,7 @@
 //! Colony hub presentation and strategic intent production.
 pub mod operations;
 
-use crate::campaign::{Availability, CampaignState};
+use crate::campaign::CampaignState;
 use crate::colony::{BuildingKind, SIGNAL_CARTOGRAPHY_UPGRADE};
 use crate::data::GameData;
 use crate::ui::UiAction;
@@ -15,6 +15,7 @@ pub mod context;
 pub mod decision_affordance;
 pub mod decisions;
 pub mod event_affordance;
+pub mod focus;
 pub mod medical;
 pub mod recruitment;
 pub mod relay;
@@ -46,154 +47,47 @@ pub fn character_event_card_bounds() -> Rect {
     Rect::new(878.0, 514.0, 362.0, 162.0)
 }
 
-pub fn colony_plan_baseline(campaign: &CampaignState, research_surface_visible: bool) -> f32 {
-    if research_surface_visible {
-        676.0
-    } else if campaign.strategy.available_event().is_some() {
-        668.0
-    } else {
-        650.0
-    }
-}
-
 pub fn draw_character_event(
-    campaign: &CampaignState,
-    data: &GameData,
-    assets: &AssetManager,
-    visuals: &VisualCatalog,
+    _campaign: &CampaignState,
+    _data: &GameData,
+    _assets: &AssetManager,
+    _visuals: &VisualCatalog,
     event: &crate::strategy::CharacterEventState,
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    let definition = data
-        .campaign
-        .events
-        .iter()
-        .find(|definition| definition.id == event.id);
-    let legacy_stat = if event.legacy_stat.is_empty() {
-        definition.map_or("", |definition| definition.legacy_stat.as_str())
-    } else {
-        event.legacy_stat.as_str()
-    };
-    let legacy_amount = if event.legacy_amount == 0 {
-        definition.map_or(0, |definition| definition.legacy_amount)
-    } else {
-        event.legacy_amount
-    };
-    let attention_faction = if event.attention_faction.is_empty() {
-        "directorate"
-    } else {
-        event.attention_faction.as_str()
-    };
-    let attention_name = campaign
-        .strategy
-        .factions
-        .iter()
-        .find(|faction| faction.id == attention_faction)
-        .map_or(attention_faction, |faction| faction.name.as_str());
     let card = character_event_card_bounds();
-    draw_rectangle(
-        card.x,
-        card.y,
-        card.w,
-        card.h,
-        Color::new(0.038, 0.058, 0.062, 0.98),
+    draw_surface(
+        card,
+        &SurfaceStyle::new(Color::new(0.055, 0.075, 0.08, 0.98)).with_border(1.0, dark::WARNING),
     );
-    draw_rectangle_lines(card.x, card.y, card.w, card.h, 1.0, dark::WARNING);
     draw_ui_text_ex(
-        "COLONY EVENT // DECISION",
-        card.x,
-        card.y + 14.0,
-        TextStyle::new(12.0, dark::WARNING).params(),
+        "COLONY EVENT",
+        card.x + 16.0,
+        card.y + 28.0,
+        TextStyle::new(16.0, dark::WARNING).params(),
     );
-    if let Some(definition) = definition {
-        for (index, participant) in definition.participants.iter().take(2).enumerate() {
-            if let Some(character) = campaign
-                .roster
-                .iter()
-                .find(|character| &character.id == participant)
-            {
-                crate::portrait_ui::draw_character_portrait(
-                    assets,
-                    visuals,
-                    Rect::new(card.x + index as f32 * 56.0, card.y + 22.0, 50.0, 58.0),
-                    &character.id,
-                    &character.name,
-                    dark::WARNING,
-                );
-            }
-        }
-        draw_ui_text_ex(
-            &event.title.to_uppercase(),
-            card.x + 116.0,
-            card.y + 30.0,
-            TextStyle::new(13.0, dark::TEXT_BRIGHT).params(),
-        );
-        for (index, line) in fit_text_to_box_ex(
-            &definition.description,
-            card.w - 124.0,
-            38.0,
-            TextStyle::new(10.0, dark::TEXT_DIM)
-                .with_macroquad_font()
-                .with_line_gap(4.0),
-            10.0,
-        )
-        .lines
-        .into_iter()
-        .take(3)
-        .enumerate()
-        {
-            draw_ui_text_ex(
-                &line,
-                card.x + 116.0,
-                card.y + 49.0 + index as f32 * 14.0,
-                TextStyle::new(10.0, dark::TEXT_DIM).params(),
-            );
-        }
-    }
     draw_ui_text_ex(
-        &format!(
-            "CHOOSE CARRIER // {:+} {} // BOND +2 // {} FOOD // {} {:+}",
-            legacy_amount,
-            legacy_stat.to_uppercase(),
-            event.food_cost,
-            attention_name.to_uppercase(),
-            event.attention_change
-        ),
-        card.x,
-        card.y + 86.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
+        &event.title,
+        card.x + 16.0,
+        card.y + 60.0,
+        TextStyle::new(19.0, dark::TEXT_BRIGHT).params(),
     );
-    for (index, participant_id) in event.participants.iter().take(2).enumerate() {
-        let Some(character) = campaign
-            .roster
-            .iter()
-            .find(|character| &character.id == participant_id)
-        else {
-            continue;
-        };
-        let first_name = character
-            .name
-            .split_whitespace()
-            .next()
-            .unwrap_or(&character.name);
-        let label = event_affordance::button_label(
-            first_name,
-            legacy_amount,
-            legacy_stat,
-            event.food_cost,
-            campaign.colony.resources.food,
-        );
-        if colony_button(
-            Rect::new(card.x, card.y + 92.0 + index as f32 * 24.0, card.w, 22.0),
-            &label,
-            campaign
-                .strategy
-                .can_resolve_first_event(campaign.colony.resources.food),
-            mouse,
-        ) {
-            actions.push(UiAction::ResolveCharacterEvent(participant_id.clone()));
-        }
+    draw_ui_text_ex(
+        "Choose who carries the consequence.",
+        card.x + 16.0,
+        card.y + 83.0,
+        TextStyle::new(15.0, dark::TEXT).params(),
+    );
+    if colony_button(
+        Rect::new(card.x + 16.0, card.bottom() - 52.0, card.w - 32.0, 38.0),
+        "REVIEW EVENT & CHOOSE CARRIER",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenOperationsFocus(
+            crate::ui_action::OperationsFocus::CharacterEvent,
+        ));
     }
 }
 
@@ -217,20 +111,26 @@ pub fn draw_ending_card(campaign: &CampaignState, assets: &AssetManager, visuals
     );
 }
 
-pub fn draw_epilogue_dossier(dossier: &crate::epilogue::EpilogueDossier) {
+pub fn draw_epilogue_dossier(
+    dossier: &crate::epilogue::EpilogueDossier,
+    mouse: Vec2,
+    actions: &mut Vec<UiAction>,
+) {
     draw_ui_text_ex(
-        "COLONY LEGACY REGISTER",
+        &format!("{} · LEGACY RECORDED", dossier.institution),
         878.0,
-        590.0,
-        TextStyle::new(11.0, dark::ACCENT).params(),
+        604.0,
+        TextStyle::new(14.0, dark::ACCENT).params(),
     );
-    for (index, line) in dossier.register_lines().iter().enumerate() {
-        draw_ui_text_ex(
-            line,
-            878.0,
-            602.0 + index as f32 * 11.0,
-            TextStyle::new(7.5, dark::TEXT_DIM).params(),
-        );
+    if colony_button(
+        Rect::new(878.0, 620.0, 362.0, 42.0),
+        "OPEN COLONY LEGACY REGISTER",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenOperationsFocus(
+            crate::ui_action::OperationsFocus::Legacy,
+        ));
     }
 }
 

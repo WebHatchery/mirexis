@@ -99,20 +99,19 @@ pub fn draw_character(context: CharacterDrawContext<'_>) {
         }
     }
     if hovered || highlighted {
-        let width = measure_text(&character.name, None, 12, 1.0).width + 14.0;
+        let width = measure_text(&character.name, None, 14, 1.0).width + 18.0;
         draw_rectangle(
             center.x - width / 2.0,
-            center.y - 38.0,
+            center.y - 41.0,
             width,
-            18.0,
+            21.0,
             Color::new(0.02, 0.08, 0.08, 0.94),
         );
-        draw_text(
+        draw_ui_text_ex(
             &character.name,
-            center.x - width / 2.0 + 7.0,
-            center.y - 25.0,
-            12.0,
-            Color::new(0.76, 1.0, 0.88, 1.0),
+            center.x - width / 2.0 + 9.0,
+            center.y - 24.0,
+            TextStyle::new(14.0, Color::new(0.76, 1.0, 0.88, 1.0)).params(),
         );
     }
 }
@@ -146,13 +145,11 @@ pub fn draw_wrapped(text: &str, x: f32, y: f32, width: f32) {
     macroquad_toolkit::ui::draw_text_block_ex(
         text,
         x,
-        y - 14.0,
+        y,
         width,
-        50.0,
-        macroquad_toolkit::ui::TextStyle::new(14.0, Color::new(0.72, 0.84, 0.80, 1.0))
-            .with_macroquad_font()
-            .with_line_gap(4.0),
-        14.0,
+        112.0,
+        TextStyle::new(17.0, Color::new(0.90, 0.96, 0.93, 1.0)).with_line_gap(4.0),
+        17.0,
     );
 }
 pub fn npc_status(character: &CharacterRecord, guest: bool) -> String {

@@ -11,6 +11,15 @@ use macroquad_toolkit::assets::AssetManager;
 use macroquad_toolkit::prelude::*;
 use macroquad_toolkit::ui::VirtualUi;
 
+fn debrief_text(text: impl AsRef<str>, x: f32, y: f32, size: f32, color: Color) {
+    macroquad_toolkit::ui::draw_ui_text_ex(
+        text.as_ref(),
+        x,
+        y,
+        TextStyle::new(size, color).params(),
+    );
+}
+
 pub fn experience_summary(outcome: &MissionOutcome) -> String {
     format!(
         "Field experience: +{} XP each // {} deployed colonists",
@@ -108,14 +117,14 @@ pub fn draw_debrief(
         48.0,
         Color::new(0.07, 0.12, 0.13, 1.0),
     );
-    draw_text(
+    debrief_text(
         "OPERATION DEBRIEF // CONSEQUENCE RECORD",
         430.0,
         108.0,
         18.0,
         dark::TEXT,
     );
-    draw_text(
+    debrief_text(
         if won {
             "OPERATION SUCCESS"
         } else {
@@ -126,8 +135,9 @@ pub fn draw_debrief(
         36.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
-    if campaign.strategy.campaign_complete {
-        draw_text(
+    let finale = campaign.strategy.campaign_complete;
+    if finale {
+        debrief_text(
             &campaign.strategy.phase_name,
             200.0,
             207.0,
@@ -136,17 +146,18 @@ pub fn draw_debrief(
         );
         if let Some(dossier) = crate::epilogue::derive(campaign) {
             for (index, line) in dossier.debrief_summary_lines().iter().enumerate() {
-                crate::ui::draw_ui_text_ex(
+                debrief_text(
                     line,
                     200.0,
-                    220.0 + index as f32 * 13.0,
-                    TextStyle::new(11.0, dark::POSITIVE).params(),
+                    228.0 + index as f32 * 18.0,
+                    15.0,
+                    dark::POSITIVE,
                 );
             }
         }
     }
     if show_early_debrief_voice(campaign) {
-        draw_text(
+        debrief_text(
             if won {
                 "ILYA REED // Account for everyone before Mara spends the recovery."
             } else {
@@ -154,7 +165,7 @@ pub fn draw_debrief(
             },
             200.0,
             214.0,
-            14.0,
+            16.0,
             dark::ACCENT,
         );
     }
@@ -200,7 +211,17 @@ pub fn draw_debrief(
         report.push("Incapacitation left a lasting tradeoff scar".to_owned());
     }
     for (index, line) in report.iter().enumerate() {
-        draw_text(line, 200.0, 258.0 + index as f32 * 23.0, 17.0, dark::TEXT);
+        debrief_text(
+            line,
+            200.0,
+            if finale {
+                292.0 + index as f32 * 17.0
+            } else {
+                258.0 + index as f32 * 22.0
+            },
+            if finale { 15.0 } else { 18.0 },
+            dark::TEXT,
+        );
     }
     draw_field_record(mission, outcome, assets, visuals, won);
     draw_squad_tableau(campaign, outcome, deployed_ids, assets, visuals, won);
@@ -212,7 +233,7 @@ pub fn draw_debrief(
     ) {
         actions.push(UiAction::ReturnToColony);
     }
-    draw_text(
+    debrief_text(
         if crate::demo::campaign_is_complete(campaign.operations_completed) {
             "TAP FINISH DEMO // ENTER / SPACE / PAD A"
         } else {
@@ -268,7 +289,7 @@ pub fn draw_field_record(
                 "BROOD",
             )
         };
-    draw_text(
+    debrief_text(
         "FIELD RECORD // HOSTILE POWER",
         panel.x + 18.0,
         panel.y + 28.0,
@@ -296,8 +317,8 @@ pub fn draw_field_record(
         Rect::new(panel.x + 244.0, panel.y + 50.0, 78.0, 82.0),
         WHITE,
     );
-    draw_text(faction, panel.x + 18.0, panel.y + 162.0, 18.0, accent);
-    draw_text(
+    debrief_text(faction, panel.x + 18.0, panel.y + 162.0, 18.0, accent);
+    debrief_text(
         if won {
             "THREAT NEUTRALISED // FIELD SECURED"
         } else {
@@ -308,7 +329,7 @@ pub fn draw_field_record(
         13.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
-    draw_text(
+    debrief_text(
         format!(
             "SALVAGE  M{:02}  B{:02}  P{:02}    LOSSES {}",
             outcome.materials_awarded,
@@ -338,7 +359,7 @@ pub fn draw_squad_tableau(
     visuals: &VisualCatalog,
     won: bool,
 ) {
-    draw_text(
+    debrief_text(
         "SQUAD STATE // RETURNED / SCARRED / RESERVE",
         200.0,
         438.0,
@@ -367,14 +388,14 @@ pub fn draw_squad_tableau(
                 SquadStatus::Reserve => dark::TEXT_DIM,
             },
         );
-        draw_text(
+        debrief_text(
             &character.name,
             rect.x,
             rect.bottom() - 8.0,
             14.0,
             dark::TEXT,
         );
-        draw_text(
+        debrief_text(
             match status {
                 SquadStatus::Scar => "SCAR",
                 SquadStatus::Returned => "RETURNED",
@@ -382,7 +403,7 @@ pub fn draw_squad_tableau(
             },
             rect.x + 80.0,
             rect.y + 30.0,
-            11.0,
+            14.0,
             match status {
                 SquadStatus::Scar => dark::NEGATIVE,
                 SquadStatus::Returned if won => dark::POSITIVE,

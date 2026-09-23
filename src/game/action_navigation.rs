@@ -62,6 +62,7 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
             game.reset_tactical_transients(false);
             game.show_utilities = false;
             game.facility_upgrade_open = false;
+            game.operations_focus = None;
             game.salvage_open = false;
             game.show_memorial = false;
             game.memorial_page = 0;
@@ -72,6 +73,7 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
         UiAction::ReturnToColony => {
             game.reset_tactical_transients(false);
             game.facility_upgrade_open = false;
+            game.operations_focus = None;
             game.salvage_open = false;
             game.show_memorial = false;
             game.memorial_page = 0;
@@ -88,6 +90,15 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
         }
         UiAction::ToggleOperations => {
             game.colony_operations_open = !game.colony_operations_open;
+            game.operations_focus = None;
+            true
+        }
+        UiAction::OpenOperationsFocus(focus) => {
+            game.operations_focus = Some(focus);
+            true
+        }
+        UiAction::CloseOperationsFocus => {
+            game.operations_focus = None;
             true
         }
         UiAction::OpenRoster => {

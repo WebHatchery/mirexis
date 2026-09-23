@@ -27,6 +27,18 @@ pub enum RosterChoice {
     Equipment(String),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OperationsFocus {
+    Status,
+    Research,
+    CharacterEvent,
+    Legacy,
+    Contact,
+    Escalation,
+    Mirexis,
+    Outsider,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UiAction {
     StartMission,
@@ -54,6 +66,8 @@ pub enum UiAction {
     ReturnToTitle,
     ReturnToColony,
     ToggleOperations,
+    OpenOperationsFocus(OperationsFocus),
+    CloseOperationsFocus,
     OpenRoster,
     OpenGeneLab,
     SelectColonist(String),

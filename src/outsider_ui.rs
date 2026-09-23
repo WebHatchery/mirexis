@@ -9,13 +9,12 @@ use crate::visual_assets::VisualCatalog;
 use macroquad::prelude::*;
 use macroquad_toolkit::assets::AssetManager;
 use macroquad_toolkit::prelude::{dark, draw_ui_text_ex, TextStyle};
-use macroquad_toolkit::ui::wrap_text_ex;
 
 pub fn draw(
     campaign: &CampaignState,
     data: &GameData,
-    assets: &AssetManager,
-    visuals: &VisualCatalog,
+    _assets: &AssetManager,
+    _visuals: &VisualCatalog,
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
@@ -23,71 +22,26 @@ pub fn draw(
         return;
     };
     draw_ui_text_ex(
-        &format!(
-            "WAYSTATION // OUTSIDER ARC // BEAT {}/3 // DISAGREEMENTS {}/2",
-            beat.stage + 1,
-            campaign.outsider_arc_disagreements(data).min(2)
-        ),
+        "WAYSTATION CONVERSATION",
         878.0,
-        510.0,
-        TextStyle::new(12.0, dark::WARNING).params(),
-    );
-    visuals.draw_portrait(
-        assets,
-        &beat.outsider_id,
-        &beat.outsider_name,
-        Rect::new(878.0, 518.0, 48.0, 56.0),
-        dark::WARNING,
+        526.0,
+        TextStyle::new(16.0, dark::WARNING).params(),
     );
     draw_ui_text_ex(
         &beat.title,
-        938.0,
-        528.0,
-        TextStyle::new(13.0, dark::TEXT_BRIGHT).params(),
+        878.0,
+        552.0,
+        TextStyle::new(18.0, dark::TEXT_BRIGHT).params(),
     );
-    let description = wrap_text_ex(&beat.description, 302.0, None, 9.5);
-    for (index, line) in description.into_iter().take(3).enumerate() {
-        draw_ui_text_ex(
-            &line,
-            938.0,
-            545.0 + index as f32 * 12.0,
-            TextStyle::new(9.5, dark::TEXT_DIM).params(),
-        );
-    }
-    for (index, choice) in beat.choices.iter().enumerate() {
-        let rect = Rect::new(878.0 + index as f32 * 184.0, 580.0, 178.0, 64.0);
-        let enabled = affordable(campaign, choice);
-        let cost = cost_label(&campaign.colony.resources, choice);
-        if button(rect, "", enabled, mouse) {
-            actions.push(UiAction::ResolveOutsiderBeat(
-                beat.stage,
-                choice.id.to_owned(),
-            ));
-        }
-        draw_ui_text_ex(
-            &choice.label,
-            rect.x + 8.0,
-            rect.y + 18.0,
-            TextStyle::new(10.0, if enabled { dark::TEXT } else { dark::TEXT_DIM }).params(),
-        );
-        draw_ui_text_ex(
-            &cost,
-            rect.x + 8.0,
-            rect.y + 32.0,
-            TextStyle::new(9.0, if enabled { dark::ACCENT } else { dark::WARNING }).params(),
-        );
-        for (line_index, line) in wrap_text_ex(&choice.description, rect.w - 16.0, None, 8.0)
-            .into_iter()
-            .take(2)
-            .enumerate()
-        {
-            draw_ui_text_ex(
-                &line,
-                rect.x + 8.0,
-                rect.y + 45.0 + line_index as f32 * 9.0,
-                TextStyle::new(8.0, dark::TEXT_DIM).params(),
-            );
-        }
+    if button(
+        Rect::new(878.0, 568.0, 362.0, 48.0),
+        "REVIEW RESPONSES",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenOperationsFocus(
+            crate::ui_action::OperationsFocus::Outsider,
+        ));
     }
 }
 

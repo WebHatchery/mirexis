@@ -42,11 +42,11 @@ impl Game {
                 self.show_settings = true;
                 true
             }
-            "field_notes" => {
+            "field_notes_1024" | "field_notes" => {
                 self.capture_field_notes();
                 true
             }
-            "memorial" => {
+            "memorial_1024" | "memorial" => {
                 self.capture_memorial();
                 true
             }
@@ -56,13 +56,14 @@ impl Game {
             }
             "contact" => {
                 self.capture_contact();
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Contact);
                 true
             }
             "contact_gear" => {
                 self.capture_contact_gear();
                 true
             }
-            "contact_event" => {
+            "contact_event_1024" | "contact_event" => {
                 self.capture_contact_event();
                 true
             }
@@ -70,11 +71,18 @@ impl Game {
                 self.capture_ninth_recruitment();
                 true
             }
+            "outsider_arc_1024" | "outsider_arc" => {
+                self.capture_recruited_roster_screen();
+                self.state = AppState::Colony;
+                self.colony_operations_open = true;
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Outsider);
+                true
+            }
             "adaptation" => {
                 self.capture_adaptation();
                 true
             }
-            "gene_lab" => {
+            "gene_lab_1024" | "gene_lab" => {
                 self.capture_gene_lab();
                 true
             }
@@ -108,6 +116,7 @@ impl Game {
             }
             "escalation_response" => {
                 self.capture_escalation_response();
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Escalation);
                 true
             }
             "mirexis" => {
@@ -116,10 +125,16 @@ impl Game {
             }
             "mirexis_path" => {
                 self.capture_mirexis_path();
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Mirexis);
                 true
             }
             "redoubt_end" => {
                 self.capture_mirexis_end("human_redoubt");
+                true
+            }
+            "colony_legacy_1024" | "colony_legacy" => {
+                self.capture_mirexis_end("human_redoubt");
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Legacy);
                 true
             }
             "commonwealth_end" => {
@@ -162,8 +177,13 @@ impl Game {
                 );
                 true
             }
-            "research" => {
+            "research_1024" | "research" => {
                 self.capture_research();
+                true
+            }
+            "operations_status" => {
+                self.capture_research();
+                self.operations_focus = Some(crate::ui_action::OperationsFocus::Status);
                 true
             }
             "legacy" => {
@@ -216,7 +236,7 @@ impl Game {
                 self.capture_relationships(AppState::MissionBriefing);
                 true
             }
-            "briefing" => {
+            "briefing_1024" | "briefing" => {
                 self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstBriefing;
                 self.state = AppState::MissionBriefing;
                 true
@@ -247,7 +267,7 @@ impl Game {
                 self.capture_first_hour_return();
                 true
             }
-            "first_hour_dialogue" => {
+            "first_hour_dialogue_1024" | "first_hour_dialogue" => {
                 self.capture_first_hour_dialogue();
                 true
             }

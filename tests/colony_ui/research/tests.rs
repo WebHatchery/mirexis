@@ -36,12 +36,10 @@ fn pending_research_tracks_incomplete_doctrines_until_all_are_finished() {
 }
 
 #[test]
-fn research_rows_are_separated_and_fit_the_operations_panel() {
-    let first = research_row_bounds(0);
-    let second = research_row_bounds(1);
-    let third = research_row_bounds(2);
-
-    assert!(second.y >= first.bottom() + 4.0);
-    assert!(third.y >= second.bottom() + 4.0);
-    assert!(third.bottom() <= 644.0);
+fn research_launcher_fits_the_operations_panel() {
+    let launcher = research_launcher_bounds();
+    assert!(launcher.x >= 878.0);
+    assert!(launcher.right() <= 1240.0);
+    assert!(launcher.bottom() <= 682.0);
+    assert!(launcher.h >= 44.0);
 }

@@ -272,13 +272,7 @@ pub fn draw_project(center: Vec2, kind: BuildingKind) {
         1.0,
         Color::new(0.96, 0.72, 0.23, 0.7),
     );
-    draw_text(
-        kind.name(),
-        center.x - 30.0,
-        center.y - 35.0,
-        10.0,
-        Color::new(1.0, 0.82, 0.40, 1.0),
-    );
+    draw_building_marker_label(center, kind, Color::new(1.0, 0.82, 0.40, 1.0));
 }
 
 pub fn draw_blueprint(center: Vec2, kind: BuildingKind) {
@@ -297,11 +291,20 @@ pub fn draw_blueprint(center: Vec2, kind: BuildingKind) {
         1.0,
         Color::new(0.42, 0.92, 0.78, 0.65),
     );
-    draw_text(
-        kind.name(),
-        center.x - 28.0,
-        center.y - 28.0,
-        9.0,
-        Color::new(0.52, 0.96, 0.84, 1.0),
+    draw_building_marker_label(center, kind, Color::new(0.52, 0.96, 0.84, 1.0));
+}
+
+fn draw_building_marker_label(center: Vec2, kind: BuildingKind, color: Color) {
+    let label = kind.name();
+    let width = measure_text(label, None, 14, 1.0).width + 20.0;
+    let x = center.x - width / 2.0;
+    let y = center.y - 57.0;
+    draw_rectangle(x, y, width, 22.0, Color::new(0.02, 0.06, 0.07, 0.96));
+    draw_rectangle_lines(x, y, width, 22.0, 1.0, color);
+    macroquad_toolkit::ui::draw_ui_text_ex(
+        label,
+        x + 10.0,
+        y + 16.0,
+        macroquad_toolkit::ui::TextStyle::new(14.0, color).params(),
     );
 }

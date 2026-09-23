@@ -67,7 +67,7 @@ pub fn draw_inspector(
         ),
         x,
         panel.y + 234.0,
-        TextStyle::new(15.0, dark::TEXT_DIM).params(),
+        TextStyle::new(15.0, dark::TEXT).params(),
     );
     draw_text_ex(
         format!(
@@ -101,16 +101,16 @@ pub fn draw_inspector(
         "RED CELLS // FIRE NOW · CORNERS // AFTER 1 MOVE",
         x,
         panel.y + 334.0,
-        TextStyle::new(12.0, Color::new(0.93, 0.45, 0.48, 1.0)).params(),
+        TextStyle::new(14.0, Color::new(1.0, 0.58, 0.58, 1.0)).params(),
     );
     draw_text_ex(
         active_status_summary(unit),
         x,
-        panel.y + 346.0,
+        panel.y + 354.0,
         TextStyle::new(
-            12.0,
+            14.0,
             if unit.statuses.is_empty() {
-                dark::TEXT_DIM
+                dark::TEXT
             } else {
                 Color::new(1.0, 0.74, 0.24, 1.0)
             },

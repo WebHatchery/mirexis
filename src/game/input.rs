@@ -192,7 +192,7 @@ impl Game {
             self.show_settings || self.show_utilities,
             self.show_field_notes,
             self.show_memorial,
-            self.facility_upgrade_open,
+            self.facility_upgrade_open || self.operations_focus.is_some(),
             self.salvage_open,
         );
         if !interaction_enabled {
@@ -278,7 +278,8 @@ impl Game {
             return false;
         }
         if self.state == AppState::Colony {
-            let modal_open = self.facility_upgrade_open || self.salvage_open;
+            let modal_open =
+                self.facility_upgrade_open || self.salvage_open || self.operations_focus.is_some();
             if let Some(action) = colony_modal_input(
                 self.facility_upgrade_open,
                 self.salvage_open,
@@ -286,6 +287,8 @@ impl Game {
                 pad.cancel,
             ) {
                 self.events.push(action);
+            } else if self.operations_focus.is_some() && (input.escape_pressed || pad.cancel) {
+                self.events.push(UiAction::CloseOperationsFocus);
             }
             if modal_open {
                 return false;

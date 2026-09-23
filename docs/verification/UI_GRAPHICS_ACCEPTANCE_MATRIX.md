@@ -80,6 +80,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | contact_gear | Roster/equipment | No authored equipment art | `ui_contact_gear.png` | PASS |
 | contact_event | Colony event | Active event was not shown because the capture left the Operations drawer closed | `ui_contact_event.png` | PASS |
 | ninth_recruitment | Colony / Waystation | Brood-route recruitment must name Ninth, show the biomass cost, and remain inside the Operations drawer | `ui_ninth_recruitment.png` | PASS |
+| outsider_arc | Colony / Waystation | Waystation dialogue and route choices need a readable focused view | `ui_outsider_arc.png` | PASS |
 | adaptation | Colony | Adaptation progression did not open the Operations decision surface | `ui_adaptation.png` | PASS |
 | gene_lab | Gene lab | Evolution card obscured the portrait anatomy scan label | `ui_gene_lab.png` | PASS |
 | evolution | Roster/gene lab | Evolution visible mainly as text | `ui_evolution.png` | PASS |
@@ -93,6 +94,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | mirexis | Colony | Mirexis progression did not open the Operations decision surface | `ui_mirexis.png` | PASS |
 | mirexis_path | Campaign choice | Mirexis path choice did not open its Operations decision surface | `ui_mirexis_path.png` | PASS |
 | redoubt_end | Ending | Ending Operations drawer legacy register collided with the obsolete colony plan line | `ui_redoubt_end.png` | PASS |
+| colony_legacy | Ending | Detailed colony legacy needs a full-size readable register | `ui_colony_legacy.png` | PASS |
 | commonwealth_end | Ending | Ending Operations drawer legacy register collided with the obsolete colony plan line | `ui_commonwealth_end.png` | PASS |
 | threshold_end | Ending | Ending Operations drawer legacy register collided with the obsolete colony plan line | `ui_threshold_end.png` | PASS |
 | finale_debrief | Debrief | Unbounded colony legacy summary crossed the reward card and retained early-operation guidance | `ui_finale_debrief.png` | PASS |
@@ -113,6 +115,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | power | Colony | Unpowered state lacks environmental response | `ui_power.png` | PASS |
 | construction | Colony | Construction state lacks authored staging | `ui_construction.png` | PASS |
 | research | Research | Only the first unfinished doctrine was visible, hiding the non-linear choice space and its effects | `ui_research.png` | PASS |
+| operations_status | Colony | Faction pressure, assault timing, roster readiness, and the colony plan require readable inspection | `ui_operations_status.png` | PASS |
 | roster | Roster | Procedural portrait, dense controls, and the final equipment row extending below the workshop panel | `ui_roster.png` | PASS |
 | roster_techniques | Roster | Technique descriptions, costs, and state need a separate readable comparison view | `ui_roster_techniques.png` | PASS |
 | roster_equipment | Roster | The full equipment catalog needs bounded, touch-visible comparison cards | `ui_roster_equipment.png` | PASS |
@@ -192,7 +195,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | Live WebGL checkpoint | Warning/error-free browser startup; title through tactical deployment and help exercised | PASS |
 | Final implementation gate | `cargo fmt --package mirexis -- --check`; 521 Mirexis unit tests, source-size gate, and strict Clippy with warnings denied | PASS |
 | Final publish/package gate | `publish.ps1`; Windows and WebGL release builds; 37-file/64.43 MB runtime asset package; preview deploy | PASS |
-| Final full capture | `FINAL_CAPTURE_INVENTORY.md`; 113 PNGs, SHA-256 digests, and machine audit in `capture_audit.json` | PASS |
+| Final full capture | `FINAL_CAPTURE_INVENTORY.md`; 116 PNGs, SHA-256 digests, and machine audit in `capture_audit.json` | PASS |
 | Visual regression baseline | Current deterministic PNG set and `FINAL_CAPTURE_INVENTORY.md`; one-off implementation audit reports retired after acceptance | PASS |
 | Ongoing requirement contract | This matrix remains the machine-checked scene contract; product-readiness criteria now live in `../PLAYABLE_GAME_PHASE_1.md` | PASS |
 | Minimum active work | Goal elapsed active work reached 14,408 seconds before closure | PASS |

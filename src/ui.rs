@@ -114,9 +114,7 @@ pub fn draw_text_block(
         y,
         w,
         h,
-        TextStyle::new(font_size, color)
-            .with_line_gap(line_gap)
-            .with_macroquad_font(),
+        TextStyle::new(font_size, color).with_line_gap(line_gap),
         12.0,
     )
 }
@@ -222,7 +220,7 @@ pub fn draw_mission_briefing(
             .with_header(48.0, Color::new(0.07, 0.12, 0.13, 1.0)),
         TextStyle::new(18.0, dark::TEXT),
     );
-    draw_ui_text_ex(
+    macroquad_toolkit::ui::draw_ui_text_ex(
         &mission.name,
         200.0,
         182.0,
@@ -234,16 +232,16 @@ pub fn draw_mission_briefing(
         220.0,
         430.0,
         92.0,
-        18.0,
+        19.0,
         7.0,
-        dark::TEXT_DIM,
+        dark::TEXT,
     );
     if campaign.operations_completed == 0 {
-        draw_ui_text_ex(
+        macroquad_toolkit::ui::draw_ui_text_ex(
             "MARA VENN // Get the refuge lights back. Bring my people home.",
             200.0,
             314.0,
-            TextStyle::new(13.0, dark::ACCENT).params(),
+            TextStyle::new(15.0, dark::ACCENT).params(),
         );
     }
     draw_mission_vignette(data, mission, assets, visuals);
@@ -260,11 +258,11 @@ pub fn draw_mission_briefing(
             dark::NEGATIVE,
         );
     }
-    draw_ui_text_ex(
+    macroquad_toolkit::ui::draw_ui_text_ex(
         "MISSION RECOVERY",
         880.0,
         238.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
+        TextStyle::new(16.0, dark::ACCENT).params(),
     );
     for (index, line) in [
         format!("{} MATERIALS", mission.materials_reward),
@@ -274,11 +272,11 @@ pub fn draw_mission_briefing(
     .iter()
     .enumerate()
     {
-        draw_ui_text_ex(
+        macroquad_toolkit::ui::draw_ui_text_ex(
             line,
             880.0,
             262.0 + index as f32 * 22.0,
-            TextStyle::new(15.0, dark::TEXT_DIM).params(),
+            TextStyle::new(16.0, dark::TEXT).params(),
         );
     }
     crate::briefing_intel_ui::draw(campaign, data, mission, vec2(880.0, 328.0));
@@ -293,12 +291,6 @@ pub fn draw_mission_briefing(
         &mut actions,
     );
     crate::first_hour_colony_ui::draw_briefing_focus(campaign, data);
-    draw_ui_text_ex(
-        "TOUCH // TAP COLONIST · FORMATION · DEPLOY · COLONY  //  PAD // D-PAD · A · X · START · B",
-        200.0,
-        646.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
-    );
     actions
 }
 

@@ -70,18 +70,28 @@ impl Game {
             && !self.show_settings
             && !self.show_utilities
             && !self.facility_upgrade_open
+            && self.operations_focus.is_none()
             && !self.salvage_open
             && self.state != AppState::Title
             && self.state != AppState::DemoComplete
             && !(self.campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete
                 && self.state != AppState::Colony)
         {
-            crate::first_hour_ui::draw(
-                &self.campaign.first_hour,
-                &self.data.config.tutorial,
-                ui::pointer_position(ui),
-                actions,
-            );
+            if self.state == AppState::MissionBriefing {
+                crate::first_hour_ui::draw_in_briefing(
+                    &self.campaign.first_hour,
+                    &self.data.config.tutorial,
+                    ui::pointer_position(ui),
+                    actions,
+                );
+            } else {
+                crate::first_hour_ui::draw(
+                    &self.campaign.first_hour,
+                    &self.data.config.tutorial,
+                    ui::pointer_position(ui),
+                    actions,
+                );
+            }
         }
     }
 

@@ -103,7 +103,7 @@ impl PhaseReplay {
             ),
             rect.x + 12.0,
             rect.y + 44.0,
-            TextStyle::new(10.0, Color::new(0.96, 0.55, 0.35, 1.0)).params(),
+            TextStyle::new(13.0, Color::new(1.0, 0.68, 0.46, 1.0)).params(),
         );
         for (index, _) in self.beats.iter().enumerate() {
             let marker = vec2(52.0 + index as f32 * 20.0, 578.0);
@@ -138,7 +138,7 @@ impl PhaseReplay {
             "PHASE REPLAY",
             42.0,
             558.0,
-            TextStyle::new(11.0, Color::new(0.96, 0.55, 0.35, 1.0)).params(),
+            TextStyle::new(14.0, Color::new(1.0, 0.68, 0.46, 1.0)).params(),
         );
         if button(skip_button_bounds(), "SKIP REPLAY", true, mouse) {
             actions.push(UiAction::SkipPhaseReplay);
