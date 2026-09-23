@@ -27,7 +27,12 @@ impl Game {
                 self.state = AppState::Colony;
                 true
             }
-            "colony_utilities" => {
+            "colony_build" | "colony_build_1024" => {
+                self.colony_explorer.set_build_mode(true);
+                self.state = AppState::Colony;
+                true
+            }
+            "colony_utilities_1024" | "colony_utilities" => {
                 self.state = AppState::Colony;
                 self.show_utilities = true;
                 self.save_exists = true;

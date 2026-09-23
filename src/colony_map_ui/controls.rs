@@ -123,14 +123,14 @@ pub fn draw_exploration_controls(
         if button(
             Rect::new(668.0, 654.0, 158.0, 42.0),
             "RETURN TO EXPLORE",
-            can_talk,
+            true,
             mouse,
         ) {
             actions.push(UiAction::SetColonyBuildMode(false));
         }
         return;
     }
-    if button(Rect::new(210.0, 654.0, 112.0, 42.0), "TALK", true, mouse) {
+    if can_talk && button(Rect::new(210.0, 654.0, 112.0, 42.0), "TALK", true, mouse) {
         actions.push(UiAction::InteractColony);
     }
     if campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete

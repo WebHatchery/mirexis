@@ -58,6 +58,25 @@ checks visible click navigation, not physical touch. The 1024x768 captures still
 scale smaller labels and archive controls; the minimum touch/embedded viewport
 remains unaccepted as described above.
 
+### Colony exploration review (23 September 2026)
+
+Exploration keeps the map dominant, with Talk only when a contact is in range.
+Build mode keeps material costs and its confirmation instruction together with
+an always-enabled Return to Explore control; leaving construction does not
+require a nearby NPC. Dialogue hides Talk/Build controls. Blocking overlays hide
+map hover/planning highlights and tutorial focus. Construction clearance appears
+only while building. Campaign world art remains, with decorative phase/ending
+slogans removed; visible zoom/recovery controls remain available.
+
+Reviewed colony, Build, dialogue, and utilities captures at 1280×720 and
+1024×768, plus the legacy overlay at normal size. Capture processes exited.
+Build instructions no longer sit underneath the goal banner. Dialogue retains
+its required Continue handoff and hides exploration actions. The compact build
+labels and controls are still too small for minimum touch acceptance. Live
+Chrome preview checks used pointer input on a measured 1200×675 CSS-pixel canvas:
+Continue, Help, and Return worked. Physical touch, construction cancellation in
+live play, and full overlay input exclusion remain unverified.
+
 ## What works now
 
 - A title-to-city-to-operation-to-debrief loop with native and browser saves, including a

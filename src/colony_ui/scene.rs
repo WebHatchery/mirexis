@@ -76,12 +76,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
             actions: &mut actions,
         });
     }
-    if !facility_upgrade_open
-        && operations_focus.is_none()
-        && !salvage_open
-        && !field_notes_open
-        && !memorial_open
-    {
+    if interaction_enabled {
         crate::first_hour_colony_ui::draw_focus(
             &campaign.first_hour,
             operations_open,

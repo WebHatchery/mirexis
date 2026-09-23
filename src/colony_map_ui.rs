@@ -117,28 +117,18 @@ pub fn draw(context: ColonyMapContext<'_>) {
         suppress_map_release,
         actions,
     });
-    let instruction_y = if explorer.build_mode() {
-        panel.y + 42.0
-    } else {
-        panel.bottom() - 76.0
-    };
-    draw_text(
-        if explorer.build_mode() {
+    if interaction_enabled && explorer.build_mode() && !explorer.is_talking() {
+        draw_text(
             format!(
-                "BUILD MODE // TAP A PLOT TWICE TO CONFIRM // {}%",
-                (camera.zoom * 100.0) as i32
-            )
-        } else {
-            format!(
-                "TAP ANY GROUND POINT TO WALK // DRAG/WHEEL TO SCAN // {}%",
-                (camera.zoom * 100.0) as i32
-            )
-        },
-        panel.x + 14.0,
-        instruction_y,
-        11.0,
-        Color::new(0.46, 0.68, 0.66, 1.0),
-    );
+                "BUILD MODE // TAP A PLOT TWICE TO CONFIRM // {} MAT AVAILABLE",
+                campaign.colony.resources.materials
+            ),
+            panel.x + 14.0,
+            panel.bottom() - 160.0,
+            16.0,
+            Color::new(0.70, 0.92, 0.84, 1.0),
+        );
+    }
 }
 
 fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
@@ -157,9 +147,10 @@ fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
     } else {
         vec2(-1_000_000.0, -1_000_000.0)
     };
-    let hovered = hovered_plot(view, mouse);
+    let hovered = hovered_plot(view, interaction_mouse);
     let planning_site = hovered.filter(|position| {
-        campaign.colony.building_at(*position).is_none()
+        explorer.build_mode()
+            && campaign.colony.building_at(*position).is_none()
             && campaign.colony.project_at(*position).is_none()
             && campaign
                 .colony
@@ -207,7 +198,9 @@ fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
             )
         });
     }
-    draw_first_hour_route(campaign, explorer, view);
+    if interaction_enabled && !explorer.is_talking() {
+        draw_first_hour_route(campaign, explorer, view);
+    }
     crate::first_hour_consequences_ui::draw(campaign, view);
     draw_ending_manifestation(campaign, assets, visuals, view);
     clicked_npc
@@ -234,7 +227,7 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
             }
         }
     }
-    if interaction_enabled && explorer.build_mode() {
+    if interaction_enabled && !explorer.is_talking() && explorer.build_mode() {
         interaction::draw_hover_card(campaign, data, hovered, camera.pending_colony_plot());
         interaction::handle_plot_click(campaign, data, hovered, suppress_map_release, actions);
         controls::draw_build_controls(campaign, mouse, actions);
@@ -251,7 +244,7 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
             )));
         }
     }
-    if interaction_enabled {
+    if interaction_enabled && !explorer.is_talking() {
         controls::draw_exploration_controls(
             campaign,
             explorer.build_mode(),
@@ -319,13 +312,6 @@ pub fn draw_ending_manifestation(
                     Color::new(0.78, 0.92, 1.0, 0.96),
                 );
             }
-            draw_text(
-                "HUMAN REDOUBT // PERIMETER SEALED",
-                252.0,
-                530.0,
-                16.0,
-                Color::new(0.42, 0.78, 1.0, 1.0),
-            );
         }
         "living_commonwealth" => {
             for position in [[1, 1], [5, 1], [1, 4], [5, 4]] {
@@ -346,13 +332,6 @@ pub fn draw_ending_manifestation(
                     Color::new(0.52, 0.94, 0.32, 0.48),
                 );
             }
-            draw_text(
-                "LIVING COMMONWEALTH // ROOT NETWORK AWAKE",
-                220.0,
-                530.0,
-                16.0,
-                Color::new(0.62, 0.96, 0.36, 1.0),
-            );
         }
         "open_threshold" => {
             let center = vec2(690.0, 244.0);
@@ -374,35 +353,25 @@ pub fn draw_ending_manifestation(
                 Rect::new(center.x - 58.0, center.y - 76.0, 116.0, 116.0),
                 Color::new(0.76, 0.58, 1.0, 0.88),
             );
-            draw_text(
-                "OPEN THRESHOLD // NETWORK APERTURE STABLE",
-                236.0,
-                530.0,
-                16.0,
-                Color::new(0.76, 0.58, 1.0, 1.0),
-            );
         }
         _ => {}
     }
 }
 
 pub fn draw_campaign_evolution(campaign: &CampaignState, view: ColonyView) {
-    let (accent, label) = if campaign.strategy.campaign_complete {
+    let accent = if campaign.strategy.campaign_complete {
         match campaign.strategy.mirexis_path_id.as_str() {
-            "human_redoubt" => (Color::new(0.35, 0.72, 0.92, 0.54), "REDOUBT BULWARK"),
-            "living_commonwealth" => (Color::new(0.58, 0.95, 0.30, 0.54), "COMMONWEALTH ROOT"),
-            "open_threshold" => (Color::new(0.72, 0.48, 1.0, 0.54), "THRESHOLD APERTURE"),
-            _ => (Color::new(0.34, 0.86, 0.68, 0.48), "MIREXIS AWAKENED"),
+            "human_redoubt" => Color::new(0.35, 0.72, 0.92, 0.54),
+            "living_commonwealth" => Color::new(0.58, 0.95, 0.30, 0.54),
+            "open_threshold" => Color::new(0.72, 0.48, 1.0, 0.54),
+            _ => Color::new(0.34, 0.86, 0.68, 0.48),
         }
     } else if campaign.strategy.escalation_complete {
-        (
-            Color::new(0.96, 0.50, 0.24, 0.42),
-            "THREE-POWER CONVERGENCE",
-        )
+        Color::new(0.96, 0.50, 0.24, 0.42)
     } else if campaign.strategy.adaptation_complete {
-        (Color::new(0.64, 0.88, 0.34, 0.40), "ADAPTIVE BIOSPHERE")
+        Color::new(0.64, 0.88, 0.34, 0.40)
     } else if campaign.strategy.contact_complete {
-        (Color::new(0.38, 0.68, 0.96, 0.38), "CONTACT LATTICE")
+        Color::new(0.38, 0.68, 0.96, 0.38)
     } else {
         return;
     };
@@ -429,13 +398,6 @@ pub fn draw_campaign_evolution(campaign: &CampaignState, view: ColonyView) {
         anchor.y + 64.0,
         2.0,
         accent,
-    );
-    draw_text(
-        label,
-        594.0,
-        318.0,
-        11.0,
-        Color::new(accent.r, accent.g, accent.b, 0.9),
     );
 }
 

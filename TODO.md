@@ -5,9 +5,8 @@
   minimum in README.md; reflow dense comparisons and long labels before shrinking
   text, and preserve roughly 44×44 CSS-pixel touch targets.
 - [ ] **Colony exploration:** Replace the permanent resource strip with urgent
-  warnings and balances beside spending actions. Remove the camera-instruction
-  footer; retain visible zoom/recovery and Build cancellation. Hide guidance and
-  Talk/Build controls behind blocking modals; show only actionable world labels.
+  warnings and balances beside spending actions. Verify Build cancellation away
+  from NPCs, dialogue/modal control exclusion, and contextual world labels in play.
 - [ ] **Operations:** Promote mission comparison, readiness, rewards, food cost,
   and Brief Selected Mission. Remove repeated resources and inactive assault/phase
   prose. Group preparation and records behind labelled access; hide Treat when
