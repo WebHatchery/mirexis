@@ -6,7 +6,7 @@ use crate::ui_widgets::button;
 use crate::visual_assets::VisualCatalog;
 use macroquad::prelude::*;
 use macroquad_toolkit::assets::AssetManager;
-use macroquad_toolkit::prelude::{dark, draw_text_block_ex, TextStyle};
+use macroquad_toolkit::prelude::{dark, TextStyle};
 
 pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
     let TitleDrawContext {
@@ -21,24 +21,24 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
     } = context;
     let mut actions = Vec::new();
     let mouse = if hover_preview {
-        vec2(198.0, 512.0)
+        vec2(198.0, 392.0)
     } else {
         crate::ui::pointer_position(ui)
     };
     draw_background();
     crate::world_art::draw_title_dressing(assets, visuals);
     draw_character_tableau(data, assets, visuals);
-    draw_title_copy(data);
+    draw_title_copy();
     if crate::demo::is_demo_build() {
         draw_ui_text_ex(
             "WEB DEMO  //  3 OPERATIONS",
             78.0,
-            464.0,
+            344.0,
             TextStyle::new(15.0, dark::WARNING).params(),
         );
     }
     if button(
-        Rect::new(76.0, 486.0, 244.0, 52.0),
+        Rect::new(76.0, 366.0, 244.0, 56.0),
         if new_campaign_armed {
             "CONFIRM NEW COLONY"
         } else {
@@ -50,7 +50,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         actions.push(UiAction::StartMission);
     }
     if button(
-        Rect::new(334.0, 486.0, 244.0, 52.0),
+        Rect::new(334.0, 366.0, 244.0, 56.0),
         "CONTINUE",
         save_exists,
         mouse,
@@ -58,7 +58,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         actions.push(UiAction::Continue);
     }
     if button(
-        Rect::new(334.0, 654.0, 244.0, 36.0),
+        Rect::new(334.0, 452.0, 244.0, 56.0),
         "SETTINGS",
         true,
         mouse,
@@ -67,30 +67,18 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
     }
     if let Some(focus_continue) = controller_focus_continue {
         let focus = if focus_continue {
-            Rect::new(330.0, 482.0, 252.0, 60.0)
+            Rect::new(330.0, 362.0, 252.0, 64.0)
         } else {
-            Rect::new(72.0, 482.0, 252.0, 60.0)
+            Rect::new(72.0, 362.0, 252.0, 64.0)
         };
         draw_rectangle_lines(focus.x, focus.y, focus.w, focus.h, 2.0, dark::WARNING);
         draw_ui_text_ex(
             "PAD // LEFT/RIGHT SELECT  ·  A CONFIRM",
             78.0,
-            568.0,
+            548.0,
             TextStyle::new(15.0, dark::WARNING).params(),
         );
     }
-    draw_ui_text_ex(
-        "PHASE ONE  /  ISOLATION",
-        78.0,
-        600.0,
-        TextStyle::new(16.0, Color::new(0.62, 0.94, 0.85, 1.0)).params(),
-    );
-    draw_ui_text_ex(
-        "KEEP THE COLONY ALIVE. DECIDE WHAT IT BECOMES.",
-        78.0,
-        626.0,
-        TextStyle::new(17.0, dark::TEXT).params(),
-    );
     actions
 }
 
@@ -145,7 +133,7 @@ pub fn draw_background() {
     );
 }
 
-pub fn draw_title_copy(data: &GameData) {
+pub fn draw_title_copy() {
     draw_ui_text_ex(
         "WEBHATCHERY / TACTICAL FRONTIER",
         78.0,
@@ -162,25 +150,16 @@ pub fn draw_title_copy(data: &GameData) {
     draw_rectangle(178.0, 204.0, 36.0, 4.0, Color::new(0.96, 0.34, 0.29, 1.0));
     draw_rectangle(222.0, 204.0, 36.0, 4.0, Color::new(0.74, 0.44, 1.0, 1.0));
     draw_ui_text_ex(
-        "ONE COLONY. THREE POWERS. NO SAFE GROUND.",
+        "KEEP THE COLONY ALIVE.",
         78.0,
-        244.0,
-        TextStyle::new(18.0, Color::new(0.45, 0.88, 0.78, 1.0)).params(),
-    );
-    draw_text_block_ex(
-        &data.mission.briefing,
-        78.0,
-        282.0,
-        480.0,
-        120.0,
-        TextStyle::new(19.0, dark::TEXT).with_line_gap(6.0),
-        16.0,
+        270.0,
+        TextStyle::new(24.0, dark::TEXT_BRIGHT).params(),
     );
     draw_ui_text_ex(
-        "DIRECTORATE  //  BROOD  //  ASCENDANTS",
+        "Decide what it becomes.",
         78.0,
-        438.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
+        304.0,
+        TextStyle::new(22.0, dark::TEXT).params(),
     );
 }
 
