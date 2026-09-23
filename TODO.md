@@ -1,49 +1,42 @@
 # Mirexis TODO
 
-- [ ] **Viewport and compact layouts:** Measure native, standalone browser, and
-  embedded canvases at 1280Ã—720, 1024Ã—768, and touch sizes. Declare the accepted
-  minimum in README.md; reflow dense comparisons and long labels before shrinking
-  text, and preserve roughly 44Ã—44 CSS-pixel touch targets.
-- [ ] **Colony exploration:** Replace the permanent resource strip with urgent
-  warnings and balances beside spending actions. Verify Build cancellation away
-  from NPCs, dialogue/modal control exclusion, and contextual world labels in play.
-- [ ] **Operations:** Promote mission comparison, readiness, rewards, food cost,
-  and Brief Selected Mission. Remove repeated resources and inactive assault/phase
-  prose. Group preparation and records behind labelled access; hide Treat when
-  nobody is injured. Verify first return, three offers, shortages, pending events,
-  research, recruitment, salvage, and path branches. Show one facility upgrade
-  pair at a time, name path outcomes, and put blocking reasons beside choices.
-- [ ] **Roster:** Move biographies, origin, and relationship history to a labelled
-  profile; retain decision-relevant bonds/scars, loadout, readiness, and costs.
-  Separate locked/future choices from available choices with visible prerequisites.
+- [ ] **Viewport and live acceptance:** Measure native, browser, and embedded
+  canvases at 1280×720, 1024×768, and touch sizes; declare an accepted minimum in
+  README.md. Reflow dense comparisons and long labels, preserving roughly 44×44
+  CSS-pixel targets. Exercise inspection, commit/cancel, title/menu return,
+  camera recovery, Build cancellation away from NPCs, and overlay input exclusion.
+  Cover dense, urgent, locked, recruited, pending-decision, and completed states;
+  record input/canvas details and replace stable docs/verification captures.
+- [ ] **Colony resources:** Replace the permanent resource strip with urgent
+  warnings and balances beside each spending action. Verify contextual world
+  labels, construction confirmation, and dialogue/modal control exclusion in play.
+- [ ] **Operations:** Add decision-relevant readiness, rewards, and food costs to
+  mission comparison. Show one facility upgrade pair at a time; name path outcomes
+  and place blocking reasons beside choices. Verify first return, three offers,
+  shortages, injury treatment, events, research, recruitment, salvage, and branches.
+- [ ] **Roster:** Move biographies, origin, and relationship history into a
+  labelled profile; retain relevant bonds/scars, loadout, readiness, and costs.
+  Separate available choices from locked/future choices with prerequisites.
   Touch-check Training, Techniques, and Equipment inspection/commit/cancel with
   recruited, advanced, locked, and long choices.
-- [ ] **Gene Lab and briefing:** Consolidate Gene Lab status labels and place one
-  irreversible warning beside Evolve; defer mutation history to inspection. Check
-  recruited/evolved portraits and effects. Remove duplicate briefing headings,
-  repeated story, and unknown hazard/wave placeholders; disclose intelligence and
-  loadout by tap while keeping known risks, formation, food, and Deploy visible.
-- [ ] **Tactical actions and feedback:** Place objective interaction alongside
-  Command, Next Ready, and End Phase. Consolidate objective/round/selected state;
-  remove the brand box, duplicated drawer objective, second Close, unearned
-  technique placeholder, resource footer, and permanent event prose. Preserve
-  costs, readiness, urgent deadlines, forecasts, cancellation, and Log history.
-- [ ] **Tactical camera acceptance:** Exercise zoom and Focus Unit by touch. Verify framing,
-  panning, map edges, elevation, resize, both zoom limits, and drawer/forecast input
-  exclusion without changing selection or issuing commands.
-- [ ] **Guidance, utilities, and records:** Retire completed teaching, including on
-  ending screens; retain Help/restart/skip and required handoffs. Move observer
-  metrics behind separate disclosure. Remove utility/Settings instruction filler,
-  repeated archive headings/counts, Log instructions, empty legacy rows, and
-  duplicate ending slogans. Put Delete Save inside save management with confirmation.
+- [ ] **Gene Lab and briefing:** Consolidate lab status and place one irreversible
+  warning beside Evolve; defer mutation history to inspection. Check recruited
+  and evolved portraits/effects. Remove duplicate briefing headings/story and
+  unknown hazard/wave placeholders; disclose intelligence/loadout by tap while
+  keeping known risks, formation, food, and Deploy visible.
+- [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
+  Next Ready, and End Phase. Consolidate objective/round/selected state; remove
+  branding, repeated drawer objective/Close, unearned technique placeholders,
+  resource footer, and permanent event prose. Preserve costs, readiness, deadlines,
+  forecasts, cancellation, and Log. Touch-check zoom/Focus Unit, pan/map edges,
+  elevation, resize, both zoom limits, and drawer/forecast input exclusion without
+  changing selection or issuing commands.
+- [ ] **Guidance, utilities, and records:** Move observer metrics behind disclosure;
+  remove utility/Settings filler, repeated archive headings/counts, Log instructions,
+  empty legacy rows, and duplicate ending slogans. Put Delete Save inside save
+  management with confirmation. Verify Help/restart/skip, required handoffs, and
+  completed-guide dismissal on ending screens.
 - [ ] **Debrief:** Use one recovery summary and one squad consequence area; remove
-  repeated returned/hostile/salvage counts, no-injury filler, and the Return footer.
-  Group technique unlocks inside the panel and retain inspectable permanent effects.
-  Verify victory, defeat, recruits, injuries, loss, reserves, and finale states.
-- [ ] **Live UI acceptance:** At normal and accepted minimum native/browser/embed
-  sizes, exercise touch inspection, commit, cancellation, menu return, camera
-  recovery, construction cancellation, and overlay input exclusion. Cover dense,
-  urgent, locked, recruited, pending-decision, and completed-campaign states;
-  remove stale/empty elements. Check title New/Continue/Settings by touch too.
-  Record actual canvas/input details, refresh stable docs/verification captures,
-  complete UI_STYLE.md visual checks, and publish after game changes.
+  repeated counts, no-injury filler, and the Return footer. Group technique unlocks
+  inside the panel and retain inspectable permanent effects. Verify victory,
+  defeat, recruits, injuries, loss, reserves, and finale states.

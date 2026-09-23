@@ -96,13 +96,6 @@ fn draw_operations_summary(
             144.0,
             TextStyle::new(15.0, dark::WARNING).params(),
         );
-    } else {
-        draw_ui_text_ex(
-            "NO IMMINENT ASSAULT",
-            878.0,
-            144.0,
-            TextStyle::new(15.0, dark::POSITIVE).params(),
-        );
     }
     let choosing_path = (campaign.strategy.isolation_complete
         && campaign.strategy.contact_protocol_id.is_empty())
@@ -508,12 +501,17 @@ pub(super) fn draw_preparation(campaign: &CampaignState, mouse: Vec2, actions: &
     ) {
         actions.push(UiAction::OpenRoster);
     }
-    if colony_button(
-        Rect::new(878.0, 312.0, 176.0, 32.0),
-        &medical::treatment_button_label(campaign),
-        campaign.can_treat_first_injury(),
-        mouse,
-    ) {
+    if campaign
+        .roster
+        .iter()
+        .any(|character| !character.injuries.is_empty())
+        && colony_button(
+            Rect::new(878.0, 312.0, 176.0, 32.0),
+            &medical::treatment_button_label(campaign),
+            campaign.can_treat_first_injury(),
+            mouse,
+        )
+    {
         actions.push(UiAction::TreatInjury);
     }
     upgrades::draw_launcher(campaign, mouse, actions);

@@ -27,6 +27,17 @@ pub fn draw(
         draw_help(progress, copy, mouse, actions);
         return;
     }
+    if progress.stage == FirstHourStage::Complete {
+        if button(
+            Rect::new(20.0, 88.0, 110.0, 44.0),
+            &copy.first_hour_help_button,
+            true,
+            mouse,
+        ) {
+            actions.push(UiAction::ToggleFirstHourHelp);
+        }
+        return;
+    }
     draw_goal(progress, copy, mouse, actions);
 }
 

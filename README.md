@@ -74,8 +74,17 @@ Build instructions no longer sit underneath the goal banner. Dialogue retains
 its required Continue handoff and hides exploration actions. The compact build
 labels and controls are still too small for minimum touch acceptance. Live
 Chrome preview checks used pointer input on a measured 1200×675 CSS-pixel canvas:
-Continue, Help, and Return worked. Physical touch, construction cancellation in
+Continue, Help/Return, and Menu/Return to Game worked. Physical touch, construction cancellation in
 live play, and full overlay input exclusion remain unverified.
+
+Completed first-hour guidance now collapses to a Help control in colony play,
+including completed campaigns; Help still opens the guide and its restart/skip
+controls. Operations omits the idle assault message and hides Treatment when
+there are no injuries. Active assault warnings and injury treatment prerequisites
+remain visible when relevant. Normal Build, Preparation, Contact, and Redoubt
+ending captures were refreshed; compact Build and Preparation captures also
+cover these removals. Injury-state and completed-guide touch acceptance remain
+on the task list.
 
 ## What works now
 
