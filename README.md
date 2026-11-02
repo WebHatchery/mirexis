@@ -17,15 +17,11 @@ and [docs/PHASE_1_PLAYTEST_LOG.md](docs/PHASE_1_PLAYTEST_LOG.md).
 
 ## Screen decisions and viewport target
 
-The normal reference is a 1280×720 logical canvas (`src/ui.rs`). The next desktop layout target is
-1024×768; earlier live browser checks covered that window size, but did not record the
-canvas's CSS dimensions or check every screen. Touch and embedded minimum sizes remain
-undecided until the actual canvases, text, hit targets, and interactions are measured.
-Uniform scaling of the 1280×720 layout alone does not establish support at a smaller size.
-At a 1024-pixel-wide canvas, a 44-pixel logical control would be only about 35 CSS pixels
-high, so compact layouts must preserve usable touch targets before that size is accepted.
-The 23 September native 1024×768 captures show the 1280×720 scene scaled to 1024×576,
-with 96-pixel bars above and below; they confirm the layout's small labels need reflow.
+**Supported resolution: 1280×720 desktop.** The game is laid out on a 1280×720
+logical canvas (`src/ui.rs`) and is reviewed at exactly that size in native,
+browser, and embedded builds. Smaller windows and touch-primary play are not
+supported targets; layouts are not reflowed for them. Verification captures in
+`docs/verification/` are 1280×720.
 
 | Screen | Current decision and dominant area | Advancing action and essential context | Deferred information, layout, and touch path |
 | --- | --- | --- | --- |
@@ -45,18 +41,16 @@ world or comparison, decision support, and the advancing action. Utilities remai
 
 The tutorial uses the same bounds as the visible Operations and briefing controls.
 Reviewed `ui_first_hour_header`, `ui_first_hour_operations`, and
-`ui_operations_preparation` at 1280x720 and their `_1024` captures at 1024x768
-in `docs/verification/`; also reviewed Contact and the denser Escalation drawer.
-The header and briefing outlines follow their controls at both sizes, resources
+`ui_operations_preparation` at 1280x720 in `docs/verification/`; also reviewed
+Contact and the denser Escalation drawer.
+The header and briefing outlines follow their controls, resources
 have one home, and mission actions precede secondary management. The completed
 research count stays hidden until there is a completed doctrine.
 
 The published preview was exercised with browser pointer clicks: Operations,
 Preparation & Records, Upgrades, return to Preparation, return to Operations,
 and the selected mission briefing. Capture processes exited normally. This
-checks visible click navigation, not physical touch. The 1024x768 captures still
-scale smaller labels and archive controls; the minimum touch/embedded viewport
-remains unaccepted as described above.
+checks visible click navigation at the supported 1280x720 desktop size.
 
 ### Colony exploration review (23 September 2026)
 

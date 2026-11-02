@@ -41,7 +41,7 @@ impl Game {
                 }
                 true
             }
-            "tactical_utilities_1024" | "tactical_utilities" => {
+            "tactical_utilities" => {
                 self.reset_capture_session(AppState::Tactical);
                 self.show_utilities = true;
                 self.save_exists = true;
@@ -186,7 +186,7 @@ impl Game {
                 );
                 true
             }
-            "gameplay_1024" | "gameplay" => {
+            "gameplay" => {
                 self.reset_capture_session(AppState::Tactical);
                 true
             }
@@ -350,7 +350,7 @@ impl Game {
                 self.capture_breach();
                 true
             }
-            "debrief_1024" | "debrief" => {
+            "debrief" => {
                 self.capture_debrief();
                 true
             }

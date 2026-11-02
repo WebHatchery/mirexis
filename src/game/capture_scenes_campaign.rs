@@ -22,24 +22,24 @@ impl Game {
                 self.title_hover_preview = true;
                 true
             }
-            "colony_1024" | "colony" => {
+            "colony" => {
                 self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::MeetCoordinator;
                 self.state = AppState::Colony;
                 true
             }
-            "colony_build" | "colony_build_1024" => {
+            "colony_build" => {
                 self.colony_explorer.set_build_mode(true);
                 self.state = AppState::Colony;
                 true
             }
-            "colony_utilities_1024" | "colony_utilities" | "delete_save_confirm" => {
+            "colony_utilities" | "delete_save_confirm" => {
                 self.state = AppState::Colony;
                 self.show_utilities = true;
                 self.save_exists = true;
                 self.delete_save_armed = scene == "delete_save_confirm";
                 true
             }
-            "facility_upgrades_1024" | "facility_upgrades" => {
+            "facility_upgrades" => {
                 self.capture_facility_upgrades();
                 true
             }
@@ -56,11 +56,11 @@ impl Game {
                 self.show_settings = true;
                 true
             }
-            "field_notes_1024" | "field_notes" => {
+            "field_notes" => {
                 self.capture_field_notes();
                 true
             }
-            "memorial_1024" | "memorial" => {
+            "memorial" => {
                 self.capture_memorial();
                 true
             }
@@ -77,7 +77,7 @@ impl Game {
                 self.capture_contact_gear();
                 true
             }
-            "contact_event_1024" | "contact_event" => {
+            "contact_event" => {
                 self.capture_contact_event();
                 true
             }
@@ -85,7 +85,7 @@ impl Game {
                 self.capture_ninth_recruitment();
                 true
             }
-            "outsider_arc_1024" | "outsider_arc" => {
+            "outsider_arc" => {
                 self.capture_recruited_roster_screen();
                 self.state = AppState::Colony;
                 self.colony_operations_open = true;
@@ -96,7 +96,7 @@ impl Game {
                 self.capture_adaptation();
                 true
             }
-            "gene_lab_1024" | "gene_lab" => {
+            "gene_lab" => {
                 self.capture_gene_lab();
                 true
             }
@@ -146,7 +146,7 @@ impl Game {
                 self.capture_mirexis_end("human_redoubt");
                 true
             }
-            "colony_legacy_1024" | "colony_legacy" => {
+            "colony_legacy" => {
                 self.capture_mirexis_end("human_redoubt");
                 self.operations_focus = Some(crate::ui_action::OperationsFocus::Legacy);
                 true
@@ -191,11 +191,11 @@ impl Game {
                 );
                 true
             }
-            "research_1024" | "research" => {
+            "research" => {
                 self.capture_research();
                 true
             }
-            "operations_preparation_1024" | "operations_preparation" => {
+            "operations_preparation" => {
                 self.capture_research();
                 self.operations_focus = Some(crate::ui_action::OperationsFocus::Preparation);
                 true
@@ -209,7 +209,7 @@ impl Game {
                 self.capture_legacy();
                 true
             }
-            "roster_1024" | "roster" => {
+            "roster" => {
                 self.state = AppState::Roster;
                 true
             }
@@ -218,7 +218,7 @@ impl Game {
                 self.roster_view = crate::ui_action::RosterView::Techniques;
                 true
             }
-            "roster_equipment_1024" | "roster_equipment" => {
+            "roster_equipment" => {
                 self.state = AppState::Roster;
                 self.roster_view = crate::ui_action::RosterView::Equipment;
                 true
@@ -256,7 +256,7 @@ impl Game {
                 self.capture_relationships(AppState::MissionBriefing);
                 true
             }
-            "briefing_1024" | "briefing" => {
+            "briefing" => {
                 self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstBriefing;
                 self.state = AppState::MissionBriefing;
                 true
@@ -290,7 +290,7 @@ impl Game {
                 self.capture_first_hour_return();
                 true
             }
-            "first_hour_dialogue_1024" | "first_hour_dialogue" => {
+            "first_hour_dialogue" => {
                 self.capture_first_hour_dialogue();
                 true
             }
@@ -300,12 +300,12 @@ impl Game {
                 self.campaign.first_hour.guidance_enabled = scene == "first_hour_promise";
                 true
             }
-            "first_hour_header_1024" | "first_hour_header" => {
+            "first_hour_header" => {
                 self.capture_first_hour_operations();
                 self.colony_operations_open = false;
                 true
             }
-            "first_hour_operations_1024" | "first_hour_operations" => {
+            "first_hour_operations" => {
                 self.capture_first_hour_operations();
                 true
             }

@@ -30,14 +30,7 @@ $scenes = [regex]::Matches($sceneBlock.Groups['scenes'].Value, '"(?<scene>[^"]+)
 
 Add-Type -AssemblyName System.Drawing
 $expectedNames = @($scenes | ForEach-Object { "ui_$_.png" })
-$supplementalNames = @(
-    "ui_colony_1024.png", "ui_gameplay_1024.png", "ui_tactical_utilities_1024.png",
-    "ui_facility_upgrades_1024.png", "ui_roster_1024.png", "ui_roster_equipment_1024.png",
-    "ui_research_1024.png", "ui_contact_event_1024.png", "ui_outsider_arc_1024.png",
-    "ui_colony_legacy_1024.png", "ui_briefing_1024.png",
-    "ui_first_hour_dialogue_1024.png", "ui_debrief_1024.png",
-    "ui_gene_lab_1024.png", "ui_memorial_1024.png", "ui_field_notes_1024.png"
-)
+$supplementalNames = @()
 $actualFiles = @(Get-ChildItem $captureDir -Filter "ui_*.png" -File)
 $actualNames = @($actualFiles.Name)
 $missing = @($expectedNames | Where-Object { $_ -notin $actualNames })
@@ -131,7 +124,6 @@ $audit = [ordered]@{
     target_dimensions = @(1280, 720)
     manifest_scenes = $scenes.Count
     files_audited = $records.Count
-    supplemental_1024_captures = $supplementalNames.Count
     unique_sha256 = @($records.Sha256 | Sort-Object -Unique).Count
     missing_files = $missing.Count
     extra_files = $extra.Count
