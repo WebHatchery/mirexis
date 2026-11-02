@@ -14,10 +14,6 @@
   mission comparison. Show one facility upgrade pair at a time; name path outcomes
   and place blocking reasons beside choices. Verify first return, three offers,
   shortages, injury treatment, events, research, recruitment, salvage, and branches.
-- [ ] **Tactical camera captures:** Add capture scenes for minimum and
-  maximum zoom, Focus Unit after panning to a map edge, and an elevated-tile
-  selection; review them for clipped units, rail/drawer overlap, and stray
-  selection or command changes.
 - [ ] **Guidance handoffs:** Exercise field-guide Help, Restart Guide, Skip
   Prompts, and the Session Metrics toggle in colony, briefing, and tactical
   overlays; confirm required campaign handoffs still appear after skipping.

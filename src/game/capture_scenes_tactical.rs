@@ -7,6 +7,40 @@ use crate::state::{BattleEvent, TacticalPhase};
 impl Game {
     pub(super) fn capture_tactical_scene(&mut self, scene: &str) -> bool {
         match scene {
+            "camera_zoom_min" | "camera_zoom_max" => {
+                self.reset_capture_session(AppState::Tactical);
+                let selected = self.session.tactical.selected_tile;
+                self.tactical_camera = crate::grid_ui::WorldCamera::tactical_view(
+                    selected,
+                    selected,
+                    if scene == "camera_zoom_min" {
+                        0.65
+                    } else {
+                        1.85
+                    },
+                );
+                true
+            }
+            "camera_map_edge" | "camera_focus_unit" => {
+                self.reset_capture_session(AppState::Tactical);
+                let fog = &self.session.tactical.fog;
+                let corner = macroquad_toolkit::grid::TilePos::new(
+                    fog.width as i32 - 1,
+                    fog.height as i32 - 1,
+                );
+                self.tactical_camera = crate::grid_ui::WorldCamera::tactical_view(
+                    corner,
+                    self.session.tactical.selected_tile,
+                    1.0,
+                );
+                if scene == "camera_focus_unit" {
+                    super::action_phase::apply_phase_action(
+                        self,
+                        crate::ui::UiAction::RecenterTactical,
+                    );
+                }
+                true
+            }
             "tactical_utilities_1024" | "tactical_utilities" => {
                 self.reset_capture_session(AppState::Tactical);
                 self.show_utilities = true;
