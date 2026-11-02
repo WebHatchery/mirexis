@@ -38,7 +38,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         );
     }
     if button(
-        Rect::new(76.0, 366.0, 244.0, 56.0),
+        Rect::new(76.0, 366.0, 212.0, 56.0),
         if new_campaign_armed {
             "CONFIRM NEW COLONY"
         } else {
@@ -50,7 +50,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         actions.push(UiAction::StartMission);
     }
     if button(
-        Rect::new(334.0, 366.0, 244.0, 56.0),
+        Rect::new(300.0, 366.0, 212.0, 56.0),
         "CONTINUE",
         save_exists,
         mouse,
@@ -58,7 +58,7 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         actions.push(UiAction::Continue);
     }
     if button(
-        Rect::new(334.0, 452.0, 244.0, 56.0),
+        Rect::new(524.0, 366.0, 124.0, 56.0),
         "SETTINGS",
         true,
         mouse,
@@ -67,9 +67,9 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
     }
     if let Some(focus_continue) = controller_focus_continue {
         let focus = if focus_continue {
-            Rect::new(330.0, 362.0, 252.0, 64.0)
+            Rect::new(296.0, 362.0, 220.0, 64.0)
         } else {
-            Rect::new(72.0, 362.0, 252.0, 64.0)
+            Rect::new(72.0, 362.0, 220.0, 64.0)
         };
         draw_rectangle_lines(focus.x, focus.y, focus.w, focus.h, 2.0, dark::WARNING);
         draw_ui_text_ex(
