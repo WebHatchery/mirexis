@@ -106,7 +106,9 @@ pub fn draw_command_focus(ctx: &UiContext<'_>) {
                 };
                 ability_focus_rect(
                     x,
-                    crate::tactical_hud::drawer_actions_top(panel) + 42.0,
+                    crate::tactical_hud::drawer_actions_top(
+                        crate::tactical_hud::drawer_content_rect(ctx.session),
+                    ) + 42.0,
                     slot,
                 )
             }

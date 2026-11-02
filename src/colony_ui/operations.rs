@@ -318,8 +318,8 @@ fn draw_decision_panel(
             draw_ui_text_ex(
                 &mission_comparison_line(campaign, data, mission),
                 878.0,
-                188.0 + offers * 34.0 + 12.0,
-                TextStyle::new(13.0, dark::TEXT).params(),
+                188.0 + offers * 34.0 + 13.0,
+                TextStyle::new(14.0, dark::TEXT_BRIGHT).params(),
             );
         }
         if colony_button(

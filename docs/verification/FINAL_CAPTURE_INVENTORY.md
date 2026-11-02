@@ -6,7 +6,7 @@ Manifest: `scripts/capture_ui.ps1`
 
 ## Integrity summary
 
-- 128 manifest scenes and 128 canonical root PNG files; no scene is stored in a capture subfolder.
+- 129 manifest scenes and 129 canonical root PNG files; no scene is stored in a capture subfolder.
 - Canonical captures use the standard 1280 x 720 logical target; 0 supplemental native captures use a 1024 x 768 window.
 - The harness overwrites each canonical `ui_<scene>.png` file in place.
 - Tactical inspection covers default gameplay, movement routes, class targeting, valid shots, hazards, hostile intent, readable active effects, and the off-center zoom variant.
@@ -59,7 +59,7 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 
 | # | Scene | File | Bytes | SHA-256 |
 |---:|---|---|---:|---|
-| 1 | title | `ui_title.png` | 421092 | `dbf12ff65f4bfbcab8af61e944a38d89423bd62e56e7647248f243f65c87d6d6` |
+| 1 | title | `ui_title.png` | 416785 | `75700e032a217d4bb955154b9577bd2419a8cfd720e7b9bab2b8e9875b95043d` |
 | 2 | title_controller | `ui_title_controller.png` | 425351 | `b2c485c3e0e66191cbadbdeb2b00dc189e7cf38a7ec3d9d27f415544f8ba5505` |
 | 3 | title_hover | `ui_title_hover.png` | 421011 | `a7cade582e341f7354699ec948b6185f82e16b0e1c89d40cf6553eb9adb10a82` |
 | 4 | colony | `ui_colony.png` | 870923 | `72dba13568daa420b3b0c9ca4c242f054511ac89e8e805ba37056d3f7d4bca9c` |
@@ -70,9 +70,9 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 9 | delete_save_confirm | `ui_delete_save_confirm.png` | 281038 | `ac637282f3b263fccd773db62f69313e6364bc906403052295500bf838fd2cb2` |
 | 10 | facility_upgrades | `ui_facility_upgrades.png` | 146591 | `d5956a0ff9e380245549e29e0f122fce4f331684793b2ec8d26cb025eb13e6bc` |
 | 11 | facility_upgrades_blocked | `ui_facility_upgrades_blocked.png` | 164819 | `e203aa644a6b1f2fafd0baa15b5a7b85f3c0e2869637d3faaebdd71ff900471c` |
-| 12 | settings | `ui_settings.png` | 220551 | `f98be410afa7238d668abf5f34ea327e09b8da7983608f40b523d33c00e3b11b` |
+| 12 | settings | `ui_settings.png` | 236148 | `abc1cf14ced7cec57b75e6f1f986d8e80232501fcba6a87d54d9e712602ada6f` |
 | 13 | field_notes | `ui_field_notes.png` | 184580 | `1dab6a36779c371547239b6a26d652b3b2c60a929c329ec49fa1db7861be6036` |
-| 14 | memorial | `ui_memorial.png` | 174546 | `2cf8e4c059763eb916b3458c6d6d038e52bbfdb3a19ecacc50e09582909adc49` |
+| 14 | memorial | `ui_memorial.png` | 169654 | `05a00f02ec52cd5be7c7876c2f22c9bb87562ec094c8a74b40aea670c61c7e6d` |
 | 15 | memorial_page_two | `ui_memorial_page_two.png` | 116103 | `1694bbcb23f2cf7d9aed194b238915e8d68ce5eb4489bc02db1e0aabeb204d00` |
 | 16 | first_hour_dialogue | `ui_first_hour_dialogue.png` | 612080 | `3743f93662d5bd98d2e5a985c1d85054e53d2b2b961aa12867303e0404ff7873` |
 | 17 | contact | `ui_contact.png` | 183679 | `dcd9b1ac1b9a605a40d9123a0f120e220e28f6e481e377b6594c9b9c0f8eb152` |
@@ -82,12 +82,12 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 21 | outsider_arc | `ui_outsider_arc.png` | 212628 | `22f09ae700e044f64623c4d30a845267f24bacd1d3f17b1eaf6f64cc10f1066b` |
 | 22 | adaptation | `ui_adaptation.png` | 924147 | `2e5d8e2002711f6d61593c46e860bed0e364fb289aea24f8df5b598c17e40a0e` |
 | 23 | gene_lab | `ui_gene_lab.png` | 167579 | `65b6389982debd949d1255ca9348d53441befd85a2fbc1f73642498897370004` |
-| 24 | evolution | `ui_evolution.png` | 253154 | `ca64ee0b0f46a9af3376b31f7bf1cd38bfb1d836d2e285e1ef104e57277e634b` |
+| 24 | evolution | `ui_evolution.png` | 147367 | `1a6d0dffc0d6d5be93432e73617dcaf29857e478d17dcb699ba160e60559725f` |
 | 25 | mara_evolution | `ui_mara_evolution.png` | 150335 | `57fac9f5a801b4c19e51b9b43a535d0c694bbfeb09ae1fe60c5ea4ac4eb1ef8f` |
 | 26 | ilya_evolution | `ui_ilya_evolution.png` | 196798 | `dc236a769f4eab648f8eea9950da4e871b6d667063eab071825910a9d9c90865` |
 | 27 | sol_evolution | `ui_sol_evolution.png` | 191311 | `6db77dc90edcffa6a6ce71d01761379c80c3c56595116fdda72973b5c1508bb8` |
 | 28 | nadi_evolution | `ui_nadi_evolution.png` | 201835 | `82384691439f11af6aca835fae12aa178a59155836f79a07c3d8357ac90504c9` |
-| 29 | escalation | `ui_escalation.png` | 892702 | `a42140c9a7ac4d76d54c584204efa566eefcdf08c38deb7a4cce7606a07d7b8a` |
+| 29 | escalation | `ui_escalation.png` | 892762 | `c50af16264cffc9bf052d7feeeb2a6f2cf0d8eb0a89e899921529a4e8704ede0` |
 | 30 | escalation_operation | `ui_escalation_operation.png` | 194315 | `21aab4527485cdc5d3cb8df0f57883f5b2cb449c34f60030252fd699b88fe720` |
 | 31 | escalation_response | `ui_escalation_response.png` | 213198 | `e96c2035f7fd9e73326685316ce95fe96fc070e013913e121dca6b7d5288ea70` |
 | 32 | mirexis | `ui_mirexis.png` | 949030 | `0999be2db8dc8d1adc56880525f015212f18d4fda6e2b5e584646790bf093d08` |
@@ -140,17 +140,17 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 79 | camera_focus_unit | `ui_camera_focus_unit.png` | 1627286 | `df4eb3b7c105abb3e10422107c8a19243ec2a496e9047143ce6e9096dedc2351` |
 | 80 | first_hour_tactical | `ui_first_hour_tactical.png` | 1632758 | `7b7d915f557df718511c4c3e9b3678959fdcde429bb577414eb66e1b43b2bb25` |
 | 81 | first_hour_attack | `ui_first_hour_attack.png` | 1615204 | `52a2e3f1195bec5d0419a5164124fef36acb01b3c558cbd772fc20d07f832502` |
-| 82 | first_hour_enemy_phase | `ui_first_hour_enemy_phase.png` | 1641030 | `6c75f45d1f89d3fa9f6ca037094ca020a0093cc02bb7e269c82504f5f50ca0a4` |
-| 83 | first_hour_objective | `ui_first_hour_objective.png` | 1476032 | `a5d2885ac4007a1118ec84a4f0221c42f9777b3d753b1db84aff509cf1f8d0c9` |
+| 82 | first_hour_enemy_phase | `ui_first_hour_enemy_phase.png` | 1640633 | `7997a569f9a78220c2af69cb186926c07fad284067035f47917f9e43d517bb59` |
+| 83 | first_hour_objective | `ui_first_hour_objective.png` | 1475677 | `3b63250255573d05433c84b2fe145514880aee3fd4acc382503118e8b18fc7c7` |
 | 84 | first_hour_replay | `ui_first_hour_replay.png` | 1569900 | `11d480fac044385a22c8abb9ddddce638edea1283b42864c0356cafe9c01c868` |
-| 85 | first_hour_ability | `ui_first_hour_ability.png` | 1145237 | `40db7df8906623c1d0bf304f6f77714f013dea7111321ce9e4a7a8888523d8ff` |
+| 85 | first_hour_ability | `ui_first_hour_ability.png` | 1141307 | `9534aa61d201e6ed4d6b9fb0452b8839b68d585b332ea71a4b2cb52dc6cf8ae6` |
 | 86 | second_operation_tactical | `ui_second_operation_tactical.png` | 1622036 | `fa1459b5ad74116e260f08a7f4ba5b69d69c1f14210725349286675d793ee9d8` |
 | 87 | overwatch | `ui_overwatch.png` | 1173670 | `97de061dfed2b4fede4cedcd97069413099ad53e78a9d03d2ddfb6e0d398fb49` |
 | 88 | brood_ability | `ui_brood_ability.png` | 1180486 | `e3b81e22482bd90d0bab0e0b2b0d1a9fdaa2e7364b67835ec8f9db8cdfe2188c` |
 | 89 | directorate_ability | `ui_directorate_ability.png` | 1188168 | `95d721d35a9d362c59b8876fdaeefff22f75d59422ac0574923f378199abd56c` |
 | 90 | ascendant_ability | `ui_ascendant_ability.png` | 1184400 | `3e4bf6efe9b04bb306da3bf99c8773f433060f24bb537f7b9988ce9991d27b7e` |
 | 91 | hazard | `ui_hazard.png` | 1188889 | `151cb11ec49a1d806d6334520ae282a9addfc7c9da2c3aefcaf28b60f52687b1` |
-| 92 | intent | `ui_intent.png` | 1670130 | `188f6cb895ceca99625215c0a0860239c95c83b84b38122fbc07883b65be18b6` |
+| 92 | intent | `ui_intent.png` | 1666570 | `e370d5d84dca272e616ea2826a1ec52440c6ecb079a42588e57f143ee234f188` |
 | 93 | action_preview | `ui_action_preview.png` | 1151699 | `ddf44d20f3180a35710f146de245231dcf78a11485a8e1cf2e423cf6fc544fed` |
 | 94 | movement_route | `ui_movement_route.png` | 1631757 | `9c3e1e34605cb4ebc2160d6dfc9890cdeac29acf8152d8352c960983f0839871` |
 | 95 | cover_edges | `ui_cover_edges.png` | 1640527 | `c496aacfb06a6f30ce2324dcbd0f772e124695bbaf37ef2ca1931113679f2306` |
@@ -159,20 +159,20 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 98 | threat_range | `ui_threat_range.png` | 1635899 | `5837b1670f35a665c5db60abd31372174b68c8580356fe5f6235f83f26242bf6` |
 | 99 | danger_reach | `ui_danger_reach.png` | 1633130 | `2da4f770cf70a16750d97a66ad83257aa48932916421276b1c67ec7036563c4b` |
 | 100 | help | `ui_help.png` | 584843 | `63953753d8f7469d43eae63dca296ceefe510dc5322300f0d48dfbef331e6e77` |
-| 101 | first_hour_guide | `ui_first_hour_guide.png` | 206646 | `661e20acb43855a6313899c9ac9e28d6bc96ec40901cdfaeed8d4b4afe37eaaa` |
+| 101 | first_hour_guide | `ui_first_hour_guide.png` | 218128 | `f72bd341ece730a91d9538054b1c9a3eec88e3e64d3d558679381bae4e4e6bcb` |
 | 102 | first_hour_guide_metrics | `ui_first_hour_guide_metrics.png` | 224280 | `88c8e3f70aedea73eb2a9a8c65ead4cdc08c4b0f1d599962e7c684dd959e75a7` |
 | 103 | first_hour_skipped_promise | `ui_first_hour_skipped_promise.png` | 873381 | `484f00e9080e920d73a3c3a05dee7116808c499bb323e4d84ed5f0786caf5c68` |
 | 104 | first_hour_skipped_tactical | `ui_first_hour_skipped_tactical.png` | 1632801 | `d3472dac25238e9bb1617fc3ae31ee56db98f1c0b68cd7adaba8cbfcefc07ef8` |
 | 105 | first_hour_return | `ui_first_hour_return.png` | 886462 | `cf36e580099c0868245193d67f73cd9620e253dd0e0451ef7fc4bc558cae6f93` |
 | 106 | first_hour_promise | `ui_first_hour_promise.png` | 874355 | `f1b6d6d2b42076722adbc5eba0aa316d3a3cff57cd229999368c73440fd3df45` |
-| 107 | first_hour_operations | `ui_first_hour_operations.png` | 887853 | `76e82f7ed0b356e47c14670aa6e52719b646a9f1d713bd26d435ed2d2c853967` |
+| 107 | first_hour_operations | `ui_first_hour_operations.png` | 888071 | `e3573059543838f8b6d16823379c513aab99e6b81c8d793a363ca3e0a87443fc` |
 | 108 | battle_log | `ui_battle_log.png` | 692288 | `97c300088a209566d2e448fc55cd8ca2197ed9529aa4e399a3c2e998102cf015` |
 | 109 | combat_feedback | `ui_combat_feedback.png` | 1624510 | `2ff5581724c85a3dc11d91762612d800419827525e115e6d1ff23402da37ee44` |
 | 110 | phase_replay | `ui_phase_replay.png` | 1546697 | `18546ad784931a3562f28352724553e7635955d55db5079f99e908b2583d212a` |
 | 111 | end_phase_guard | `ui_end_phase_guard.png` | 1640806 | `e887b9e381c2887399bce424073b86c43724eda4df58d36a8311da24737452c5` |
 | 112 | readiness_markers | `ui_readiness_markers.png` | 1176013 | `88732f381543d869cf74e969ceaacf77a8eedb99891a31ac54db72534b924525` |
 | 113 | vitality_markers | `ui_vitality_markers.png` | 1692394 | `ad87b08efd5a4b32784dfd9f55ebdc8a1f834072d0cf3bf3f3d6e26a6fae50e5` |
-| 114 | extraction | `ui_extraction.png` | 1618265 | `7a3fb98eea6a1f5cad578f0b57ed5a436aa5be483a58c4afd49b0667cf03ca99` |
+| 114 | extraction | `ui_extraction.png` | 1612529 | `747178f9a31b2df22bd14c6389df570b4efaf6e817b0a93d9679b4391872d388` |
 | 115 | variant | `ui_variant.png` | 1580725 | `e66e5f218afdc9014c7a041fd3dd6c256dbfe99e910bab7450b1a9d5d3dfca03` |
 | 116 | sporefield | `ui_sporefield.png` | 1180025 | `5782a4b404f1af6726f6011d3c9c7057556e6badd4bc8a491534deeb2943d37c` |
 | 117 | vault | `ui_vault.png` | 1174664 | `b33e645cd42f84d17f7d99215ffccb63fdc8635d36b1a28dec685e36d62b6137` |
@@ -187,3 +187,4 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 126 | breach | `ui_breach.png` | 1931936 | `ac2cd7b000b2e7656cf86db2819470c8fed9f3d2d8afd91d8a8bd7d0df6a09b1` |
 | 127 | debrief | `ui_debrief.png` | 231621 | `8a9c5aca8b33d78582b56fabc824cbabe10dcf52302783b3a3aee11c2fbea4dc` |
 | 128 | trauma_debrief | `ui_trauma_debrief.png` | 223746 | `1d8c5b5f8e610e554eb5ad7446f05cca2e0b9782a740e70136fefe6c82472750` |
+| 129 | defeat_debrief | `ui_defeat_debrief.png` | 197776 | `29bd98bf9525d35b6663cb6adf88e95005e4c369f16ff679cd9bdc5dd1d97c64` |

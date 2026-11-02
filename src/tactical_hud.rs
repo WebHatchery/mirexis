@@ -216,6 +216,17 @@ pub fn drawer_actions_top(panel: Rect) -> f32 {
     panel.y + 330.0
 }
 
+/// The drawer frame that unit details and actions are laid out against: it
+/// lifts into the forecast line when no reinforcement wave is coming.
+pub fn drawer_content_rect(session: &crate::state::GameSession) -> Rect {
+    let panel = crate::ui::tactical_command_panel_rect();
+    if crate::reinforcements::next_wave_forecast(session).is_some() {
+        panel
+    } else {
+        Rect::new(panel.x, panel.y - 30.0, panel.w, panel.h)
+    }
+}
+
 pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<UiAction>) {
     let panel = crate::ui::tactical_command_panel_rect();
     draw_surface_with_title(
@@ -229,6 +240,7 @@ pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
     );
     let x = panel.x + 18.0;
     crate::objective_ui::draw_forecast(ctx.session, x, panel);
+    let panel = drawer_content_rect(ctx.session);
     let selected = ctx.session.selected_unit();
     if !crate::enemy_intent_ui::draw_inspector(
         ctx.session,

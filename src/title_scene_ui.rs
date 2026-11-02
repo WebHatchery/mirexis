@@ -135,12 +135,6 @@ pub fn draw_background() {
 
 pub fn draw_title_copy() {
     draw_ui_text_ex(
-        "WEBHATCHERY / TACTICAL FRONTIER",
-        78.0,
-        76.0,
-        TextStyle::new(15.0, Color::new(0.64, 0.88, 0.82, 1.0)).params(),
-    );
-    draw_ui_text_ex(
         "MIREXIS",
         70.0,
         184.0,
@@ -194,19 +188,30 @@ pub fn draw_character_tableau(data: &GameData, assets: &AssetManager, visuals: &
             46.0,
             Color::new(0.015, 0.035, 0.040, 0.94),
         );
+        let name = name.to_uppercase();
+        let role = role.to_uppercase();
+        let name_size = if rect.w > 200.0 { 18.0 } else { 14.0 };
+        // The right-hand card sits behind the centre card's right edge, so its
+        // label hugs the visible outer side.
+        let behind_centre = rect.x > 1000.0;
+        let label_x = |text: &str, size: f32| {
+            if behind_centre {
+                rect.right()
+                    - 12.0
+                    - macroquad_toolkit::ui::measure_ui_text(text, None, size as u16, 1.0).width
+            } else {
+                rect.x + 12.0
+            }
+        };
         draw_ui_text_ex(
-            &name.to_uppercase(),
-            rect.x + 12.0,
+            &name,
+            label_x(&name, name_size),
             rect.bottom() - 22.0,
-            TextStyle::new(
-                if rect.w > 200.0 { 18.0 } else { 14.0 },
-                Color::new(0.82, 0.94, 0.90, 1.0),
-            )
-            .params(),
+            TextStyle::new(name_size, Color::new(0.82, 0.94, 0.90, 1.0)).params(),
         );
         draw_ui_text_ex(
-            &role.to_uppercase(),
-            rect.x + 12.0,
+            &role,
+            label_x(&role, 12.0),
             rect.bottom() - 7.0,
             TextStyle::new(12.0, accent).params(),
         );
