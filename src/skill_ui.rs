@@ -65,7 +65,6 @@ pub fn draw_action_buttons(
         })
         .collect::<Vec<_>>();
     if skills.is_empty() {
-        button(rect, "TECHNIQUES // LEARN IN BARRACKS", false, mouse);
         return;
     }
     let width = (rect.w - 8.0) / 2.0;

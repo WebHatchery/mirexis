@@ -14,13 +14,11 @@
   mission comparison. Show one facility upgrade pair at a time; name path outcomes
   and place blocking reasons beside choices. Verify first return, three offers,
   shortages, injury treatment, events, research, recruitment, salvage, and branches.
-- [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
-  Next Ready, and End Phase. Consolidate objective/round/selected state; remove
-  branding, repeated drawer objective/Close, unearned technique placeholders,
-  resource footer, and permanent event prose. Preserve costs, readiness, deadlines,
-  forecasts, cancellation, and Log. Desktop-check zoom/Focus Unit, pan/map edges,
-  elevation, resize, both zoom limits, and drawer/forecast input exclusion without
-  changing selection or issuing commands.
+- [ ] **Tactical UI and camera:** Remove permanent event prose from the
+  tactical screen; tighten the rail's empty slot when an objective has no
+  interaction and keep the first-hour NEXT label clear of End Phase. Check
+  zoom/Focus Unit, pan/map edges, elevation, both zoom limits, and
+  drawer/forecast input exclusion with tactical captures.
 - [ ] **Guidance handoffs:** Exercise field-guide Help, Restart Guide, Skip
   Prompts, and the Session Metrics toggle in colony, briefing, and tactical
   overlays; confirm required campaign handoffs still appear after skipping.

@@ -94,7 +94,7 @@
         "move_to_cover": "Tap the gold-marked cover tile to move into cover.",
         "attack": "Tap a hostile, review the forecast, then tap ATTACK.",
         "enemy_phase": "Tap END PHASE; if a READY warning appears, tap CONFIRM END again to watch the hostile response.",
-        "objective": "Move onto the gold objective, tap COMMAND, then tap SECURE OBJECTIVE.",
+        "objective": "Move onto the gold objective, then tap SECURE on the action rail.",
         "ability": "Tap COMMAND, then a visible CLASS, MUTATION, or GEAR action.",
         "apply_learning": "Tap a remaining hostile, review the forecast, then tap ATTACK."
       }

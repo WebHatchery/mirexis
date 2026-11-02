@@ -44,19 +44,19 @@ pub fn draw_inspector(
         assets,
         &unit.id,
         &unit.name,
-        Rect::new(panel.right() - 100.0, panel.y + 174.0, 76.0, 88.0),
+        Rect::new(panel.right() - 100.0, panel.y + 110.0, 76.0, 88.0),
         accent,
     );
     draw_text_ex(
         "HOSTILE INTENT // INSPECTED",
         x,
-        panel.y + 178.0,
+        panel.y + 114.0,
         TextStyle::new(15.0, accent).params(),
     );
     draw_text_ex(
         &unit.name,
         x,
-        panel.y + 210.0,
+        panel.y + 146.0,
         TextStyle::new(25.0, dark::TEXT_BRIGHT).params(),
     );
     draw_text_ex(
@@ -66,7 +66,7 @@ pub fn draw_inspector(
             faction_label(unit.faction.as_deref())
         ),
         x,
-        panel.y + 234.0,
+        panel.y + 170.0,
         TextStyle::new(15.0, dark::TEXT).params(),
     );
     draw_text_ex(
@@ -80,33 +80,33 @@ pub fn draw_inspector(
             unit.effective_move_range()
         ),
         x,
-        panel.y + 258.0,
+        panel.y + 194.0,
         TextStyle::new(13.0, dark::ACCENT).params(),
     );
     if let Some(ability) = intent.ability {
         draw_text_ex(
             format!("ABILITY // {}", ability),
             x,
-            panel.y + 286.0,
+            panel.y + 222.0,
             TextStyle::new(14.0, Color::new(0.95, 0.74, 0.24, 1.0)).params(),
         );
     }
     draw_text_ex(
         action_label(session, &intent.action),
         x,
-        panel.y + 310.0,
+        panel.y + 246.0,
         TextStyle::new(14.0, dark::TEXT_BRIGHT).params(),
     );
     draw_text_ex(
         "RED CELLS // FIRE NOW · CORNERS // AFTER 1 MOVE",
         x,
-        panel.y + 334.0,
+        panel.y + 270.0,
         TextStyle::new(14.0, Color::new(1.0, 0.58, 0.58, 1.0)).params(),
     );
     draw_text_ex(
         active_status_summary(unit),
         x,
-        panel.y + 354.0,
+        panel.y + 290.0,
         TextStyle::new(
             14.0,
             if unit.statuses.is_empty() {

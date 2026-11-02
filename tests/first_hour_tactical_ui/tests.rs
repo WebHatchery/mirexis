@@ -166,7 +166,7 @@ fn objective_focus_waits_until_the_selected_colonist_can_interact() {
 
     let focus = objective_focus_rect(&session)
         .expect("an adjacent selected colonist should focus objective interaction");
-    assert_eq!(focus, Rect::new(850.0, 470.0, 308.0, 34.0));
+    assert_eq!(focus, mirexis::tactical_hud::objective_button_bounds());
 }
 
 #[test]

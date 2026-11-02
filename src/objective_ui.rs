@@ -1,93 +1,35 @@
 //! Compact tactical objective progress labels.
 
 use crate::data::{MissionDef, ObjectiveKind, Team};
-use crate::state::{GameSession, UnitState};
+use crate::state::GameSession;
 use crate::tactical::ObjectiveState;
 use macroquad::prelude::*;
-use macroquad_toolkit::prelude::{dark, draw_text_block, TextStyle};
+use macroquad_toolkit::prelude::TextStyle;
 
-pub fn action_label(kind: ObjectiveKind, state: ObjectiveState) -> &'static str {
-    match kind {
-        ObjectiveKind::SecureAndClear => "SECURE OBJECTIVE",
-        ObjectiveKind::EliminateAll => "ELIMINATE ALL HOSTILES",
-        ObjectiveKind::Holdout => "HOLD THE PERIMETER",
-        ObjectiveKind::Extraction => "EXTRACT COLONIST",
-        ObjectiveKind::SignalTrace if state != ObjectiveState::Active => "SIGNAL RELAY ACTIVE",
-        ObjectiveKind::SignalTrace => "ACTIVATE SIGNAL RELAY",
-        ObjectiveKind::DefendAsset => "PROTECT FIELD ASSET",
-    }
-}
-
-pub fn action_button_bounds(panel: Rect) -> Rect {
-    Rect::new(panel.x + 18.0, panel.bottom() - 232.0, panel.w - 36.0, 34.0)
-}
-
-pub fn interaction_label(
-    kind: ObjectiveKind,
-    state: ObjectiveState,
-    selected: Option<&UnitState>,
-    at_objective: bool,
-    enabled: bool,
-) -> &'static str {
-    let action = action_label(kind, state);
-    if enabled {
-        return action;
-    }
-    let Some(unit) = selected else {
-        return "SELECT UNIT";
-    };
-    if unit.incapacitated {
-        return "INCAPACITATED";
-    }
+/// Short rail label for objectives a colonist interacts with; `None` when the
+/// objective has no interaction or it is already resolved.
+pub fn rail_label(kind: ObjectiveKind, state: ObjectiveState) -> Option<&'static str> {
     if state != ObjectiveState::Active {
-        return match kind {
-            ObjectiveKind::SignalTrace => "RELAY ACTIVE",
-            ObjectiveKind::SecureAndClear => "OBJECTIVE SECURED",
-            ObjectiveKind::Extraction => "EVACUATION COMPLETE",
-            _ => action,
-        };
-    }
-    if unit.action_points == 0 {
-        return "NO AP";
+        return None;
     }
     match kind {
-        ObjectiveKind::SecureAndClear | ObjectiveKind::Extraction | ObjectiveKind::SignalTrace
-            if !at_objective =>
-        {
-            "MOVE TO OBJECTIVE"
-        }
-        ObjectiveKind::EliminateAll => "CLEAR HOSTILES",
-        ObjectiveKind::Holdout => "WAIT FOR DEADLINE",
-        ObjectiveKind::DefendAsset => "PROTECT ASSET",
-        _ => action,
+        ObjectiveKind::SecureAndClear => Some("SECURE"),
+        ObjectiveKind::Extraction => Some("EXTRACT"),
+        ObjectiveKind::SignalTrace => Some("RELAY"),
+        _ => None,
     }
 }
 
-pub fn draw_summary(session: &GameSession, mission: &MissionDef, x: f32, panel: Rect) {
-    draw_text_ex(
-        format!("OBJECTIVE // {}", progress(session, mission)),
-        x,
-        panel.y + 78.0,
-        TextStyle::new(15.0, Color::new(0.43, 0.83, 0.69, 1.0)).params(),
-    );
+/// Reinforcement forecast shown at the top of the command drawer.
+pub fn draw_forecast(session: &GameSession, x: f32, panel: Rect) {
     if let Some(forecast) = crate::reinforcements::next_wave_forecast(session) {
         draw_text_ex(
             forecast,
             x,
-            panel.y + 98.0,
+            panel.y + 78.0,
             TextStyle::new(12.5, Color::new(0.96, 0.55, 0.35, 1.0)).params(),
         );
     }
-    draw_text_block(
-        &mission.objective,
-        x,
-        panel.y + 110.0,
-        panel.w - 36.0,
-        42.0,
-        17.0,
-        4.0,
-        dark::TEXT,
-    );
 }
 
 pub fn progress(session: &GameSession, mission: &MissionDef) -> String {

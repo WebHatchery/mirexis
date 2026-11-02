@@ -90,12 +90,12 @@ pub fn draw_command_focus(ctx: &UiContext<'_>) {
     let x = panel.x + 18.0;
     let rect = if ctx.first_hour.lesson == TacticalLesson::EnemyPhase {
         crate::tactical_hud::end_phase_button_bounds()
-    } else if !ctx.tactical_panel_open
-        && matches!(
-            ctx.first_hour.lesson,
-            TacticalLesson::Objective | TacticalLesson::Ability
-        )
-    {
+    } else if ctx.first_hour.lesson == TacticalLesson::Objective {
+        let Some(rect) = objective_focus_rect(ctx.session) else {
+            return;
+        };
+        rect
+    } else if !ctx.tactical_panel_open && ctx.first_hour.lesson == TacticalLesson::Ability {
         crate::tactical_hud::command_button_bounds()
     } else {
         match ctx.first_hour.lesson {
@@ -112,12 +112,7 @@ pub fn draw_command_focus(ctx: &UiContext<'_>) {
                 };
                 rect
             }
-            TacticalLesson::Objective => {
-                let Some(rect) = objective_focus_rect(ctx.session) else {
-                    return;
-                };
-                rect
-            }
+            TacticalLesson::Objective => unreachable!("handled above"),
             TacticalLesson::Select | TacticalLesson::MoveToCover => return,
         }
     };
@@ -174,9 +169,7 @@ pub fn attack_focus_rect(session: &GameSession) -> Option<Rect> {
 pub fn objective_focus_rect(session: &GameSession) -> Option<Rect> {
     session
         .can_interact_selected()
-        .then_some(crate::objective_ui::action_button_bounds(
-            crate::ui::tactical_command_panel_rect(),
-        ))
+        .then_some(crate::tactical_hud::objective_button_bounds())
 }
 
 pub fn ability_focus_slot(session: &GameSession) -> Option<AbilityFocusSlot> {
@@ -290,7 +283,7 @@ pub fn map_label(lesson: TacticalLesson) -> &'static str {
         TacticalLesson::Select => "NEXT // TAP COLONIST",
         TacticalLesson::MoveToCover => "NEXT // MOVE TO COVER",
         TacticalLesson::Attack => "NEXT // REVIEW FORECAST",
-        TacticalLesson::Objective => "NEXT // SECURE OBJECTIVE",
+        TacticalLesson::Objective => "NEXT // SECURE",
         TacticalLesson::EnemyPhase | TacticalLesson::Ability => "",
         TacticalLesson::ApplyLearning => "NEXT // CLEAR HOSTILES",
     }
