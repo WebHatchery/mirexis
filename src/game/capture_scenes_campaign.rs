@@ -102,6 +102,7 @@ impl Game {
             }
             "evolution" => {
                 self.capture_evolution();
+                self.state = AppState::GeneLab;
                 true
             }
             "mara_evolution" => {

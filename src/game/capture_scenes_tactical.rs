@@ -358,6 +358,10 @@ impl Game {
                 self.capture_trauma_debrief();
                 true
             }
+            "defeat_debrief" => {
+                self.capture_defeat_debrief();
+                true
+            }
             _ => false,
         }
     }

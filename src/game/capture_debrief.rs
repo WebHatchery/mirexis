@@ -29,6 +29,24 @@ impl Game {
         self.state = AppState::Debrief;
     }
 
+    /// A failed operation: the objective is lost and Kira is carried out.
+    pub fn capture_defeat_debrief(&mut self) {
+        self.reset_capture_session(AppState::Tactical);
+        self.session.tactical.objective_state = ObjectiveState::Failed;
+        for unit in &mut self.session.tactical.units {
+            if unit.id == "kira_voss" {
+                unit.incapacitated = true;
+                unit.health = 0;
+            }
+        }
+        self.last_outcome = self.session.mission_outcome(&self.active_mission);
+        if let Some(outcome) = &self.last_outcome {
+            self.campaign.apply_injury_consequences(outcome, &self.data);
+        }
+        self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::Complete;
+        self.state = AppState::Debrief;
+    }
+
     pub fn capture_trauma_debrief(&mut self) {
         self.reset_capture_session(AppState::Tactical);
         self.session.tactical.objective_state = ObjectiveState::Victory;
