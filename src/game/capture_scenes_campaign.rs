@@ -281,8 +281,9 @@ impl Game {
                 self.state = AppState::MissionBriefing;
                 true
             }
-            "first_hour_guide" => {
+            "first_hour_guide" | "first_hour_guide_metrics" => {
                 self.capture_first_hour_guide();
+                self.campaign.first_hour.metrics_open = scene == "first_hour_guide_metrics";
                 true
             }
             "first_hour_return" => {
@@ -293,8 +294,10 @@ impl Game {
                 self.capture_first_hour_dialogue();
                 true
             }
-            "first_hour_promise" => {
+            "first_hour_promise" | "first_hour_skipped_promise" => {
                 self.capture_first_hour_promise();
+                // Skipped prompts still leave the required campaign handoff.
+                self.campaign.first_hour.guidance_enabled = scene == "first_hour_promise";
                 true
             }
             "first_hour_header_1024" | "first_hour_header" => {

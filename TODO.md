@@ -7,6 +7,3 @@
   Build cancellation away from NPCs, and overlay input exclusion. Cover dense,
   urgent, locked, recruited, pending-decision, and completed states; record
   input/canvas details and replace stable docs/verification captures.
-- [ ] **Guidance handoffs:** Exercise field-guide Help, Restart Guide, Skip
-  Prompts, and the Session Metrics toggle in colony, briefing, and tactical
-  overlays; confirm required campaign handoffs still appear after skipping.

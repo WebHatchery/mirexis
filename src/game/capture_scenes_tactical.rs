@@ -190,10 +190,11 @@ impl Game {
                 self.reset_capture_session(AppState::Tactical);
                 true
             }
-            "first_hour_tactical" => {
+            "first_hour_tactical" | "first_hour_skipped_tactical" => {
                 self.reset_capture_session(AppState::Tactical);
                 self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstOperation;
                 self.campaign.first_hour.lesson = crate::first_hour::TacticalLesson::MoveToCover;
+                self.campaign.first_hour.guidance_enabled = scene == "first_hour_tactical";
                 super::first_hour_flow::prepare_first_hour_tactical_session(
                     &mut self.session,
                     &self.active_mission,
