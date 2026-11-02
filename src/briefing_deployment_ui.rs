@@ -59,8 +59,8 @@ pub fn draw(
     let food_cost = campaign.deployment_food_cost(data);
     draw_text_ex(
         format!(
-            "DEPLOYMENT // {}/{} SELECTED // SUPPLY {} FOOD",
-            selected_count, SQUAD_LIMIT, food_cost
+            "DEPLOYMENT // {}/{} SELECTED // SUPPLY {} OF {} FOOD",
+            selected_count, SQUAD_LIMIT, food_cost, campaign.colony.resources.food
         ),
         200.0,
         DEPLOYMENT_HEADING_Y,

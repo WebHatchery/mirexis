@@ -166,7 +166,10 @@ fn draw_status(campaign: &CampaignState, data: &GameData) {
 
 fn draw_research(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
     draw_ui_text_ex(
-        "Compare every available doctrine before committing materials.",
+        &format!(
+            "{} MATERIALS AVAILABLE",
+            campaign.colony.resources.materials
+        ),
         188.0,
         166.0,
         TextStyle::new(17.0, dark::TEXT).params(),
@@ -435,7 +438,10 @@ fn draw_contact(
     actions: &mut Vec<UiAction>,
 ) {
     draw_ui_text_ex(
-        "Choose one response to the alien signal.",
+        &format!(
+            "Choose one response to the alien signal.  ·  {} ALIEN COMPONENTS HELD",
+            campaign.colony.resources.alien_components
+        ),
         188.0,
         166.0,
         TextStyle::new(17.0, dark::TEXT).params(),
@@ -472,7 +478,10 @@ fn draw_escalation(
     actions: &mut Vec<UiAction>,
 ) {
     draw_ui_text_ex(
-        "Choose one response to the three converging powers.",
+        &format!(
+            "Choose one response to the three converging powers.  ·  {}",
+            held_balance(campaign)
+        ),
         188.0,
         166.0,
         TextStyle::new(17.0, dark::TEXT).params(),
@@ -520,7 +529,10 @@ fn draw_mirexis(
     actions: &mut Vec<UiAction>,
 ) {
     draw_ui_text_ex(
-        "Choose what the colony becomes after Mirexis.",
+        &format!(
+            "Choose what the colony becomes after Mirexis.  ·  {}",
+            held_balance(campaign)
+        ),
         188.0,
         166.0,
         TextStyle::new(17.0, dark::TEXT).params(),
@@ -552,6 +564,16 @@ fn draw_mirexis(
             actions,
         );
     }
+}
+
+/// Balances spent by branch choices, shown once above the cards.
+fn held_balance(campaign: &CampaignState) -> String {
+    format!(
+        "HELD {} MATERIALS · {} BIOMASS · {} POWER",
+        campaign.colony.resources.materials,
+        campaign.colony.resources.biomass,
+        campaign.colony.resources.power
+    )
 }
 
 fn branch_cost(materials: i32, biomass: i32, power: i32) -> String {

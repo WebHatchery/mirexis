@@ -58,6 +58,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
     });
     crate::colony_header_ui::draw(
         campaign,
+        campaign.deployment_food_cost(data),
         mouse,
         operations_open,
         interaction_enabled,

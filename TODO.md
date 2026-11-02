@@ -7,9 +7,10 @@
   Build cancellation away from NPCs, and overlay input exclusion. Cover dense,
   urgent, locked, recruited, pending-decision, and completed states; record
   input/canvas details and replace stable docs/verification captures.
-- [ ] **Colony resources:** Replace the permanent resource strip with urgent
-  warnings and balances beside each spending action. Verify contextual world
-  labels, construction confirmation, and dialogue/modal control exclusion in play.
+- [ ] **Colony resources:** Show the biomass balance beside Treat and the
+  food balance beside the Commons meal in Preparation & Records; capture build
+  confirmation and a dialogue open over the map to confirm header and map
+  controls stay excluded.
 - [ ] **Operations:** Add decision-relevant readiness, rewards, and food costs to
   mission comparison. Show one facility upgrade pair at a time; name path outcomes
   and place blocking reasons beside choices. Verify first return, three offers,

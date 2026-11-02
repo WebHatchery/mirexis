@@ -14,8 +14,27 @@ pub const fn operations_bounds() -> Rect {
     Rect::new(404.0, 18.0, 132.0, 36.0)
 }
 
+/// Resource states that need attention now; balances otherwise live beside
+/// the action that spends them.
+pub fn urgent_warnings(campaign: &CampaignState, deployment_food_cost: i32) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let (supply, demand) = (
+        campaign.colony.power_supply(),
+        campaign.colony.power_demand(),
+    );
+    if demand > supply {
+        warnings.push(format!("POWER DEFICIT {supply}/{demand}"));
+    }
+    let food = campaign.colony.resources.food;
+    if food < deployment_food_cost {
+        warnings.push(format!("FOOD {food} · SQUAD NEEDS {deployment_food_cost}"));
+    }
+    warnings
+}
+
 pub fn draw(
     campaign: &CampaignState,
+    deployment_food_cost: i32,
     mouse: Vec2,
     operations_open: bool,
     interaction_enabled: bool,
@@ -39,20 +58,11 @@ pub fn draw(
         40.0,
         TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
     );
-    let resources = &campaign.colony.resources;
     text(
-        &format!(
-            "MAT {}   POWER {}/{}   FOOD {}   BIOMASS {}   XENO {}",
-            resources.materials,
-            campaign.colony.power_supply(),
-            campaign.colony.power_demand(),
-            resources.food,
-            resources.biomass,
-            resources.alien_components
-        ),
+        &urgent_warnings(campaign, deployment_food_cost).join("   "),
         550.0,
         40.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
+        TextStyle::new(15.0, dark::NEGATIVE).params(),
     );
     if readable_button(
         operations_bounds(),
