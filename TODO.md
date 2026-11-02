@@ -1,12 +1,12 @@
 # Mirexis TODO
 
-- [ ] **Viewport and live acceptance:** Measure native, browser, and embedded
-  canvases at 1280×720, 1024×768, and touch sizes; declare an accepted minimum in
-  README.md. Reflow dense comparisons and long labels, preserving roughly 44×44
-  CSS-pixel targets. Exercise inspection, commit/cancel, title/menu return,
-  camera recovery, Build cancellation away from NPCs, and overlay input exclusion.
-  Cover dense, urgent, locked, recruited, pending-decision, and completed states;
-  record input/canvas details and replace stable docs/verification captures.
+- [ ] **Viewport and live acceptance:** Test a single desktop resolution,
+  1280x720, across native, browser, and embedded canvases; declare it as the
+  supported resolution in README.md. Reflow dense comparisons and long labels to
+  fit it. Exercise inspection, commit/cancel, title/menu return, camera recovery,
+  Build cancellation away from NPCs, and overlay input exclusion. Cover dense,
+  urgent, locked, recruited, pending-decision, and completed states; record
+  input/canvas details and replace stable docs/verification captures.
 - [ ] **Colony resources:** Replace the permanent resource strip with urgent
   warnings and balances beside each spending action. Verify contextual world
   labels, construction confirmation, and dialogue/modal control exclusion in play.
@@ -17,18 +17,18 @@
 - [ ] **Roster:** Move biographies, origin, and relationship history into a
   labelled profile; retain relevant bonds/scars, loadout, readiness, and costs.
   Separate available choices from locked/future choices with prerequisites.
-  Touch-check Training, Techniques, and Equipment inspection/commit/cancel with
+  Desktop-check Training, Techniques, and Equipment inspection/commit/cancel with
   recruited, advanced, locked, and long choices.
 - [ ] **Gene Lab and briefing:** Consolidate lab status and place one irreversible
   warning beside Evolve; defer mutation history to inspection. Check recruited
   and evolved portraits/effects. Remove duplicate briefing headings/story and
-  unknown hazard/wave placeholders; disclose intelligence/loadout by tap while
+  unknown hazard/wave placeholders; disclose intelligence/loadout on click while
   keeping known risks, formation, food, and Deploy visible.
 - [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
   Next Ready, and End Phase. Consolidate objective/round/selected state; remove
   branding, repeated drawer objective/Close, unearned technique placeholders,
   resource footer, and permanent event prose. Preserve costs, readiness, deadlines,
-  forecasts, cancellation, and Log. Touch-check zoom/Focus Unit, pan/map edges,
+  forecasts, cancellation, and Log. Desktop-check zoom/Focus Unit, pan/map edges,
   elevation, resize, both zoom limits, and drawer/forecast input exclusion without
   changing selection or issuing commands.
 - [ ] **Guidance, utilities, and records:** Move observer metrics behind disclosure;
