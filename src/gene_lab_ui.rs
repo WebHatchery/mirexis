@@ -251,6 +251,43 @@ pub fn draw_evolution_panel(
             5.0,
             dark::TEXT,
         );
+        // The branches left behind stay visible, dimmed, so the permanent
+        // choice reads against what it closed off.
+        for (index, other) in mutation
+            .evolutions
+            .iter()
+            .filter(|other| other.id != evolution.id)
+            .enumerate()
+        {
+            let y = evolution_option_y(index);
+            draw_surface(
+                Rect::new(366.0, y, 840.0, 100.0),
+                &SurfaceStyle::new(Color::new(0.04, 0.06, 0.065, 1.0))
+                    .with_border(1.0, Color::new(0.20, 0.28, 0.28, 0.9)),
+            );
+            draw_ui_text_ex(
+                &other.name.to_uppercase(),
+                386.0,
+                y + 32.0,
+                TextStyle::new(21.0, dark::TEXT_DIM).params(),
+            );
+            draw_text_block(
+                &other.description,
+                386.0,
+                y + 44.0,
+                500.0,
+                48.0,
+                15.0,
+                3.0,
+                dark::TEXT_DIM,
+            );
+            draw_ui_text_ex(
+                "NOT TAKEN",
+                1080.0,
+                y + 58.0,
+                TextStyle::new(15.0, dark::TEXT_DIM).params(),
+            );
+        }
     } else if mutation.evolutions.is_empty() {
         draw_text_block(
             "No stable evolution path has been researched for this mutation.",

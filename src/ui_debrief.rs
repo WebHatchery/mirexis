@@ -212,7 +212,7 @@ pub fn draw_field_record(
     visuals: &VisualCatalog,
     won: bool,
 ) {
-    let panel = Rect::new(752.0, 148.0, 338.0, 222.0);
+    let panel = Rect::new(752.0, 148.0, 338.0, 200.0);
     draw_surface(
         panel,
         &SurfaceStyle::new(Color::new(0.028, 0.052, 0.058, 0.98))
@@ -285,13 +285,6 @@ pub fn draw_field_record(
         panel.x + 18.0,
         panel.y + 184.0,
         13.0,
-        if won { dark::POSITIVE } else { dark::NEGATIVE },
-    );
-    draw_rectangle(
-        panel.x + 18.0,
-        panel.y + 200.0,
-        panel.w - 36.0,
-        4.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
 }
