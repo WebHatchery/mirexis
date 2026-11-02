@@ -19,10 +19,8 @@
   Separate available choices from locked/future choices with prerequisites.
   Desktop-check Training, Techniques, and Equipment inspection/commit/cancel with
   recruited, advanced, locked, and long choices.
-- [ ] **Gene Lab and briefing:** Consolidate lab status and place one irreversible
-  warning beside Evolve; defer mutation history to inspection. Check recruited
-  and evolved portraits/effects. Remove duplicate briefing headings/story and
-  unknown hazard/wave placeholders; disclose intelligence/loadout on click while
+- [ ] **Briefing:** Remove duplicate briefing headings/story and unknown
+  hazard/wave placeholders; disclose intelligence/loadout on click while
   keeping known risks, formation, food, and Deploy visible.
 - [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
   Next Ready, and End Phase. Consolidate objective/round/selected state; remove

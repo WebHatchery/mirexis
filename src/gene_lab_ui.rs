@@ -53,13 +53,27 @@ pub fn draw_gene_lab(
     draw_header(campaign);
     draw_character_list(campaign, data, assets, visuals, mouse, &mut actions);
     draw_evolution_panel(campaign, data, assets, visuals, mouse, &mut actions);
-    draw_ui_text_ex(
-        "TOUCH / MOUSE // TAP COLONIST · EVOLUTION · COLONY  //  PAD // D-PAD · A · B",
-        28.0,
-        707.0,
-        TextStyle::new(10.0, dark::TEXT_DIM).params(),
-    );
     actions
+}
+
+/// One consolidated lab status line: spendable biomass, power, and the wing.
+pub fn lab_status(campaign: &CampaignState) -> String {
+    let mut status = format!(
+        "BIOMASS {}  //  POWER {}/{}",
+        campaign.colony.resources.biomass,
+        campaign.colony.power_supply(),
+        campaign.colony.power_demand()
+    );
+    if stabilisation_wing_active(campaign) {
+        status.push_str("  //  STABILISATION WING ONLINE");
+    }
+    status
+}
+
+fn stabilisation_wing_active(campaign: &CampaignState) -> bool {
+    campaign
+        .colony
+        .has_active_upgrade(BuildingKind::GeneLab, STABILISATION_WING_UPGRADE)
 }
 
 pub fn draw_header(campaign: &CampaignState) {
@@ -76,19 +90,8 @@ pub fn draw_header(campaign: &CampaignState) {
         TextStyle::new(30.0, dark::TEXT_BRIGHT).params(),
     );
     draw_ui_text_ex(
-        "MUTATION RESEARCH // STABILIZATION // EVOLUTION",
+        &lab_status(campaign),
         230.0,
-        54.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
-    );
-    draw_ui_text_ex(
-        &format!(
-            "BIOMASS {}  //  POWER {}/{}",
-            campaign.colony.resources.biomass,
-            campaign.colony.power_supply(),
-            campaign.colony.power_demand()
-        ),
-        990.0,
         54.0,
         TextStyle::new(15.0, dark::TEXT).params(),
     );
@@ -176,24 +179,6 @@ pub fn draw_character_list(
             TextStyle::new(13.0, dark::TEXT).params(),
         );
     }
-    let evolution_note = if campaign
-        .colony
-        .has_active_upgrade(BuildingKind::GeneLab, STABILISATION_WING_UPGRADE)
-    {
-        "Evolution is irreversible. Stabilisation Wing suppresses this expression's complications while the lab is online."
-    } else {
-        "Evolution is irreversible. Every gift carries a complication into later deployments."
-    };
-    draw_text_block(
-        evolution_note,
-        40.0,
-        if compact { 574.0 } else { 592.0 },
-        252.0,
-        62.0,
-        14.0,
-        4.0,
-        dark::TEXT,
-    );
 }
 
 pub fn draw_evolution_panel(
@@ -232,7 +217,6 @@ pub fn draw_evolution_panel(
         &character.name,
         Color::new(0.62, 0.86, 0.42, 1.0),
     );
-    draw_anatomy_scan(portrait, &mutation.name);
     draw_ui_text_ex(
         &character.name,
         524.0,
@@ -267,16 +251,6 @@ pub fn draw_evolution_panel(
             5.0,
             dark::TEXT,
         );
-        draw_text_block(
-            "The chamber has stabilized this expression. It cannot be replaced.",
-            524.0,
-            410.0,
-            650.0,
-            60.0,
-            16.0,
-            4.0,
-            dark::TEXT,
-        );
     } else if mutation.evolutions.is_empty() {
         draw_text_block(
             "No stable evolution path has been researched for this mutation.",
@@ -290,10 +264,14 @@ pub fn draw_evolution_panel(
         );
     } else {
         draw_ui_text_ex(
-            "CHOOSE ONE IRREVERSIBLE EXPRESSION",
-            524.0,
-            268.0,
-            TextStyle::new(16.0, dark::WARNING).params(),
+            if stabilisation_wing_active(campaign) {
+                "IRREVERSIBLE // WING SUPPRESSES DRAWBACK"
+            } else {
+                "IRREVERSIBLE // ONE EXPRESSION ONLY"
+            },
+            930.0,
+            EVOLUTION_OPTION_START_Y - 12.0,
+            TextStyle::new(14.0, dark::WARNING).params(),
         );
         for (index, evolution) in mutation.evolutions.iter().enumerate() {
             let y = evolution_option_y(index);
@@ -342,25 +320,4 @@ pub fn draw_evolution_panel(
     ) {
         actions.push(UiAction::ReturnToColony);
     }
-}
-
-pub fn draw_anatomy_scan(rect: Rect, mutation: &str) {
-    let scan = Color::new(0.55, 0.95, 0.56, 0.72);
-    for index in 0..3 {
-        let y = rect.y + 28.0 + index as f32 * 36.0;
-        draw_line(rect.right() + 8.0, y, rect.right() + 22.0, y, 1.0, scan);
-        draw_rectangle(
-            rect.right() + 24.0,
-            y - 3.0,
-            44.0 + index as f32 * 18.0,
-            6.0,
-            Color::new(scan.r, scan.g, scan.b, 0.24),
-        );
-    }
-    draw_text_ex(
-        format!("BIO-SCAN // {}", mutation.to_uppercase()),
-        rect.x,
-        rect.bottom() + 18.0,
-        TextStyle::new(13.0, Color::new(0.66, 0.98, 0.68, 1.0)).params(),
-    );
 }
