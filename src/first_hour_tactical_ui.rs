@@ -148,10 +148,16 @@ pub fn draw_focus(rect: Rect) {
         1.0,
         Color::new(color.r, color.g, color.b, 0.42),
     );
+    // Rail buttons are stacked tightly, so their label sits to the left.
+    let (label_x, label_y) = if rect.x >= crate::tactical_hud::EDGE_X {
+        (rect.x - 34.0, rect.y + rect.h * 0.5 + 4.0)
+    } else {
+        (rect.x + 2.0, rect.y - 7.0)
+    };
     draw_ui_text_ex(
         "NEXT",
-        rect.x + 2.0,
-        rect.y - 7.0,
+        label_x,
+        label_y,
         TextStyle::new(10.0, color).params(),
     );
 }

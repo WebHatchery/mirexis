@@ -106,8 +106,21 @@ pub fn draw_world_chrome(ctx: &UiContext<'_>) {
 }
 
 pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<UiAction>) {
+    let has_objective = crate::objective_ui::rail_label(
+        ctx.mission.objective_kind,
+        ctx.session.tactical.objective_state,
+    )
+    .is_some();
+    // Without an objective button the lower rail closes the empty slot.
+    let shift = if has_objective {
+        0.0
+    } else {
+        -(EDGE_BUTTON_HEIGHT + EDGE_GAP)
+    };
+    let mut rail = rail_bounds();
+    rail.h += shift;
     draw_surface(
-        rail_bounds(),
+        rail,
         &SurfaceStyle::new(Color::new(0.025, 0.055, 0.060, 0.92))
             .with_border(1.0, Color::new(0.20, 0.50, 0.48, 0.85)),
     );
@@ -149,25 +162,25 @@ pub fn draw_edge_controls(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
     draw_text_ex(
         format!("{ready} READY"),
         EDGE_X + 10.0,
-        344.0,
+        344.0 + shift,
         TextStyle::new(14.0, dark::TEXT_BRIGHT).params(),
     );
     edge_button(
-        Rect::new(EDGE_X, 362.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
+        Rect::new(EDGE_X, 362.0 + shift, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
         "LOG",
         mouse,
         actions,
         UiAction::ToggleBattleLog,
     );
     edge_button(
-        Rect::new(EDGE_X, 412.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
+        Rect::new(EDGE_X, 412.0 + shift, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
         "GUIDE",
         mouse,
         actions,
         UiAction::ToggleTacticalHelp,
     );
     edge_button(
-        Rect::new(EDGE_X, 462.0, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
+        Rect::new(EDGE_X, 462.0 + shift, EDGE_WIDTH, EDGE_BUTTON_HEIGHT),
         "MENU",
         mouse,
         actions,
