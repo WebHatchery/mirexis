@@ -32,10 +32,11 @@ impl Game {
                 self.state = AppState::Colony;
                 true
             }
-            "colony_utilities_1024" | "colony_utilities" => {
+            "colony_utilities_1024" | "colony_utilities" | "delete_save_confirm" => {
                 self.state = AppState::Colony;
                 self.show_utilities = true;
                 self.save_exists = true;
+                self.delete_save_armed = scene == "delete_save_confirm";
                 true
             }
             "facility_upgrades_1024" | "facility_upgrades" => {

@@ -31,8 +31,7 @@
   forecasts, cancellation, and Log. Desktop-check zoom/Focus Unit, pan/map edges,
   elevation, resize, both zoom limits, and drawer/forecast input exclusion without
   changing selection or issuing commands.
-- [ ] **Guidance, utilities, and records:** Move observer metrics behind disclosure;
-  remove utility/Settings filler, repeated archive headings/counts, Log instructions,
-  empty legacy rows, and duplicate ending slogans. Put Delete Save inside save
-  management with confirmation. Verify Help/restart/skip, required handoffs, and
+- [ ] **Guidance and records:** Move observer metrics behind disclosure;
+  remove repeated archive headings/counts, Log instructions, empty legacy rows,
+  and duplicate ending slogans. Verify Help/restart/skip, required handoffs, and
   completed-guide dismissal on ending screens.

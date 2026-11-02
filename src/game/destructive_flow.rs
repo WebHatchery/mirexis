@@ -23,8 +23,10 @@ impl Game {
             }
             UiAction::DeleteSave => {
                 self.delete_save_armed = true;
-                self.notifications
-                    .warning("Tap CONFIRM DELETE to clear the campaign save");
+                true
+            }
+            UiAction::CancelDeleteSave => {
+                self.delete_save_armed = false;
                 true
             }
             _ => false,

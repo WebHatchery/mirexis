@@ -169,7 +169,7 @@ $lines.Add("- ``ui_movement_route.png`` and ``ui_valid_shot.png``: transformed r
 $lines.Add("- ``ui_class_target.png``: transformed unit targeting and contextual card remain aligned.")
 $lines.Add("- ``ui_intent.png``: inspected hostile intent names active status effects and the remaining phases beside the forecast.")
 $lines.Add("- ``ui_colony.png``: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.")
-$lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, audio, title, deletion confirmation route, and return are grouped in a separate menu.")
+$lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, and deletion sit together under Save Management above audio, title, and return; ``ui_delete_save_confirm.png`` shows the in-place confirm/keep choice.")
 $lines.Add("- ``ui_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
 $lines.Add("- ``ui_facility_upgrades.png`` and ``ui_facility_upgrades_1024.png``: level-two choices use full-card touch targets, readable descriptions, and visible costs at both review sizes.")
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")

@@ -138,4 +138,5 @@ pub enum UiAction {
     Save,
     Load,
     DeleteSave,
+    CancelDeleteSave,
 }
