@@ -43,6 +43,14 @@ impl Game {
                 self.capture_facility_upgrades();
                 true
             }
+            "facility_upgrades_blocked" => {
+                self.capture_facility_upgrades();
+                // Short of materials with no stored power: some facilities lose
+                // power and the rest cannot afford a branch.
+                self.campaign.colony.resources.materials = 40;
+                self.campaign.colony.resources.power = 0;
+                true
+            }
             "settings" => {
                 self.state = AppState::Colony;
                 self.show_settings = true;
