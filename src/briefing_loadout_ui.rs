@@ -45,12 +45,6 @@ pub fn draw(
             .collect::<Vec<_>>()
             .join(" · ")
     };
-    macroquad_toolkit::ui::draw_ui_text_ex(
-        "SELECTED LOADOUT",
-        origin.x,
-        origin.y,
-        TextStyle::new(16.0, dark::ACCENT).params(),
-    );
     crate::portrait_ui::draw_character_portrait(
         assets,
         visuals,

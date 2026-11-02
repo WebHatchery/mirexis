@@ -20,6 +20,13 @@ pub enum RosterView {
     Equipment,
 }
 
+/// Briefing detail disclosed on request beside the always-visible risks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BriefingDetail {
+    EnemyIntel,
+    Loadout,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RosterChoice {
     Class(String),
@@ -68,6 +75,7 @@ pub enum UiAction {
     ReturnToColony,
     ToggleOperations,
     OpenOperationsFocus(OperationsFocus),
+    ToggleBriefingDetail(BriefingDetail),
     CloseOperationsFocus,
     OpenRoster,
     OpenGeneLab,

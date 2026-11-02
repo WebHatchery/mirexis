@@ -94,6 +94,7 @@ impl Game {
             played_audio_event_count: 0,
             phase_replay: PhaseReplay::default(),
             deployment_formation: FormationKind::default(),
+            briefing_detail: None,
             end_phase_armed: false,
             gamepad: GamepadInput::new(),
             gamepad_connected: false,

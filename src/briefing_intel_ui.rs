@@ -3,6 +3,8 @@
 use crate::campaign::CampaignState;
 use crate::colony::{BuildingKind, SIGNAL_CARTOGRAPHY_UPGRADE};
 use crate::data::{GameData, HazardKind, MissionDef, ObjectiveKind, Team};
+use crate::ui_action::{BriefingDetail, UiAction};
+use crate::ui_widgets::button_with_state;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, fit_text_to_box_ex, TextLayoutResult, TextStyle};
 
@@ -10,7 +12,20 @@ pub const INTEL_TEXT_WIDTH: f32 = 232.0;
 pub const INTEL_LINE_HEIGHT: f32 = 17.0;
 pub const INTEL_MIN_FONT_SIZE: f32 = 14.0;
 
-pub fn draw(campaign: &CampaignState, data: &GameData, mission: &MissionDef, origin: Vec2) {
+/// Intel rows that describe the enemy rather than a known risk; disclosed on click.
+pub fn is_enemy_detail(line: &str) -> bool {
+    line.starts_with("ROLES //") || line.starts_with("ABILITY //")
+}
+
+pub fn draw(
+    campaign: &CampaignState,
+    data: &GameData,
+    mission: &MissionDef,
+    origin: Vec2,
+    detail: Option<BriefingDetail>,
+    mouse: Vec2,
+    actions: &mut Vec<UiAction>,
+) {
     let danger = crate::danger_rating::for_mission(mission, data);
     macroquad_toolkit::ui::draw_ui_text_ex(
         &format!("THREAT // {} {}", danger.label(), danger.score),
@@ -26,8 +41,31 @@ pub fn draw(campaign: &CampaignState, data: &GameData, mission: &MissionDef, ori
     } else {
         intel_lines(data, mission)
     };
-    for (index, line) in lines.iter().enumerate() {
+    let (enemy, risks): (Vec<_>, Vec<_>) = lines.iter().partition(|line| is_enemy_detail(line));
+    for (index, line) in risks.iter().enumerate() {
         draw_intel_line(line, origin.x, origin.y + 24.0 + index as f32 * 17.0);
+    }
+    for (index, (label, option)) in [
+        ("ENEMY INTEL", BriefingDetail::EnemyIntel),
+        ("LOADOUT", BriefingDetail::Loadout),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if button_with_state(
+            Rect::new(origin.x + index as f32 * 116.0, 410.0, 108.0, 30.0),
+            label,
+            true,
+            detail == Some(option),
+            mouse,
+        ) {
+            actions.push(UiAction::ToggleBriefingDetail(option));
+        }
+    }
+    if detail == Some(BriefingDetail::EnemyIntel) {
+        for (index, line) in enemy.iter().enumerate() {
+            draw_intel_line(line, origin.x, 470.0 + index as f32 * 17.0);
+        }
     }
 }
 
@@ -101,34 +139,25 @@ pub fn intel_lines_with_cartography(
     .join(" · ");
     vec![
         format!(
-            "CONTRACT // {} · {} ROUNDS",
+            "{} · {} ROUNDS",
             objective_label(mission.objective_kind),
             mission.round_limit
         ),
         format!("HOSTILES // {}", hostiles.len()),
-        if roles.is_empty() {
-            "ROLES // UNKNOWN".to_owned()
-        } else {
-            format!("ROLES // {}", roles)
-        },
         format!("ABILITY // {}", ability),
-        if hazards.is_empty() {
-            "HAZARDS // NONE KNOWN".to_owned()
-        } else {
-            format!("HAZARDS // {}", hazards)
-        },
-        {
-            let wave_forecast = if cartography_active {
-                crate::reinforcements::briefing_forecast(data, mission)
-            } else {
-                crate::reinforcements::briefing_forecast_with_detail(data, mission, false)
-            };
-            wave_forecast.map_or_else(
-                || "WAVES // NONE".to_owned(),
-                |wave| format!("WAVES // {}", wave),
-            )
-        },
     ]
+    .into_iter()
+    .chain((!roles.is_empty()).then(|| format!("ROLES // {}", roles)))
+    .chain((!hazards.is_empty()).then(|| format!("HAZARDS // {}", hazards)))
+    .chain(
+        if cartography_active {
+            crate::reinforcements::briefing_forecast(data, mission)
+        } else {
+            crate::reinforcements::briefing_forecast_with_detail(data, mission, false)
+        }
+        .map(|wave| format!("WAVES // {}", wave)),
+    )
+    .collect()
 }
 
 pub fn objective_label(kind: ObjectiveKind) -> &'static str {

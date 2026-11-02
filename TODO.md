@@ -19,9 +19,6 @@
   Separate available choices from locked/future choices with prerequisites.
   Desktop-check Training, Techniques, and Equipment inspection/commit/cancel with
   recruited, advanced, locked, and long choices.
-- [ ] **Briefing:** Remove duplicate briefing headings/story and unknown
-  hazard/wave placeholders; disclose intelligence/loadout on click while
-  keeping known risks, formation, food, and Deploy visible.
 - [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
   Next Ready, and End Phase. Consolidate objective/round/selected state; remove
   branding, repeated drawer objective/Close, unearned technique placeholders,

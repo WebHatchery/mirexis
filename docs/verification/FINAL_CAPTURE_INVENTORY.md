@@ -41,14 +41,14 @@ Manifest: `scripts/capture_ui.ps1`
 - `ui_first_hour_dialogue.png`: required first-hour conversations use enlarged names, notes, and story text beside the visible CONTINUE control.
 - `ui_first_hour_promise.png`: the promise beat distinguishes a hardened outer route from a second-operation breach and focuses CONTINUE CAMPAIGN before continuation.
 - `ui_first_hour_operations.png`: guided colony handoff keeps the next mission briefing visible beside the focused event route and colony plan.
-- `ui_adaptation_operation.png` and `ui_escalation_operation.png`: threat-intelligence rows stay inside the right briefing column, with repeated hostile roles collapsed and long labels fitted before the deployment controls.
+- `ui_adaptation_operation.png` and `ui_escalation_operation.png`: known risks stay visible in the right briefing column; enemy roles/ability and the selected loadout open from ENEMY INTEL and LOADOUT (`ui_threat_briefing.png`, `ui_loadout_briefing.png`).
 - `ui_roster.png`, `ui_roster_techniques.png`, and `ui_roster_equipment.png`: preparation is split into three bounded comparison views with larger cards; `ui_roster_info.png` shows persistent touch inspection and a separate commit action.
 - `ui_recruited_roster.png`, `ui_ninth_roster.png`, `ui_advanced_roster.png`, `ui_relationships.png`, and `ui_trauma.png`: expanded names, loadouts, histories, and advanced choices stay within their respective panels.
 - `ui_battle_log.png` and `ui_phase_replay.png`: attack history and hostile replay beats use readable display names, name HIT/MISS outcomes with immediate damage consequences, and the battle log distinguishes ability, recovery, status, objective, and cover events with matching counts on each filter.
 - `ui_debrief.png`: the operation result uses stronger report text for rewards and squad consequences; the notification stack names each automatic technique learned.
 - `ui_finale_debrief.png`: the completed-campaign title, bounded legacy summary, operation result, and reward card remain separated and readable.
 - `ui_redoubt_end.png`, `ui_commonwealth_end.png`, and `ui_threshold_end.png`: ending summaries route to a dedicated colony legacy register without crowding Operations.
-- `ui_gene_lab.png` and `ui_recruited_gene_lab.png`: the mutation anatomy scan label remains visible above the separated irreversible evolution cards.
+- `ui_gene_lab.png` and `ui_recruited_gene_lab.png`: one lab status line in the header and a single irreversible warning above the Evolve buttons.
 - `ui_combat_feedback.png`: hit, miss, critical, damage, recovery, objective, and cover callouts remain anchored to their affected field locations in separate readable plates above unit effects.
 - `ui_construction.png`: placement blueprint and reserved resources remain visible at fixed building scale.
 

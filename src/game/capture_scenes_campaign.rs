@@ -262,11 +262,13 @@ impl Game {
                     4,
                     OperationModifier::BroodFrenzy,
                 );
+                self.briefing_detail = Some(crate::ui_action::BriefingDetail::EnemyIntel);
                 self.state = AppState::MissionBriefing;
                 true
             }
             "loadout_briefing" => {
                 self.capture_trauma();
+                self.briefing_detail = Some(crate::ui_action::BriefingDetail::Loadout);
                 self.state = AppState::MissionBriefing;
                 true
             }

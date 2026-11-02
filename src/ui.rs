@@ -193,11 +193,18 @@ pub fn briefing_modifier_copy(mission: &MissionDef) -> String {
     )
 }
 
+/// Player-chosen briefing state: squad formation and the disclosed detail.
+#[derive(Debug, Clone, Copy)]
+pub struct BriefingChoices {
+    pub formation: crate::formation::FormationKind,
+    pub detail: Option<crate::ui_action::BriefingDetail>,
+}
+
 pub fn draw_mission_briefing(
     data: &GameData,
     campaign: &CampaignState,
     mission: &MissionDef,
-    formation: crate::formation::FormationKind,
+    choices: BriefingChoices,
     assets: &AssetManager,
     visuals: &VisualCatalog,
     ui: &VirtualUi,
@@ -214,7 +221,7 @@ pub fn draw_mission_briefing(
     let panel = Rect::new(150.0, 90.0, 980.0, 540.0);
     draw_surface_with_title(
         panel,
-        Some("MISSION BRIEFING // OUTER SETTLEMENT"),
+        Some("MISSION BRIEFING"),
         &SurfaceStyle::new(Color::new(0.045, 0.065, 0.075, 0.98))
             .with_border(1.0, Color::new(0.25, 0.58, 0.52, 0.9))
             .with_header(48.0, Color::new(0.07, 0.12, 0.13, 1.0)),
@@ -236,14 +243,6 @@ pub fn draw_mission_briefing(
         7.0,
         dark::TEXT,
     );
-    if campaign.operations_completed == 0 {
-        macroquad_toolkit::ui::draw_ui_text_ex(
-            "MARA VENN // Get the refuge lights back. Bring my people home.",
-            200.0,
-            314.0,
-            TextStyle::new(15.0, dark::ACCENT).params(),
-        );
-    }
     draw_mission_vignette(data, mission, assets, visuals);
     if mission.operation_modifier != crate::data::OperationModifier::None {
         let modifier = briefing_modifier_bounds();
@@ -279,12 +278,22 @@ pub fn draw_mission_briefing(
             TextStyle::new(16.0, dark::TEXT).params(),
         );
     }
-    crate::briefing_intel_ui::draw(campaign, data, mission, vec2(880.0, 328.0));
-    crate::briefing_loadout_ui::draw(campaign, data, assets, visuals, vec2(880.0, 454.0));
+    crate::briefing_intel_ui::draw(
+        campaign,
+        data,
+        mission,
+        vec2(880.0, 328.0),
+        choices.detail,
+        mouse,
+        &mut actions,
+    );
+    if choices.detail == Some(crate::ui_action::BriefingDetail::Loadout) {
+        crate::briefing_loadout_ui::draw(campaign, data, assets, visuals, vec2(880.0, 452.0));
+    }
     crate::briefing_deployment_ui::draw(
         campaign,
         data,
-        formation,
+        choices.formation,
         assets,
         visuals,
         mouse,
@@ -338,11 +347,7 @@ pub fn draw_mission_vignette(
         Color::new(0.015, 0.035, 0.04, 0.94),
     );
     draw_ui_text_ex(
-        &format!(
-            "{} // {} ROUNDS",
-            mission.hostile_faction.to_uppercase(),
-            mission.round_limit
-        ),
+        &mission.hostile_faction.to_uppercase(),
         frame.x + 10.0,
         frame.bottom() - 8.0,
         TextStyle::new(11.0, dark::TEXT_BRIGHT).params(),
