@@ -134,6 +134,7 @@ impl Game {
     pub fn reset_transient_state_after_load(&mut self) {
         clear_first_hour_help(&mut self.campaign.first_hour);
         self.reset_tactical_transients(false);
+        self.debrief_techniques.clear();
         self.new_campaign_armed = false;
         self.delete_save_armed = false;
     }

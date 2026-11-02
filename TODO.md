@@ -36,7 +36,3 @@
   empty legacy rows, and duplicate ending slogans. Put Delete Save inside save
   management with confirmation. Verify Help/restart/skip, required handoffs, and
   completed-guide dismissal on ending screens.
-- [ ] **Debrief:** Use one recovery summary and one squad consequence area; remove
-  repeated counts, no-injury filler, and the Return footer. Group technique unlocks
-  inside the panel and retain inspectable permanent effects. Verify victory,
-  defeat, recruits, injuries, loss, reserves, and finale states.

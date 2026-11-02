@@ -30,6 +30,7 @@ impl Game {
         self.notifications = NotificationManager::new();
         self.events = EventBus::new();
         self.last_outcome = None;
+        self.debrief_techniques.clear();
         self.autosave = Default::default();
         self.targeting = None;
         self.show_tactical_help = false;

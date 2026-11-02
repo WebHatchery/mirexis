@@ -1,7 +1,8 @@
 //! Operation-result and campaign-finale presentation.
 
-use crate::campaign::CampaignState;
+use crate::campaign::{CampaignState, CharacterRecord};
 use crate::data::MissionDef;
+use crate::skill_training::LearnedTechnique;
 use crate::state::{CharacterConsequence, MissionOutcome, ObjectiveState};
 use crate::ui::{UiAction, LOGICAL_HEIGHT, LOGICAL_WIDTH};
 use crate::ui_widgets::button;
@@ -87,13 +88,14 @@ pub fn debrief_roster_indices(
 
 pub fn draw_debrief(
     mission: &MissionDef,
-    outcome: &MissionOutcome,
-    deployed_ids: &[String],
-    campaign: &CampaignState,
+    view: &DebriefView,
     assets: &AssetManager,
     visuals: &VisualCatalog,
     ui: &VirtualUi,
 ) -> Vec<UiAction> {
+    let DebriefView {
+        campaign, outcome, ..
+    } = *view;
     let mut actions = Vec::new();
     let mouse = crate::ui::pointer_position(ui);
     draw_rectangle(
@@ -169,27 +171,8 @@ pub fn draw_debrief(
             dark::ACCENT,
         );
     }
-    let injuries = if outcome.colonists_incapacitated.is_empty() {
-        "No squad incapacitations".to_owned()
-    } else {
-        format!(
-            "Incapacitated: {}",
-            outcome
-                .colonists_incapacitated
-                .iter()
-                .map(|entry| entry.name.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
-        )
-    };
-    let mut report = vec![
+    let report = [
         format!("Operation: {}", mission.name),
-        format!(
-            "Squad returned: {}/{}",
-            outcome.colonists_deployed - outcome.colonists_incapacitated.len(),
-            outcome.colonists_deployed
-        ),
-        injuries,
         format!("Hostiles neutralised: {}", outcome.hostiles_neutralised),
         format!(
             "Recovered: {} materials · {} biomass · {} power",
@@ -197,19 +180,6 @@ pub fn draw_debrief(
         ),
         experience_summary(outcome),
     ];
-    if won && outcome.colonists_deployed > 1 {
-        report.push("Shared victory strengthened squad relationships".to_owned());
-    }
-    if campaign.last_operation_had_commons_meal() {
-        report.push(if won {
-            "Commons meal carried the squad's bond into the field".to_owned()
-        } else {
-            "Commons meal gave the squad a table to return to".to_owned()
-        });
-    }
-    if !outcome.colonists_incapacitated.is_empty() {
-        report.push("Incapacitation left a lasting tradeoff scar".to_owned());
-    }
     for (index, line) in report.iter().enumerate() {
         debrief_text(
             line,
@@ -217,14 +187,14 @@ pub fn draw_debrief(
             if finale {
                 292.0 + index as f32 * 17.0
             } else {
-                258.0 + index as f32 * 22.0
+                258.0 + index as f32 * 24.0
             },
             if finale { 15.0 } else { 18.0 },
             dark::TEXT,
         );
     }
-    draw_field_record(mission, outcome, assets, visuals, won);
-    draw_squad_tableau(campaign, outcome, deployed_ids, assets, visuals, won);
+    draw_field_record(mission, assets, visuals, won);
+    draw_squad_consequences(view, assets, visuals, mouse);
     if button(
         crate::first_hour_ui::debrief_return_button_bounds(),
         return_button_label(campaign),
@@ -233,28 +203,16 @@ pub fn draw_debrief(
     ) {
         actions.push(UiAction::ReturnToColony);
     }
-    debrief_text(
-        if crate::demo::campaign_is_complete(campaign.operations_completed) {
-            "TAP FINISH DEMO // ENTER / SPACE / PAD A"
-        } else {
-            "TAP RETURN TO COLONY // ENTER / SPACE / PAD A"
-        },
-        438.0,
-        672.0,
-        13.0,
-        dark::TEXT_DIM,
-    );
     actions
 }
 
 pub fn draw_field_record(
     mission: &MissionDef,
-    outcome: &MissionOutcome,
     assets: &AssetManager,
     visuals: &VisualCatalog,
     won: bool,
 ) {
-    let panel = Rect::new(752.0, 148.0, 338.0, 260.0);
+    let panel = Rect::new(752.0, 148.0, 338.0, 222.0);
     draw_surface(
         panel,
         &SurfaceStyle::new(Color::new(0.028, 0.052, 0.058, 0.98))
@@ -329,64 +287,139 @@ pub fn draw_field_record(
         13.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
-    debrief_text(
-        format!(
-            "SALVAGE  M{:02}  B{:02}  P{:02}    LOSSES {}",
-            outcome.materials_awarded,
-            outcome.biomass_awarded,
-            outcome.power_awarded,
-            outcome.colonists_incapacitated.len()
-        ),
-        panel.x + 18.0,
-        panel.y + 218.0,
-        14.0,
-        dark::TEXT_BRIGHT,
-    );
     draw_rectangle(
         panel.x + 18.0,
-        panel.y + 232.0,
+        panel.y + 200.0,
         panel.w - 36.0,
         4.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
 }
 
-pub fn draw_squad_tableau(
-    campaign: &CampaignState,
-    outcome: &MissionOutcome,
-    deployed_ids: &[String],
+/// Everything the debrief reads for one finished operation.
+#[derive(Clone, Copy)]
+pub struct DebriefView<'a> {
+    pub campaign: &'a CampaignState,
+    pub outcome: &'a MissionOutcome,
+    pub deployed_ids: &'a [String],
+    pub techniques: &'a [LearnedTechnique],
+}
+
+impl DebriefView<'_> {
+    pub fn won(&self) -> bool {
+        self.outcome.result == ObjectiveState::Victory
+    }
+}
+
+/// One permanent effect a colonist carries out of the operation.
+pub struct PermanentEffect {
+    pub label: String,
+    pub detail: String,
+    pub scar: bool,
+}
+
+/// Bond notes the operation left on the whole squad.
+pub fn squad_notes(campaign: &CampaignState, outcome: &MissionOutcome) -> Vec<&'static str> {
+    let won = outcome.result == ObjectiveState::Victory;
+    let mut notes = Vec::new();
+    if won && outcome.colonists_deployed > 1 {
+        notes.push("Bonds strengthened by shared victory");
+    }
+    if campaign.last_operation_had_commons_meal() {
+        notes.push(if won {
+            "Commons meal carried the bond"
+        } else {
+            "Commons meal gave them a table to return to"
+        });
+    }
+    notes
+}
+
+pub fn permanent_effects(
+    view: &DebriefView,
+    character: &CharacterRecord,
+    status: SquadStatus,
+) -> Vec<PermanentEffect> {
+    let mut effects = view
+        .techniques
+        .iter()
+        .filter(|technique| technique.character_id == character.id)
+        .map(|technique| PermanentEffect {
+            label: format!("TECHNIQUE · {}", technique.name),
+            detail: technique.description.clone(),
+            scar: false,
+        })
+        .collect::<Vec<_>>();
+    if status == SquadStatus::Scar {
+        let recovery = character
+            .injuries
+            .iter()
+            .map(|injury| injury.recovery_operations)
+            .max()
+            .map(|operations| format!("recovering {operations} operation(s)"));
+        let (label, effect) = match character.traumas.last() {
+            Some(trauma) => (
+                format!("SCAR · {}", trauma.name),
+                Some(trauma.effect.clone()),
+            ),
+            None => ("INCAPACITATED".to_owned(), None),
+        };
+        let detail = [effect, recovery]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(" · ");
+        effects.push(PermanentEffect {
+            label,
+            detail,
+            scar: true,
+        });
+    }
+    effects
+}
+
+fn status_color(status: SquadStatus, won: bool) -> Color {
+    match status {
+        SquadStatus::Scar => dark::NEGATIVE,
+        SquadStatus::Returned if won => dark::POSITIVE,
+        SquadStatus::Returned => dark::WARNING,
+        SquadStatus::Reserve => dark::TEXT_DIM,
+    }
+}
+
+/// The single squad consequence area: status cards, technique unlocks, bond
+/// notes, and an inspection line for the hovered colonist's permanent effects.
+pub fn draw_squad_consequences(
+    view: &DebriefView,
     assets: &AssetManager,
     visuals: &VisualCatalog,
-    won: bool,
+    mouse: Vec2,
 ) {
-    debrief_text(
-        "SQUAD STATE // RETURNED / SCARRED / RESERVE",
-        200.0,
-        438.0,
-        15.0,
-        dark::ACCENT,
-    );
-    let roster_indices = debrief_roster_indices(&campaign.roster, deployed_ids);
+    debrief_text("SQUAD CONSEQUENCES", 200.0, 438.0, 15.0, dark::ACCENT);
+    let notes = squad_notes(view.campaign, view.outcome);
+    if !notes.is_empty() {
+        debrief_text(notes.join(" · "), 370.0, 438.0, 14.0, dark::TEXT_DIM);
+    }
+    let mut inspected: Option<(usize, Rect)> = None;
+    let mut first_with_effects: Option<(usize, Rect)> = None;
+    let roster_indices = debrief_roster_indices(&view.campaign.roster, view.deployed_ids);
     for (index, roster_index) in roster_indices.into_iter().enumerate() {
-        let character = &campaign.roster[roster_index];
+        let character = &view.campaign.roster[roster_index];
         let status = squad_status(
             &character.id,
-            deployed_ids,
-            &outcome.colonists_incapacitated,
+            view.deployed_ids,
+            &view.outcome.colonists_incapacitated,
         );
-        let rect = Rect::new(200.0 + index as f32 * 158.0, 458.0, 132.0, 108.0);
+        let rect = Rect::new(200.0 + index as f32 * 158.0, 458.0, 150.0, 108.0);
+        let portrait = Rect::new(rect.x, rect.y, 74.0, 84.0);
+        let color = status_color(status, view.won());
         crate::portrait_ui::draw_character_portrait(
             assets,
             visuals,
-            Rect::new(rect.x, rect.y, 74.0, 84.0),
+            portrait,
             &character.id,
             &character.name,
-            match status {
-                SquadStatus::Scar => dark::NEGATIVE,
-                SquadStatus::Returned if won => dark::POSITIVE,
-                SquadStatus::Returned => dark::WARNING,
-                SquadStatus::Reserve => dark::TEXT_DIM,
-            },
+            color,
         );
         debrief_text(
             &character.name,
@@ -404,12 +437,76 @@ pub fn draw_squad_tableau(
             rect.x + 80.0,
             rect.y + 30.0,
             14.0,
-            match status {
-                SquadStatus::Scar => dark::NEGATIVE,
-                SquadStatus::Returned if won => dark::POSITIVE,
-                SquadStatus::Returned => dark::WARNING,
-                SquadStatus::Reserve => dark::TEXT_DIM,
-            },
+            color,
         );
+        let learned = view
+            .techniques
+            .iter()
+            .filter(|technique| technique.character_id == character.id)
+            .collect::<Vec<_>>();
+        match learned.as_slice() {
+            [] => {}
+            [technique] => debrief_text(
+                format!("+ {}", technique.name),
+                rect.x + 80.0,
+                rect.y + 52.0,
+                13.0,
+                dark::ACCENT,
+            ),
+            many => debrief_text(
+                format!("+ {} TECHNIQUES", many.len()),
+                rect.x + 80.0,
+                rect.y + 52.0,
+                13.0,
+                dark::ACCENT,
+            ),
+        }
+        if permanent_effects(view, character, status).is_empty() {
+            continue;
+        }
+        first_with_effects.get_or_insert((roster_index, portrait));
+        if rect.contains(mouse) {
+            inspected = Some((roster_index, portrait));
+        }
+    }
+    let Some((roster_index, portrait)) = inspected.or(first_with_effects) else {
+        return;
+    };
+    draw_rectangle_lines(
+        portrait.x - 3.0,
+        portrait.y - 3.0,
+        portrait.w + 6.0,
+        portrait.h + 6.0,
+        2.0,
+        dark::ACCENT,
+    );
+    let character = &view.campaign.roster[roster_index];
+    let status = squad_status(
+        &character.id,
+        view.deployed_ids,
+        &view.outcome.colonists_incapacitated,
+    );
+    debrief_text(
+        character.name.to_uppercase(),
+        450.0,
+        590.0,
+        13.0,
+        dark::TEXT_DIM,
+    );
+    for (line, effect) in permanent_effects(view, character, status)
+        .iter()
+        .take(2)
+        .enumerate()
+    {
+        let y = 609.0 + line as f32 * 18.0;
+        let label_color = if effect.scar {
+            dark::NEGATIVE
+        } else {
+            dark::ACCENT
+        };
+        debrief_text(&effect.label, 450.0, y, 14.0, label_color);
+        let label_width =
+            macroquad_toolkit::ui::measure_ui_text(&effect.label, None, 14, 1.0).width;
+        debrief_text(&effect.detail, 462.0 + label_width, y, 14.0, dark::TEXT);
     }
 }

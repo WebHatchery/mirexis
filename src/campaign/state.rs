@@ -266,7 +266,7 @@ impl CampaignState {
         outcome: &MissionOutcome,
         mission: &MissionInstance,
         data: &GameData,
-    ) -> Vec<String> {
+    ) -> Vec<crate::skill_training::LearnedTechnique> {
         let deployed_ids = self
             .roster
             .iter()

@@ -81,11 +81,26 @@ impl CampaignState {
     }
 }
 
+/// A technique unlocked by operation experience, reported in the debrief.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LearnedTechnique {
+    pub character_id: String,
+    pub character_name: String,
+    pub name: String,
+    pub description: String,
+}
+
+impl LearnedTechnique {
+    pub fn label(&self) -> String {
+        format!("{}: {}", self.character_name, self.name)
+    }
+}
+
 pub fn learn_after_operation(
     campaign: &mut CampaignState,
     deployed_ids: &[String],
     data: &GameData,
-) -> Vec<String> {
+) -> Vec<LearnedTechnique> {
     let mut learned = Vec::new();
     for character_id in deployed_ids {
         let Some(character) = campaign
@@ -112,11 +127,16 @@ pub fn learn_after_operation(
                     >= campaign.skill_experience_required(technique.experience_required)
                     && !character.learned_skills.contains(&technique.id)
             })
-            .map(|technique| technique.id.clone())
+            .cloned()
             .collect::<Vec<_>>();
-        for skill_id in eligible {
-            if let Ok(name) = campaign.learn_skill(character_id, &skill_id, data) {
-                learned.push(format!("{}: {}", character_name, name));
+        for technique in eligible {
+            if let Ok(name) = campaign.learn_skill(character_id, &technique.id, data) {
+                learned.push(LearnedTechnique {
+                    character_id: character_id.clone(),
+                    character_name: character_name.clone(),
+                    name,
+                    description: technique.description,
+                });
             }
         }
     }

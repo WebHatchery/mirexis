@@ -71,6 +71,7 @@ pub struct Game {
     events: EventBus<UiAction>,
     save_exists: bool,
     last_outcome: Option<MissionOutcome>,
+    debrief_techniques: Vec<crate::skill_training::LearnedTechnique>,
     autosave: AutoSaveManager,
     targeting: Option<TacticalTargeting>,
     show_tactical_help: bool,
@@ -245,11 +246,15 @@ impl Game {
             ),
             AppState::Debrief => crate::ui_debrief::draw_debrief(
                 &self.active_mission,
-                self.last_outcome
-                    .as_ref()
-                    .expect("debrief requires an outcome"),
-                &self.session.deployed_colonist_ids(),
-                &self.campaign,
+                &crate::ui_debrief::DebriefView {
+                    campaign: &self.campaign,
+                    outcome: self
+                        .last_outcome
+                        .as_ref()
+                        .expect("debrief requires an outcome"),
+                    deployed_ids: &self.session.deployed_colonist_ids(),
+                    techniques: &self.debrief_techniques,
+                },
                 &self.assets,
                 &self.visuals,
                 &virtual_ui,

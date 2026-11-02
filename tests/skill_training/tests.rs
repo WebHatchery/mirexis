@@ -125,6 +125,7 @@ fn operation_learning_report_uses_the_colonist_display_name() {
 
     let learned = super::learn_after_operation(&mut campaign, &["kira_voss".to_owned()], &data);
 
-    assert_eq!(learned, vec!["Kira Voss: Slipstep"]);
-    assert!(!learned[0].contains("kira_voss"));
+    assert_eq!(learned.len(), 1);
+    assert_eq!(learned[0].label(), "Kira Voss: Slipstep");
+    assert!(!learned[0].label().contains("kira_voss"));
 }

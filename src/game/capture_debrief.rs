@@ -19,16 +19,12 @@ impl Game {
                 character.experience = 20;
             }
         }
-        let learned_techniques = crate::skill_training::learn_after_operation(
+        self.debrief_techniques = crate::skill_training::learn_after_operation(
             &mut self.campaign,
             &deployed_ids,
             &self.data,
         );
         self.last_outcome = self.session.mission_outcome(&self.active_mission);
-        for technique in learned_techniques {
-            self.notifications
-                .success(format!("Technique learned · {technique}"));
-        }
         self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstReturn;
         self.state = AppState::Debrief;
     }
@@ -43,6 +39,9 @@ impl Game {
             }
         }
         self.last_outcome = self.session.mission_outcome(&self.active_mission);
+        if let Some(outcome) = &self.last_outcome {
+            self.campaign.apply_injury_consequences(outcome, &self.data);
+        }
         self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstReturn;
         self.state = AppState::Debrief;
     }

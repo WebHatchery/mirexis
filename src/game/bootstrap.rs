@@ -81,6 +81,7 @@ impl Game {
             events: EventBus::<UiAction>::new(),
             save_exists,
             last_outcome: None,
+            debrief_techniques: Vec::new(),
             autosave: AutoSaveManager::default(),
             targeting: None,
             show_tactical_help: false,
