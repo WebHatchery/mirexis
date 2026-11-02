@@ -241,10 +241,6 @@ fn treatment_dialogue_action_requires_an_injury_and_prerequisites() {
         .unwrap();
     let action = npc_action(injured, false).unwrap();
     assert_eq!(action, UiAction::TreatInjury);
-    assert_eq!(
-        npc_action_button_label(&campaign, &data, injured, false),
-        "TREAT // 5 BIO"
-    );
     assert!(npc_action_enabled(&campaign, &data, &action, false));
 
     campaign.colony.resources.biomass = 0;

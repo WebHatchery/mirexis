@@ -61,7 +61,8 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         campaign.deployment_food_cost(data),
         mouse,
         operations_open,
-        interaction_enabled,
+        // A colonist dialogue is modal: header routes wait until it closes.
+        interaction_enabled && !explorer.is_talking(),
         &mut actions,
     );
     if operations_open {

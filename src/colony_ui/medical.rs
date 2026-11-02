@@ -16,7 +16,7 @@ pub fn treatment_button_label_for_state(
     } else if biomass < treatment_cost {
         format!("TREAT // NEED {} BIO", treatment_cost)
     } else {
-        format!("TREAT // {} BIO", treatment_cost)
+        format!("TREAT // {} OF {} BIO", treatment_cost, biomass)
     }
 }
 

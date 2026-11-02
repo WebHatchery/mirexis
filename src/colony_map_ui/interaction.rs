@@ -78,7 +78,10 @@ pub fn draw_hover_card(
         } else if building.kind == BuildingKind::Commons {
             let food_cost = campaign.commons_meal_food_cost();
             if campaign.commons_meal_available() {
-                format!("COMMONS // TAP TO HOST SHARED MEAL // {food_cost} FOOD")
+                format!(
+                    "COMMONS // TAP TO HOST SHARED MEAL // {food_cost} OF {} FOOD",
+                    campaign.colony.resources.food
+                )
             } else if campaign.commons_meal_operation == Some(campaign.operations_completed) {
                 "COMMONS // SHARED MEAL ALREADY HOSTED THIS OPERATION".to_owned()
             } else {
@@ -87,8 +90,9 @@ pub fn draw_hover_card(
         } else if building.kind == BuildingKind::RelayMast {
             if campaign.relay_scan_available() {
                 format!(
-                    "RELAY MAST // TAP TO SCAN // {} POWER // +{} ATTENTION",
+                    "RELAY MAST // TAP TO SCAN // {} OF {} POWER // +{} ATTENTION",
                     crate::campaign::RELAY_SCAN_POWER_COST,
+                    campaign.colony.resources.power,
                     crate::campaign::RELAY_SIGNAL_ATTENTION
                 )
             } else if campaign.relay_scan_operation == Some(campaign.operations_completed) {
