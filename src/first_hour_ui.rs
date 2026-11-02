@@ -62,7 +62,7 @@ pub fn draw_in_briefing(
 }
 
 pub fn debrief_return_button_bounds() -> Rect {
-    Rect::new(200.0, 574.0, 220.0, 48.0)
+    Rect::new(200.0, 588.0, 220.0, 48.0)
 }
 
 pub fn begin_arrival_button_bounds() -> Rect {
