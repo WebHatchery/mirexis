@@ -195,7 +195,7 @@ pub fn memorial_entries(campaign: &CampaignState) -> Vec<MemorialEntry<'_>> {
 }
 
 pub fn draw_record_row(character: &CharacterRecord, detail: CharacterDetail<'_>, index: usize) {
-    let row = Rect::new(190.0, 160.0 + index as f32 * 70.0, 860.0, 60.0);
+    let row = Rect::new(190.0, 128.0 + index as f32 * 70.0, 860.0, 60.0);
     draw_rectangle(
         row.x,
         row.y,
@@ -245,7 +245,7 @@ pub fn draw_record_row(character: &CharacterRecord, detail: CharacterDetail<'_>,
 }
 
 pub fn draw_lost_objective_row(objective: &LostObjectiveRecord, index: usize) {
-    let row = Rect::new(190.0, 160.0 + index as f32 * 70.0, 860.0, 60.0);
+    let row = Rect::new(190.0, 128.0 + index as f32 * 70.0, 860.0, 60.0);
     draw_rectangle(
         row.x,
         row.y,

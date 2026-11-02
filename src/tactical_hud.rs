@@ -210,6 +210,12 @@ pub fn edge_button(
     }
 }
 
+/// Top of the drawer's action rows, directly under the selected unit's
+/// details (or the hostile inspector, which ends at the same line).
+pub fn drawer_actions_top(panel: Rect) -> f32 {
+    panel.y + 330.0
+}
+
 pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<UiAction>) {
     let panel = crate::ui::tactical_command_panel_rect();
     draw_surface_with_title(
@@ -237,7 +243,7 @@ pub fn draw_command_panel(ctx: &UiContext<'_>, mouse: Vec2, actions: &mut Vec<Ui
     crate::skill_ui::draw_action_buttons(
         ctx,
         selected,
-        Rect::new(x, panel.bottom() - 190.0, panel.w - 36.0, 34.0),
+        Rect::new(x, drawer_actions_top(panel), panel.w - 36.0, 34.0),
         mouse,
         actions,
     );
@@ -365,7 +371,7 @@ pub fn draw_ability_actions(
 ) {
     let action_width = (panel.w - 52.0) / 3.0;
     if button(
-        Rect::new(x, panel.bottom() - 148.0, action_width, 34.0),
+        Rect::new(x, drawer_actions_top(panel) + 42.0, action_width, 34.0),
         crate::ui::mutation_button_label(selected, ctx.session.can_activate_selected_mutation()),
         ctx.session.can_activate_selected_mutation(),
         mouse,
@@ -377,7 +383,7 @@ pub fn draw_ability_actions(
         selected,
         Rect::new(
             x + action_width + 8.0,
-            panel.bottom() - 148.0,
+            drawer_actions_top(panel) + 42.0,
             action_width,
             34.0,
         ),
@@ -389,7 +395,7 @@ pub fn draw_ability_actions(
         selected,
         Rect::new(
             x + (action_width + 8.0) * 2.0,
-            panel.bottom() - 148.0,
+            drawer_actions_top(panel) + 42.0,
             action_width,
             34.0,
         ),
@@ -408,7 +414,7 @@ pub fn draw_overwatch_action(
 ) {
     let overwatch_enabled = ctx.session.can_set_selected_overwatch();
     if button(
-        Rect::new(x, panel.bottom() - 104.0, panel.w - 36.0, 44.0),
+        Rect::new(x, drawer_actions_top(panel) + 86.0, panel.w - 36.0, 44.0),
         crate::overwatch::overwatch_button_label(selected, overwatch_enabled),
         overwatch_enabled,
         mouse,

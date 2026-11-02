@@ -104,7 +104,11 @@ pub fn draw_command_focus(ctx: &UiContext<'_>) {
                 let Some(slot) = ability_focus_slot(ctx.session) else {
                     return;
                 };
-                ability_focus_rect(x, panel.bottom() - 148.0, slot)
+                ability_focus_rect(
+                    x,
+                    crate::tactical_hud::drawer_actions_top(panel) + 42.0,
+                    slot,
+                )
             }
             TacticalLesson::Attack | TacticalLesson::ApplyLearning => {
                 let Some(rect) = attack_focus_rect(ctx.session) else {

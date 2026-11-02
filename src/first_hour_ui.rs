@@ -233,7 +233,9 @@ pub fn draw_help(
     actions: &mut Vec<UiAction>,
 ) {
     draw_rectangle(0.0, 0.0, 1280.0, 720.0, Color::new(0.01, 0.02, 0.025, 0.84));
-    let panel = Rect::new(200.0, 92.0, 880.0, 536.0);
+    // Hidden metrics release their band so the actions sit under the guide.
+    let shift = if progress.metrics_open { 0.0 } else { -104.0 };
+    let panel = Rect::new(200.0, 92.0, 880.0, 536.0 + shift);
     draw_surface(
         panel,
         &SurfaceStyle::new(Color::new(0.04, 0.07, 0.075, 0.99))
@@ -278,7 +280,7 @@ pub fn draw_help(
         draw_metrics(progress);
     }
     if button(
-        Rect::new(240.0, 542.0, 210.0, 42.0),
+        Rect::new(240.0, 542.0 + shift, 210.0, 42.0),
         &copy.first_hour_help_return_button,
         true,
         mouse,
@@ -286,7 +288,7 @@ pub fn draw_help(
         actions.push(UiAction::ToggleFirstHourHelp);
     }
     if button(
-        Rect::new(466.0, 542.0, 210.0, 42.0),
+        Rect::new(466.0, 542.0 + shift, 210.0, 42.0),
         &copy.first_hour_help_restart_button,
         true,
         mouse,
@@ -294,7 +296,7 @@ pub fn draw_help(
         actions.push(UiAction::RestartFirstHourTutorial);
     }
     if button(
-        Rect::new(692.0, 542.0, 210.0, 42.0),
+        Rect::new(692.0, 542.0 + shift, 210.0, 42.0),
         if progress.guidance_enabled {
             &copy.first_hour_help_skip_button
         } else {
@@ -305,7 +307,13 @@ pub fn draw_help(
     ) {
         actions.push(UiAction::SkipFirstHourTutorial);
     }
-    text(&copy.first_hour_skip_notice, 240.0, 608.0, 13.0, dark::TEXT);
+    text(
+        &copy.first_hour_skip_notice,
+        240.0,
+        608.0 + shift,
+        13.0,
+        dark::TEXT,
+    );
 }
 
 pub fn draw_metrics(progress: &FirstHourProgress) {
