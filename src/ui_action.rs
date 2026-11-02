@@ -18,6 +18,7 @@ pub enum RosterView {
     Training,
     Techniques,
     Equipment,
+    Profile,
 }
 
 /// Briefing detail disclosed on request beside the always-visible risks.

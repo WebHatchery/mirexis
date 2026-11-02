@@ -14,7 +14,7 @@ pub fn draw_selected_character(
     let panel = Rect::new(316.0, 96.0, 946.0, 580.0);
     draw_surface_with_title(
         panel,
-        Some("COLONIST / TRAINING / TECHNIQUES / EQUIPMENT"),
+        Some("SELECTED COLONIST"),
         &SurfaceStyle::new(Color::new(0.055, 0.07, 0.08, 0.98))
             .with_border(1.0, Color::new(0.25, 0.38, 0.40, 0.8))
             .with_header(42.0, Color::new(0.08, 0.105, 0.115, 1.0)),
@@ -31,6 +31,7 @@ pub fn draw_selected_character(
         RosterView::Equipment => {
             draw_equipment_controls(campaign, character, data, assets, visuals, mouse, actions)
         }
+        RosterView::Profile => super::profile::draw_profile(campaign, assets, visuals, character),
     }
     if button(
         Rect::new(1020.0, 103.0, 214.0, 30.0),
@@ -60,44 +61,22 @@ fn draw_character_profile(
     draw_ui_text_ex(
         &character.name,
         484.0,
-        174.0,
+        180.0,
         TextStyle::new(30.0, dark::TEXT_BRIGHT).params(),
-    );
-    draw_text_block(
-        &character.biography,
-        484.0,
-        190.0,
-        730.0,
-        62.0,
-        18.0,
-        3.0,
-        dark::TEXT,
     );
     let mutation = data
         .mutations
         .iter()
         .find(|entry| entry.id == character.mutation_id)
         .map_or(character.mutation_id.as_str(), |entry| entry.name.as_str());
-    draw_text_block(
+    draw_ui_text_ex(
         &format!(
-            "LEVEL {} · {} XP · {} · {:?} · ORIGIN {}",
-            character.level,
-            character.experience,
-            mutation,
-            character.availability,
-            if character.origin.is_empty() {
-                "COLONY FOUNDER"
-            } else {
-                character.origin.as_str()
-            }
+            "LEVEL {} · {} XP · {} · {:?}",
+            character.level, character.experience, mutation, character.availability,
         ),
-        344.0,
-        266.0,
-        868.0,
-        34.0,
-        16.0,
-        2.0,
-        dark::ACCENT,
+        484.0,
+        212.0,
+        TextStyle::new(16.0, dark::ACCENT).params(),
     );
     let equipment = character
         .equipment_ids
@@ -108,50 +87,18 @@ fn draw_character_profile(
         .join(" · ");
     draw_ui_text_ex(
         &format!("LOADOUT  {}", equipment),
-        344.0,
-        309.0,
+        484.0,
+        238.0,
         TextStyle::new(15.0, dark::TEXT).params(),
     );
-    if let Some(history) = character_history(campaign, character) {
-        draw_text_block(&history, 344.0, 311.0, 868.0, 29.0, 14.0, 1.0, dark::TEXT);
-    }
-}
-
-fn character_history(
-    campaign: &CampaignState,
-    character: &crate::campaign::CharacterRecord,
-) -> Option<String> {
-    let mut history = Vec::new();
-    if !character.event_legacies.is_empty() {
-        history.push(
-            character
-                .event_legacies
-                .iter()
-                .map(|legacy| format!("{} ({:+} {})", legacy.name, legacy.amount, legacy.stat))
-                .collect::<Vec<_>>()
-                .join(" · "),
+    if let Some(summary) = super::profile::bonds_and_scars(campaign, character) {
+        draw_ui_text_ex(
+            &summary,
+            484.0,
+            262.0,
+            TextStyle::new(14.0, dark::TEXT).params(),
         );
     }
-    if !character.traumas.is_empty() {
-        let trauma_ward_active = campaign
-            .colony
-            .has_active_upgrade(BuildingKind::Infirmary, TRAUMA_WARD_UPGRADE);
-        history.push(
-            character
-                .traumas
-                .iter()
-                .map(|trauma| {
-                    format!(
-                        "{} ({})",
-                        trauma.name,
-                        crate::trauma::effective_effect(trauma, trauma_ward_active)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(" · "),
-        );
-    }
-    (!history.is_empty()).then(|| format!("HISTORY  {}", history.join(" / ")))
 }
 
 fn draw_tabs(view: RosterView, mouse: Vec2, actions: &mut Vec<UiAction>) {
@@ -159,11 +106,12 @@ fn draw_tabs(view: RosterView, mouse: Vec2, actions: &mut Vec<UiAction>) {
         (RosterView::Training, "TRAINING"),
         (RosterView::Techniques, "TECHNIQUES"),
         (RosterView::Equipment, "EQUIPMENT"),
+        (RosterView::Profile, "PROFILE"),
     ]
     .into_iter()
     .enumerate()
     {
-        let rect = Rect::new(344.0 + index as f32 * 296.0, 340.0, 282.0, 44.0);
+        let rect = Rect::new(344.0 + index as f32 * 222.0, 300.0, 208.0, 40.0);
         if button_with_state(rect, label, true, view == option, mouse) {
             actions.push(UiAction::SelectRosterView(option));
         }
@@ -177,16 +125,25 @@ fn draw_training_controls(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    for (index, class) in data.classes.iter().enumerate() {
+    let has_barracks = campaign.colony.has_facility(BuildingKind::Barracks);
+    let mut classes = data
+        .classes
+        .iter()
+        .map(|class| {
+            let lock = campaign.class_training_lock_reason(&character.id, class);
+            (class, lock)
+        })
+        .collect::<Vec<_>>();
+    classes.sort_by_key(|(class, lock)| (character.active_class != class.id, lock.is_some()));
+    for (index, (class, lock)) in classes.into_iter().enumerate() {
         let cost = campaign.training_cost(&character.id, class).unwrap_or(100);
-        let lock = campaign.class_training_lock_reason(&character.id, class);
-        let has_barracks = campaign.colony.has_facility(BuildingKind::Barracks);
+        let locked = lock.is_some();
         let affordable = campaign.colony.resources.materials >= cost as i32;
         let active = character.active_class == class.id;
         let status = if active {
             "ACTIVE".to_owned()
         } else if let Some(reason) = lock {
-            reason
+            format!("LOCKED · {reason}")
         } else if !has_barracks {
             "REQUIRES BARRACKS".to_owned()
         } else if !affordable {
@@ -211,13 +168,21 @@ fn draw_training_controls(
             &class.name,
             rect.x + 12.0,
             rect.y + 21.0,
-            TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
+            TextStyle::new(
+                17.0,
+                if locked {
+                    dark::TEXT_DIM
+                } else {
+                    dark::TEXT_BRIGHT
+                },
+            )
+            .params(),
         );
         draw_ui_text_ex(
             &status,
             rect.x + 12.0,
             rect.y + 40.0,
-            TextStyle::new(14.0, if active { dark::POSITIVE } else { dark::TEXT }).params(),
+            TextStyle::new(14.0, choice_status_color(active, locked)).params(),
         );
     }
 }
@@ -308,13 +273,20 @@ fn draw_equipment_controls(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    for (index, item) in data.equipment.iter().enumerate() {
+    let mut items = data.equipment.iter().collect::<Vec<_>>();
+    items.sort_by_key(|item| {
+        (
+            !character.equipment_ids.contains(&item.id),
+            !campaign.equipment_is_unlocked(item),
+        )
+    });
+    for (index, item) in items.into_iter().enumerate() {
         let cost = workshop_cost(campaign, &item.slot, data);
         let equipped = character.equipment_ids.contains(&item.id);
         let unlocked = campaign.equipment_is_unlocked(item);
         let prototype = campaign.salvage_prototypes > 0 && item.required_protocol.is_empty();
         let status = if !unlocked {
-            "LOCKED".to_owned()
+            equipment_lock_reason(item)
         } else if equipped {
             "EQUIPPED".to_owned()
         } else if prototype {
@@ -341,13 +313,46 @@ fn draw_equipment_controls(
             &item.name,
             rect.x + 54.0,
             rect.y + 20.0,
-            TextStyle::new(15.0, dark::TEXT_BRIGHT).params(),
+            TextStyle::new(
+                15.0,
+                if unlocked {
+                    dark::TEXT_BRIGHT
+                } else {
+                    dark::TEXT_DIM
+                },
+            )
+            .params(),
         );
         draw_ui_text_ex(
             &status,
             rect.x + 54.0,
             rect.y + 40.0,
-            TextStyle::new(14.0, if equipped { dark::POSITIVE } else { dark::TEXT }).params(),
+            TextStyle::new(14.0, choice_status_color(equipped, !unlocked)).params(),
         );
+    }
+}
+
+fn choice_status_color(active: bool, locked: bool) -> Color {
+    if active {
+        dark::POSITIVE
+    } else if locked {
+        dark::TEXT_DIM
+    } else {
+        dark::TEXT
+    }
+}
+
+/// Prerequisite shown on a locked equipment row.
+pub fn equipment_lock_reason(item: &crate::data::EquipmentDef) -> String {
+    let faction = item
+        .required_protocol
+        .split('_')
+        .next()
+        .unwrap_or_default()
+        .to_uppercase();
+    if item.requires_contact_trace {
+        format!("LOCKED · {faction} TRACE")
+    } else {
+        format!("LOCKED · {faction} PROTOCOL")
     }
 }

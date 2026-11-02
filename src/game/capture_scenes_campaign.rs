@@ -237,6 +237,7 @@ impl Game {
             }
             "relationships" => {
                 self.capture_relationships(AppState::Roster);
+                self.roster_view = crate::ui_action::RosterView::Profile;
                 true
             }
             "trauma" => {

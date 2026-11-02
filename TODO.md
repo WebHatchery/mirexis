@@ -14,11 +14,10 @@
   mission comparison. Show one facility upgrade pair at a time; name path outcomes
   and place blocking reasons beside choices. Verify first return, three offers,
   shortages, injury treatment, events, research, recruitment, salvage, and branches.
-- [ ] **Roster:** Move biographies, origin, and relationship history into a
-  labelled profile; retain relevant bonds/scars, loadout, readiness, and costs.
-  Separate available choices from locked/future choices with prerequisites.
-  Desktop-check Training, Techniques, and Equipment inspection/commit/cancel with
-  recruited, advanced, locked, and long choices.
+- [ ] **Roster interaction check:** In a running build, click through
+  Training, Techniques, Equipment, and Profile inspection/commit/cancel with a
+  recruited, an advanced, and a locked choice; confirm the reordered grids open
+  the item that was clicked.
 - [ ] **Tactical UI and camera:** Place objective interaction alongside Command,
   Next Ready, and End Phase. Consolidate objective/round/selected state; remove
   branding, repeated drawer objective/Close, unearned technique placeholders,

@@ -1,6 +1,7 @@
 //! Colony roster, training, and equipment presentation.
 mod choice_modal;
 pub mod detail;
+pub mod profile;
 pub use detail::*;
 
 use crate::campaign::{equipment_cost, CampaignState};
@@ -245,63 +246,5 @@ pub fn draw_character_list(
             row.y + 38.0,
             TextStyle::new(13.0, dark::TEXT).params(),
         );
-    }
-    let relationships = campaign.relationship_summaries(&campaign.selected_character_id);
-    draw_ui_text_ex(
-        "RELATIONSHIPS",
-        40.0,
-        622.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
-    );
-    if relationships.is_empty() {
-        draw_text_block(
-            "No shared victories yet. Deploy colonists together or resolve their events.",
-            40.0,
-            626.0,
-            230.0,
-            42.0,
-            14.0,
-            3.0,
-            dark::TEXT,
-        );
-    } else {
-        for (index, relationship) in relationships.iter().take(2).enumerate() {
-            draw_ui_text_ex(
-                relationship,
-                72.0,
-                643.0 + index as f32 * 20.0,
-                TextStyle::new(13.0, dark::TEXT).params(),
-            );
-        }
-        let selected_id = &campaign.selected_character_id;
-        for (index, relation) in campaign
-            .relationships
-            .iter()
-            .filter(|relation| {
-                relation.first_id == *selected_id || relation.second_id == *selected_id
-            })
-            .take(2)
-            .enumerate()
-        {
-            let partner_id = if relation.first_id == *selected_id {
-                &relation.second_id
-            } else {
-                &relation.first_id
-            };
-            if let Some(partner) = campaign
-                .roster
-                .iter()
-                .find(|character| character.id == *partner_id)
-            {
-                crate::portrait_ui::draw_character_portrait(
-                    assets,
-                    visuals,
-                    Rect::new(40.0, 627.0 + index as f32 * 20.0, 24.0, 24.0),
-                    &partner.id,
-                    &partner.name,
-                    Color::new(0.45, 0.78, 0.96, 1.0),
-                );
-            }
-        }
     }
 }
