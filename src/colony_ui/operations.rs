@@ -9,6 +9,7 @@ pub(super) struct OperationsDrawContext<'a> {
     pub(super) visuals: &'a VisualCatalog,
     pub(super) mouse: Vec2,
     pub(super) facility_upgrade_open: bool,
+    pub(super) upgrade_facility: Option<crate::colony::BuildingKind>,
     pub(super) operations_focus: Option<crate::ui_action::OperationsFocus>,
     pub(super) salvage_open: bool,
     pub(super) actions: &'a mut Vec<UiAction>,
@@ -22,13 +23,14 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
         visuals,
         mouse,
         facility_upgrade_open,
+        upgrade_facility,
         operations_focus,
         salvage_open,
         actions,
     } = context;
     if facility_upgrade_open {
         actions.clear();
-        upgrades::draw_modal(campaign, mouse, actions);
+        upgrades::draw_modal(campaign, upgrade_facility, mouse, actions);
         return;
     }
     if salvage_open {
@@ -298,7 +300,7 @@ fn draw_decision_panel(
             let selected = mission.id == campaign.strategy.selected_mission_id;
             let danger = crate::danger_rating::for_instance(mission, data);
             if colony_button(
-                Rect::new(878.0, 190.0 + index as f32 * 38.0, 362.0, 34.0),
+                Rect::new(878.0, 188.0 + index as f32 * 34.0, 362.0, 30.0),
                 &format!(
                     "{}{} // {}",
                     if selected { "> " } else { "" },
@@ -310,6 +312,15 @@ fn draw_decision_panel(
             ) {
                 actions.push(UiAction::SelectMission(mission.id.clone()));
             }
+        }
+        if let Some(mission) = campaign.strategy.selected_mission() {
+            let offers = campaign.strategy.mission_offers.len().min(3) as f32;
+            draw_ui_text_ex(
+                &mission_comparison_line(campaign, data, mission),
+                878.0,
+                188.0 + offers * 34.0 + 12.0,
+                TextStyle::new(13.0, dark::TEXT).params(),
+            );
         }
         if colony_button(
             mission_briefing_bounds(),
@@ -520,4 +531,33 @@ pub(super) fn draw_preparation(campaign: &CampaignState, mouse: Vec2, actions: &
     ) {
         actions.push(UiAction::CloseOperationsFocus);
     }
+}
+
+/// Decision-relevant summary for the selected offer: what it pays, how long
+/// it runs, what the current squad eats, and who is ready to go.
+pub fn mission_comparison_line(
+    campaign: &CampaignState,
+    data: &GameData,
+    mission: &crate::strategy::MissionInstance,
+) -> String {
+    let rewards = [
+        (mission.materials_reward, "MAT"),
+        (mission.biomass_reward, "BIO"),
+        (mission.power_reward, "PWR"),
+    ]
+    .into_iter()
+    .filter(|(amount, _)| *amount > 0)
+    .map(|(amount, label)| format!("+{amount} {label}"))
+    .collect::<Vec<_>>()
+    .join(" ");
+    let ready = campaign
+        .roster
+        .iter()
+        .filter(|character| character.availability == crate::campaign::Availability::Ready)
+        .count();
+    format!(
+        "{rewards} · {} RDS · {} FOOD · {ready} READY",
+        mission.round_limit,
+        campaign.deployment_food_cost(data)
+    )
 }

@@ -1,24 +1,16 @@
-//! Touch-visible level-two choices for the colony's upgradeable facilities.
+//! One-facility-at-a-time level-two choices for the colony's upgradeable facilities.
 
 use crate::campaign::CampaignState;
 use crate::colony::BuildingKind;
 use crate::ui::UiAction;
-use crate::ui_widgets::button;
+use crate::ui_widgets::{button, button_with_state};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{
     dark, draw_surface_with_title, draw_text_block_ex, SurfaceStyle, TextStyle,
 };
-use macroquad_toolkit::ui::RectExt;
 
 pub const UPGRADE_RECT: Rect = Rect::new(1064.0, 312.0, 176.0, 32.0);
 pub const UPGRADE_PANEL: Rect = Rect::new(80.0, 34.0, 1120.0, 670.0);
-pub const CONTENT_RECT: Rect = Rect::new(104.0, 0.0, 1072.0, 0.0);
-pub const FACILITY_LIST_Y: f32 = 143.0;
-pub const FACILITY_ROW_STEP: f32 = 127.0;
-pub const FACILITY_ROW_HEIGHT: f32 = 122.0;
-pub const FACILITY_COLUMN_WIDTH: f32 = 530.0;
-pub const OPTION_CARD_WIDTH: f32 = 253.0;
-pub const OPTION_CARD_HEIGHT: f32 = 86.0;
 pub const UPGRADEABLE_FACILITIES: [BuildingKind; 7] = [
     BuildingKind::CommandCentre,
     BuildingKind::Barracks,
@@ -67,7 +59,73 @@ pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<Ui
     }
 }
 
-pub fn draw_modal(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
+const LIST_X: f32 = 104.0;
+const LIST_Y: f32 = 150.0;
+const LIST_ROW: Rect = Rect::new(0.0, 0.0, 296.0, 60.0);
+const LIST_STEP: f32 = 66.0;
+const DETAIL_X: f32 = 424.0;
+const CARD_WIDTH: f32 = 364.0;
+const CARD_HEIGHT: f32 = 330.0;
+const CARD_Y: f32 = 196.0;
+
+/// The facility whose pair is shown: the chosen one, else the first ready,
+/// else the first built.
+pub fn shown_facility(
+    campaign: &CampaignState,
+    chosen: Option<BuildingKind>,
+) -> Option<(BuildingKind, &crate::colony::BuildingState)> {
+    let built = UPGRADEABLE_FACILITIES
+        .into_iter()
+        .filter_map(|kind| {
+            campaign
+                .colony
+                .buildings
+                .iter()
+                .find(|building| building.kind == kind)
+                .map(|building| (kind, building))
+        })
+        .collect::<Vec<_>>();
+    chosen
+        .and_then(|kind| built.iter().find(|(entry, _)| *entry == kind).copied())
+        .or_else(|| {
+            built
+                .iter()
+                .find(|(kind, building)| facility_status(campaign, *kind, building) == "READY")
+                .copied()
+        })
+        .or_else(|| built.first().copied())
+}
+
+/// Why a facility's branches cannot be queued right now, named in full.
+pub fn blocking_reason(
+    campaign: &CampaignState,
+    kind: BuildingKind,
+    building: &crate::colony::BuildingState,
+) -> Option<String> {
+    let materials = campaign.colony.resources.materials;
+    match facility_status(campaign, kind, building) {
+        "LEVEL 2 ACTIVE" => Some("Level 2 is already active here.".to_owned()),
+        "REPAIR FIRST" => Some("Repair this facility before choosing its branch.".to_owned()),
+        "PROJECT QUEUED" => {
+            Some("A branch is queued; it resolves after the next operation.".to_owned())
+        }
+        "NEEDS POWER" => {
+            Some("Restore power to this facility before choosing a branch.".to_owned())
+        }
+        "NEEDS MATERIALS" => Some(format!(
+            "Needs {} materials; the colony holds {materials}.",
+            kind.upgrade_cost()
+        )),
+        _ => None,
+    }
+}
+
+pub fn draw_modal(
+    campaign: &CampaignState,
+    chosen: Option<BuildingKind>,
+    mouse: Vec2,
+    actions: &mut Vec<UiAction>,
+) {
     draw_rectangle(
         0.0,
         0.0,
@@ -84,34 +142,16 @@ pub fn draw_modal(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAct
         TextStyle::new(22.0, dark::TEXT_BRIGHT),
     );
     super::draw_ui_text_ex(
-        "CHOOSE ONE UPGRADE FOR EACH FACILITY",
-        CONTENT_RECT.x,
-        112.0,
-        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
-    );
-    super::draw_ui_text_ex(
-        "PROJECT RESOLVES AFTER THE NEXT OPERATION",
-        CONTENT_RECT.x,
-        134.0,
+        &format!(
+            "{} MATERIALS HELD  ·  EACH BRANCH COSTS {}  ·  RESOLVES AFTER THE NEXT OPERATION",
+            campaign.colony.resources.materials,
+            UPGRADEABLE_FACILITIES[0].upgrade_cost()
+        ),
+        LIST_X,
+        122.0,
         TextStyle::new(15.0, dark::TEXT).params(),
     );
-    super::draw_ui_text_ex(
-        &format!("{} MATERIALS", campaign.colony.resources.materials),
-        CONTENT_RECT.right() - 280.0,
-        111.0,
-        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
-    );
-    let cost_note = format!(
-        "EACH LEVEL 2 UPGRADE COSTS {}",
-        UPGRADEABLE_FACILITIES[0].upgrade_cost()
-    );
-    super::draw_ui_text_ex(
-        &cost_note,
-        CONTENT_RECT.right() - 280.0,
-        133.0,
-        TextStyle::new(15.0, dark::ACCENT).params(),
-    );
-
+    let shown = shown_facility(campaign, chosen);
     let mut row_index = 0;
     for kind in UPGRADEABLE_FACILITIES {
         let Some(building) = campaign
@@ -122,31 +162,34 @@ pub fn draw_modal(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAct
         else {
             continue;
         };
-        let column = row_index % 2;
-        let row = row_index / 2;
-        let origin = vec2(
-            CONTENT_RECT.x + column as f32 * (FACILITY_COLUMN_WIDTH + 12.0),
-            FACILITY_LIST_Y + row as f32 * FACILITY_ROW_STEP,
+        let row = Rect::new(
+            LIST_X,
+            LIST_Y + row_index as f32 * LIST_STEP,
+            LIST_ROW.w,
+            LIST_ROW.h,
         );
-        draw_facility_row(campaign, kind, building, origin, mouse, actions);
+        let selected = shown.is_some_and(|(entry, _)| entry == kind);
+        if button_with_state(row, "", true, selected, mouse) {
+            actions.push(UiAction::SelectUpgradeFacility(kind));
+        }
+        let status = facility_status(campaign, kind, building);
+        super::draw_ui_text_ex(
+            &kind.name().to_uppercase(),
+            row.x + 14.0,
+            row.y + 25.0,
+            TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
+        );
+        super::draw_ui_text_ex(
+            status,
+            row.x + 14.0,
+            row.y + 46.0,
+            TextStyle::new(14.0, facility_status_color(status)).params(),
+        );
         row_index += 1;
     }
-    if let Some(message) = upgrade_message(campaign) {
-        super::draw_ui_text_ex(
-            message,
-            CONTENT_RECT.x,
-            678.0,
-            TextStyle::new(15.0, dark::WARNING).params(),
-        );
+    if let Some((kind, building)) = shown {
+        draw_facility_pair(campaign, kind, building, mouse, actions);
     }
-    draw_line(
-        CONTENT_RECT.x,
-        650.0,
-        CONTENT_RECT.right(),
-        650.0,
-        1.0,
-        Color::new(0.16, 0.30, 0.30, 0.8),
-    );
     if button(
         Rect::new(950.0, 658.0, 218.0, 38.0),
         "BACK TO OPERATIONS",
@@ -157,183 +200,104 @@ pub fn draw_modal(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAct
     }
 }
 
-pub fn draw_facility_row(
+fn draw_facility_pair(
     campaign: &CampaignState,
     kind: BuildingKind,
     building: &crate::colony::BuildingState,
-    origin: Vec2,
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    let row = Rect::new(
-        origin.x,
-        origin.y,
-        FACILITY_COLUMN_WIDTH,
-        FACILITY_ROW_HEIGHT,
-    );
-    let status = facility_status(campaign, kind, building);
-    draw_rectangle(
-        row.x,
-        row.y,
-        row.w,
-        row.h,
-        Color::new(0.025, 0.055, 0.060, 1.0),
-    );
-    draw_rectangle_lines(
-        row.x,
-        row.y,
-        row.w,
-        row.h,
-        1.0,
-        Color::new(0.12, 0.25, 0.25, 0.9),
-    );
-    draw_rectangle(row.x, row.y, 3.0, row.h, facility_status_color(status));
     super::draw_ui_text_ex(
-        &kind.name().to_uppercase(),
-        row.x + 12.0,
-        row.y + 23.0,
-        TextStyle::new(18.0, dark::TEXT_BRIGHT).params(),
+        &format!("{} // CHOOSE ONE BRANCH", kind.name().to_uppercase()),
+        DETAIL_X,
+        176.0,
+        TextStyle::new(20.0, dark::TEXT_BRIGHT).params(),
     );
-    let status_width = measure_text(status, None, 15, 1.0).width;
-    super::draw_ui_text_ex(
-        status,
-        row.right() - status_width - 10.0,
-        row.y + 22.0,
-        TextStyle::new(15.0, facility_status_color(status)).params(),
-    );
-
-    let queued = upgrade_queued(campaign, &building.id);
     let (queue_label, can_queue) = upgrade_button_state(
         building.level,
         building.damaged,
         campaign.colony.building_is_powered(&building.id),
-        queued,
+        upgrade_queued(campaign, &building.id),
         campaign.colony.resources.materials,
         kind.upgrade_cost(),
     );
-    for (option_index, option) in kind.upgrade_options().iter().enumerate() {
-        let option_card = Rect::new(
-            row.x + 8.0 + option_index as f32 * (OPTION_CARD_WIDTH + 8.0),
-            row.y + 29.0,
-            OPTION_CARD_WIDTH,
-            OPTION_CARD_HEIGHT,
+    let reason = blocking_reason(campaign, kind, building);
+    for (index, option) in kind.upgrade_options().iter().enumerate() {
+        let card = Rect::new(
+            DETAIL_X + index as f32 * (CARD_WIDTH + 24.0),
+            CARD_Y,
+            CARD_WIDTH,
+            CARD_HEIGHT,
         );
-        draw_option_card(
-            option_card,
-            option_index,
-            option,
-            UpgradeCardState {
-                queue_label: &queue_label,
-                can_queue,
-                cost: kind.upgrade_cost(),
-            },
-            mouse,
-            building,
-            actions,
+        draw_rectangle(
+            card.x,
+            card.y,
+            card.w,
+            card.h,
+            Color::new(0.035, 0.085, 0.085, 1.0),
         );
-    }
-}
-
-pub struct UpgradeCardState<'a> {
-    queue_label: &'a str,
-    can_queue: bool,
-    cost: i32,
-}
-
-pub fn draw_option_card(
-    card: Rect,
-    option_index: usize,
-    option: &crate::colony::FacilityUpgradeOption,
-    state: UpgradeCardState<'_>,
-    mouse: Vec2,
-    building: &crate::colony::BuildingState,
-    actions: &mut Vec<UiAction>,
-) {
-    let UpgradeCardState {
-        queue_label,
-        can_queue,
-        cost,
-    } = state;
-    let hovered = can_queue && card.contains_point(mouse);
-    draw_rectangle(
-        card.x,
-        card.y,
-        card.w,
-        card.h,
-        if hovered {
-            Color::new(0.075, 0.20, 0.18, 1.0)
-        } else {
-            Color::new(0.035, 0.085, 0.085, 1.0)
-        },
-    );
-    draw_rectangle_lines(
-        card.x,
-        card.y,
-        card.w,
-        card.h,
-        1.0,
-        if hovered {
-            Color::new(0.50, 0.94, 0.82, 1.0)
-        } else {
-            Color::new(0.24, 0.50, 0.46, 0.95)
-        },
-    );
-    draw_rectangle(
-        card.x,
-        card.y,
-        3.0,
-        card.h,
-        if option_index == 0 {
-            dark::ACCENT
-        } else {
-            Color::new(0.24, 0.48, 0.45, 1.0)
-        },
-    );
-    super::draw_ui_text_ex(
-        option.name,
-        card.x + 10.0,
-        card.y + 19.0,
-        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
-    );
-    draw_text_block_ex(
-        option.description,
-        card.x + 10.0,
-        card.y + 24.0,
-        card.w - 20.0,
-        43.0,
-        TextStyle::new(14.0, dark::TEXT).with_line_gap(1.0),
-        12.0,
-    );
-    super::draw_ui_text_ex(
-        &format!("{cost} MAT · {}", compact_action_label(queue_label)),
-        card.x + 10.0,
-        card.y + 78.0,
-        TextStyle::new(
-            15.0,
-            if can_queue {
-                Color::new(0.68, 1.0, 0.88, 1.0)
+        draw_rectangle_lines(
+            card.x,
+            card.y,
+            card.w,
+            card.h,
+            1.0,
+            Color::new(0.24, 0.50, 0.46, 0.95),
+        );
+        super::draw_ui_text_ex(
+            if index == 0 { "BRANCH A" } else { "BRANCH B" },
+            card.x + 18.0,
+            card.y + 28.0,
+            TextStyle::new(13.0, dark::ACCENT).params(),
+        );
+        super::draw_ui_text_ex(
+            option.name,
+            card.x + 18.0,
+            card.y + 58.0,
+            TextStyle::new(22.0, dark::TEXT_BRIGHT).params(),
+        );
+        super::draw_ui_text_ex(
+            "LEVEL 2 OUTCOME",
+            card.x + 18.0,
+            card.y + 92.0,
+            TextStyle::new(13.0, dark::ACCENT).params(),
+        );
+        draw_text_block_ex(
+            option.description,
+            card.x + 18.0,
+            card.y + 100.0,
+            card.w - 36.0,
+            90.0,
+            TextStyle::new(17.0, dark::TEXT).with_line_gap(3.0),
+            14.0,
+        );
+        let action = Rect::new(card.x + 18.0, card.bottom() - 108.0, card.w - 36.0, 44.0);
+        if button(
+            action,
+            &if can_queue {
+                format!("QUEUE {}", queue_label.trim_start_matches("QUEUE // "))
             } else {
-                dark::TEXT
+                queue_label.clone()
             },
-        )
-        .params(),
-    );
-    if hovered && is_mouse_button_released(MouseButton::Left) {
-        actions.push(UiAction::QueueFacilityUpgrade(
-            building.id.clone(),
-            option.id.to_owned(),
-        ));
-    }
-}
-
-pub fn compact_action_label(label: &str) -> &str {
-    match label {
-        "LEVEL 2 ACTIVE" => "ACTIVE",
-        "REPAIR FIRST" => "REPAIR",
-        "PROJECT QUEUED" => "QUEUED",
-        "NEED POWER" => "POWER",
-        "NEED 55 MAT" => "NEED MAT",
-        _ => "QUEUE",
+            can_queue,
+            mouse,
+        ) {
+            actions.push(UiAction::QueueFacilityUpgrade(
+                building.id.clone(),
+                option.id.to_owned(),
+            ));
+        }
+        if let Some(reason) = &reason {
+            draw_text_block_ex(
+                reason,
+                card.x + 18.0,
+                action.bottom() + 6.0,
+                card.w - 36.0,
+                48.0,
+                TextStyle::new(14.0, dark::WARNING).with_line_gap(2.0),
+                12.0,
+            );
+        }
     }
 }
 
@@ -394,40 +358,5 @@ pub fn facility_status(
         "NEEDS MATERIALS"
     } else {
         "READY"
-    }
-}
-
-pub fn upgrade_message(campaign: &CampaignState) -> Option<&'static str> {
-    if UPGRADEABLE_FACILITIES.iter().any(|kind| {
-        campaign.colony.buildings.iter().any(|building| {
-            building.kind == *kind
-                && building.level < 2
-                && !building.damaged
-                && campaign.colony.building_is_powered(&building.id)
-                && !upgrade_queued(campaign, &building.id)
-                && campaign.colony.resources.materials < kind.upgrade_cost()
-        })
-    }) {
-        Some("INSUFFICIENT MATERIALS // 55 REQUIRED")
-    } else if UPGRADEABLE_FACILITIES.iter().any(|kind| {
-        campaign
-            .colony
-            .buildings
-            .iter()
-            .any(|building| building.kind == *kind && building.level < 2 && building.damaged)
-    }) {
-        Some("REPAIR A FACILITY BEFORE CHOOSING ITS BRANCH")
-    } else if UPGRADEABLE_FACILITIES.iter().any(|kind| {
-        campaign.colony.buildings.iter().any(|building| {
-            building.kind == *kind
-                && building.level < 2
-                && !building.damaged
-                && !campaign.colony.building_is_powered(&building.id)
-                && !upgrade_queued(campaign, &building.id)
-        })
-    }) {
-        Some("RESTORE POWER BEFORE CHOOSING A FACILITY BRANCH")
-    } else {
-        None
     }
 }

@@ -171,7 +171,7 @@ $lines.Add("- ``ui_intent.png``: inspected hostile intent names active status ef
 $lines.Add("- ``ui_colony.png``: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.")
 $lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, and deletion sit together under Save Management above audio, title, and return; ``ui_delete_save_confirm.png`` shows the in-place confirm/keep choice.")
 $lines.Add("- ``ui_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
-$lines.Add("- ``ui_facility_upgrades.png`` and ``ui_facility_upgrades_1024.png``: level-two choices use full-card touch targets, readable descriptions, and visible costs at both review sizes.")
+$lines.Add("- ``ui_facility_upgrades.png``: one facility pair at a time; the list names each facility status and each branch names its level 2 outcome with the blocking reason under its button.")
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")
 $lines.Add("- ``ui_memorial.png``: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.")
 $lines.Add("- ``ui_memorial_page_two.png``: the paginated Operations register keeps older long-campaign entries reachable with an explicit PREVIOUS path.")

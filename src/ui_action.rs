@@ -53,6 +53,7 @@ pub enum UiAction {
     StartMission,
     OpenMissionBriefing,
     SelectMission(String),
+    SelectUpgradeFacility(BuildingKind),
     CompleteResearch(String),
     ChooseContactProtocol(String),
     ChooseEscalationResponse(String),

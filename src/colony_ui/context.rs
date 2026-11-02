@@ -17,6 +17,7 @@ pub struct ColonyDrawContext<'a> {
     pub operations_open: bool,
     pub suppress_map_release: bool,
     pub facility_upgrade_open: bool,
+    pub upgrade_facility: Option<crate::colony::BuildingKind>,
     pub operations_focus: Option<crate::ui_action::OperationsFocus>,
     pub salvage_open: bool,
     pub settings_open: bool,

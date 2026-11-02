@@ -61,6 +61,7 @@ impl Game {
         self.colony_explorer.reset();
         self.colony_operations_open = false;
         self.facility_upgrade_open = false;
+        self.upgrade_facility = None;
         self.operations_focus = None;
         self.salvage_open = false;
         self.tactical_camera = WorldCamera::tactical_start(self.session.tactical.selected_tile);

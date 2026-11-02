@@ -15,6 +15,7 @@ impl Game {
                 });
                 if can_open {
                     self.facility_upgrade_open = true;
+                    self.upgrade_facility = None;
                     self.clear_colony_explorer_motion();
                 } else {
                     self.notifications
@@ -36,6 +37,10 @@ impl Game {
                     }
                     Err(err) => self.notifications.warning(err),
                 }
+                true
+            }
+            UiAction::SelectUpgradeFacility(kind) => {
+                self.upgrade_facility = Some(*kind);
                 true
             }
             UiAction::CloseFacilityUpgrade => {
