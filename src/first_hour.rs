@@ -45,6 +45,9 @@ pub struct FirstHourProgress {
     pub guidance_enabled: bool,
     #[serde(default)]
     pub help_open: bool,
+    /// Observer session metrics are disclosed on request inside the guide.
+    #[serde(skip)]
+    pub metrics_open: bool,
     #[serde(default)]
     pub first_outcome_won: Option<bool>,
     #[serde(default)]
@@ -62,6 +65,7 @@ impl Default for FirstHourProgress {
             lesson: TacticalLesson::Select,
             guidance_enabled: true,
             help_open: false,
+            metrics_open: false,
             first_outcome_won: None,
             investment_name: String::new(),
             second_outcome_won: None,

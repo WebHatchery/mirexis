@@ -62,17 +62,6 @@ pub fn draw_modal(
             .with_header(48.0, Color::new(0.10, 0.12, 0.11, 1.0)),
         TextStyle::new(18.0, dark::TEXT),
     );
-    draw_text_ex(
-        format!(
-            "{} RECORD{} // SCARS, RECOVERY, LOST OBJECTIVES, AND THE WORK PEOPLE LEFT BEHIND",
-            record_count(campaign),
-            if record_count(campaign) == 1 { "" } else { "S" }
-        ),
-        190.0,
-        142.0,
-        TextStyle::new(14.0, dark::TEXT).params(),
-    );
-
     let entries = memorial_entries(campaign);
     let pages = page_count(campaign);
     let page = requested_page.min(pages.saturating_sub(1));
@@ -109,24 +98,21 @@ pub fn draw_page_controls(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    let page_status = if entry_count == 0 {
-        "PAGE 1 / 1 // EMPTY REGISTER".to_owned()
-    } else {
-        format!(
-            "PAGE {} / {} // ENTRIES {}-{} OF {}",
-            page + 1,
-            pages,
-            start + 1,
-            end,
-            entry_count
-        )
-    };
-    draw_text_ex(
-        page_status,
-        190.0,
-        582.0,
-        TextStyle::new(14.0, dark::TEXT).params(),
-    );
+    if pages > 1 {
+        draw_text_ex(
+            format!(
+                "PAGE {} / {} // {}-{} OF {}",
+                page + 1,
+                pages,
+                start + 1,
+                end,
+                entry_count
+            ),
+            190.0,
+            582.0,
+            TextStyle::new(14.0, dark::TEXT).params(),
+        );
+    }
     if button(
         Rect::new(492.0, 596.0, 138.0, 34.0),
         "PREVIOUS",

@@ -377,18 +377,12 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
             .find(|path| path.id == campaign.strategy.mirexis_path_id)
         {
             draw_ending_card(campaign, assets, visuals);
-            draw_ui_text_ex(
-                &path.ending_title,
-                968.0,
-                526.0,
-                TextStyle::new(17.0, dark::POSITIVE).params(),
-            );
             draw_text_block(
                 &path.revelation,
                 968.0,
-                540.0,
+                516.0,
                 266.0,
-                50.0,
+                70.0,
                 15.0,
                 2.0,
                 dark::TEXT,

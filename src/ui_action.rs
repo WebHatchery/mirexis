@@ -122,6 +122,7 @@ pub enum UiAction {
     AdvanceFirstHour,
     AcknowledgeColonist(String),
     ToggleFirstHourHelp,
+    ToggleFirstHourMetrics,
     SkipFirstHourTutorial,
     RestartFirstHourTutorial,
     ChooseFirstHourInvestment(String),

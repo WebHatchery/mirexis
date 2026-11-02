@@ -31,7 +31,6 @@
   forecasts, cancellation, and Log. Desktop-check zoom/Focus Unit, pan/map edges,
   elevation, resize, both zoom limits, and drawer/forecast input exclusion without
   changing selection or issuing commands.
-- [ ] **Guidance and records:** Move observer metrics behind disclosure;
-  remove repeated archive headings/counts, Log instructions, empty legacy rows,
-  and duplicate ending slogans. Verify Help/restart/skip, required handoffs, and
-  completed-guide dismissal on ending screens.
+- [ ] **Guidance handoffs:** Exercise field-guide Help, Restart Guide, Skip
+  Prompts, and the Session Metrics toggle in colony, briefing, and tactical
+  overlays; confirm required campaign handoffs still appear after skipping.

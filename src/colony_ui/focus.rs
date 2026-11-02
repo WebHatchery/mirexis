@@ -356,7 +356,7 @@ fn draw_legacy(campaign: &CampaignState, data: &GameData) {
             dark::TEXT,
         );
     }
-    for (index, line) in dossier.register_lines().iter().enumerate() {
+    for (index, line) in dossier.register_rows().iter().enumerate() {
         let row = Rect::new(188.0, 214.0 + index as f32 * 55.0, 904.0, 50.0);
         draw_surface(
             row,

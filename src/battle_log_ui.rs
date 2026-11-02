@@ -34,12 +34,6 @@ pub fn draw(
         panel.y + 42.0,
         TextStyle::new(24.0, dark::TEXT_BRIGHT).params(),
     );
-    draw_text_ex(
-        "Oldest at top · newest at bottom · review pauses commands",
-        panel.x + 24.0,
-        panel.y + 67.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
-    );
     let filter_counts = FILTERS.map(|(option, _)| filtered_event_count(session, option));
     for (index, (option, label)) in FILTERS.iter().enumerate() {
         let rect = Rect::new(

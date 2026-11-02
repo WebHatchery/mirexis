@@ -262,7 +262,21 @@ pub fn draw_help(
     );
     section(240.0, 262.0, "COLONY", &copy.first_hour_colony_lines);
     section(650.0, 262.0, "TACTICAL", &copy.first_hour_tactical_lines);
-    draw_metrics(progress);
+    if button(
+        Rect::new(240.0, 372.0, 210.0, 30.0),
+        if progress.metrics_open {
+            "HIDE SESSION METRICS"
+        } else {
+            "SESSION METRICS"
+        },
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::ToggleFirstHourMetrics);
+    }
+    if progress.metrics_open {
+        draw_metrics(progress);
+    }
     if button(
         Rect::new(240.0, 542.0, 210.0, 42.0),
         &copy.first_hour_help_return_button,
@@ -296,7 +310,6 @@ pub fn draw_help(
 
 pub fn draw_metrics(progress: &FirstHourProgress) {
     let metrics = &progress.metrics;
-    text("SESSION METRICS", 240.0, 390.0, 16.0, dark::ACCENT);
     text(
         &format!(
             "Elapsed {}  ·  first move {}  ·  city interaction {}  ·  first attack {}",
@@ -329,7 +342,7 @@ pub fn draw_metrics(progress: &FirstHourProgress) {
     );
     text(
         &format!(
-            "Invalid commands {}  ·  field-guide opens {}  ·  observer records exact input method",
+            "Invalid commands {}  ·  field-guide opens {}",
             metrics.invalid_commands, metrics.guide_opens
         ),
         240.0,

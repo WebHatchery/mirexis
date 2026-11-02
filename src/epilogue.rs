@@ -82,6 +82,22 @@ impl EpilogueDossier {
     }
 }
 
+impl EpilogueDossier {
+    /// Register rows worth showing: rows with nothing recorded are omitted.
+    pub fn register_rows(&self) -> Vec<String> {
+        let [civic, people, bonds, marks, voice, navigator, engine] = self.register_lines();
+        let mut rows = vec![civic, people];
+        if self.trusted_bonds > 0 {
+            rows.push(bonds);
+        }
+        if self.scar_count + self.evolved_count + self.mercy_count > 0 {
+            rows.push(marks);
+        }
+        rows.extend([voice, navigator, engine]);
+        rows
+    }
+}
+
 pub fn derive(campaign: &CampaignState) -> Option<EpilogueDossier> {
     if !campaign.strategy.campaign_complete {
         return None;

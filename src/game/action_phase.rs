@@ -56,6 +56,10 @@ pub(super) fn apply_phase_action(game: &mut Game, action: UiAction) -> bool {
             game.targeting = None;
             true
         }
+        UiAction::ToggleFirstHourMetrics => {
+            game.campaign.first_hour.metrics_open = !game.campaign.first_hour.metrics_open;
+            true
+        }
         UiAction::ToggleBattleLog => {
             game.show_battle_log = !game.show_battle_log;
             game.show_tactical_help = false;
