@@ -278,19 +278,19 @@ fn first_hour_route_targets_the_current_guided_colonist() {
 }
 
 #[test]
-fn visible_zoom_controls_stay_below_the_interactive_colony_viewport() {
+fn zoom_controls_stay_inside_the_full_screen_colony() {
     let panel = panel_bounds(false);
-    let viewport = viewport_bounds(panel);
     let origin = zoom_controls_origin(panel);
-    assert!(origin.y >= viewport.bottom());
+    assert!(panel.contains(origin));
     assert!(origin.y + 28.0 <= panel.bottom());
+    assert_eq!(viewport_bounds(panel), panel);
 }
 
 #[test]
 fn collapsed_operations_gives_the_settlement_the_full_screen_width() {
     let collapsed = panel_bounds(false);
     let open = panel_bounds(true);
-    assert_eq!(collapsed.right(), 1270.0);
+    assert_eq!(collapsed.right(), 1280.0);
     assert_eq!(open.right(), 852.0);
     assert!(viewport_bounds(collapsed).w > viewport_bounds(open).w + 400.0);
 }

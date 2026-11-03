@@ -23,15 +23,14 @@ fn mission_handoff_focus_walks_through_the_command_centre_to_briefing() {
     // Away from the Command Centre the gold route guides; nothing is boxed.
     assert!(focus_target(&progress, engaged(false, None)).is_none());
 
+    let tag = Rect::new(600.0, 300.0, 180.0, 24.0);
     let in_reach = ColonyEngagement {
         operations_in_reach: true,
+        interact_prompt: Some(tag),
         ..ColonyEngagement::default()
     };
     let use_target = focus_target(&progress, in_reach).unwrap();
-    assert_eq!(
-        use_target.0,
-        mirexis::colony_map_ui::controls::interact_button_bounds()
-    );
+    assert_eq!(use_target.0, tag);
 
     let station = ColonyEngagement {
         station_open: Some(COMMAND_CENTRE_ID),

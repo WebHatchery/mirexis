@@ -1,17 +1,21 @@
-//! Colony identity header: phase, urgent warnings, and the utility menu.
+//! Colony overlay chrome: urgent warnings and the quiet utility/close chips.
+//!
+//! There is no header bar: the colony fills the screen, warnings float only
+//! while they apply, and the remaining controls are small corner chips.
 
 use crate::campaign::CampaignState;
 use crate::ui::{UiAction, LOGICAL_WIDTH};
 use crate::ui_widgets::readable_button;
 use macroquad::prelude::*;
-use macroquad_toolkit::prelude::{dark, draw_surface, SurfaceStyle, TextStyle};
+use macroquad_toolkit::prelude::{dark, TextStyle};
 
 pub fn utility_bounds() -> Rect {
-    Rect::new(1152.0, 18.0, 96.0, 36.0)
+    Rect::new(LOGICAL_WIDTH - 84.0, 12.0, 72.0, 32.0)
 }
 
+/// Close chip inside the Colony Operations drawer header.
 pub const fn operations_bounds() -> Rect {
-    Rect::new(404.0, 18.0, 132.0, 36.0)
+    Rect::new(1196.0, 80.0, 68.0, 30.0)
 }
 
 /// Resource states that need attention now; balances otherwise live beside
@@ -40,32 +44,20 @@ pub fn draw(
     interaction_enabled: bool,
     actions: &mut Vec<UiAction>,
 ) {
-    draw_surface(
-        Rect::new(10.0, 10.0, LOGICAL_WIDTH - 20.0, 52.0),
-        &SurfaceStyle::new(Color::new(0.045, 0.075, 0.085, 0.98))
-            .with_border(1.0, Color::new(0.22, 0.62, 0.56, 0.8))
-            .with_left_accent(5.0, Color::new(0.34, 0.86, 0.68, 1.0)),
-    );
-    text(
-        "MIREXIS COLONY",
-        32.0,
-        44.0,
-        TextStyle::new(24.0, dark::TEXT_BRIGHT).params(),
-    );
-    text(
-        &campaign.strategy.phase_name,
-        224.0,
-        40.0,
-        TextStyle::new(17.0, dark::TEXT_BRIGHT).params(),
-    );
-    text(
-        &urgent_warnings(campaign, deployment_food_cost).join("   "),
-        550.0,
-        40.0,
-        TextStyle::new(15.0, dark::NEGATIVE).params(),
-    );
+    let warnings = urgent_warnings(campaign, deployment_food_cost);
+    if !warnings.is_empty() {
+        let line = warnings.join("   ");
+        let width = measure_text(&line, None, 15, 1.0).width + 20.0;
+        draw_rectangle(12.0, 12.0, width, 26.0, Color::new(0.06, 0.02, 0.02, 0.82));
+        text(
+            &line,
+            22.0,
+            30.0,
+            TextStyle::new(15.0, dark::NEGATIVE).params(),
+        );
+    }
     // Operations open by talking to Mara or using the Command Centre; the
-    // header only offers the way back out.
+    // drawer only offers the way back out.
     if operations_open && readable_button(operations_bounds(), "CLOSE", interaction_enabled, mouse)
     {
         actions.push(UiAction::ToggleOperations);

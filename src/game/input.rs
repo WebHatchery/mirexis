@@ -338,15 +338,37 @@ impl Game {
     }
 
     fn colony_input(&mut self, input: &InputState, pad: &GamepadFrame) -> bool {
-        if input.escape_pressed || pad.cancel {
+        // Overlays already handled this Escape; physical input falls through.
+        let overlay_open = self.show_settings
+            || self.show_utilities
+            || self.show_field_notes
+            || self.show_memorial
+            || self.campaign.first_hour.help_open
+            || self.facility_upgrade_open
+            || self.salvage_open
+            || self.operations_focus.is_some();
+        if (input.escape_pressed || pad.cancel) && !overlay_open {
             // Step back out of a conversation or the drawer before leaving.
+            // With no header bar, Escape opens the utility menu last.
             self.events.push(if self.colony_explorer.is_talking() {
                 UiAction::LeaveColonyStation
             } else if self.colony_operations_open {
                 UiAction::ToggleOperations
+            } else if self.colony_explorer.build_mode() {
+                UiAction::SetColonyBuildMode(false)
             } else {
-                UiAction::ReturnToTitle
+                UiAction::ToggleUtilities
             });
+        }
+        if is_key_pressed(KeyCode::B)
+            && !overlay_open
+            && !self.colony_explorer.is_talking()
+            && !self.colony_operations_open
+            && self.campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete
+        {
+            self.events.push(UiAction::SetColonyBuildMode(
+                !self.colony_explorer.build_mode(),
+            ));
         }
         if self.colony_operations_open {
             if pad.confirm || pad.menu {

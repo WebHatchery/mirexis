@@ -1,23 +1,18 @@
 use super::*;
 
 #[test]
-fn utility_control_is_visible_inside_the_colony_header() {
-    let header = Rect::new(10.0, 10.0, LOGICAL_WIDTH - 20.0, 52.0);
+fn utility_chip_sits_in_the_top_right_corner() {
     let utility = utility_bounds();
-    assert!(utility.x >= header.x);
-    assert!(utility.right() <= header.right());
-    assert!(utility.y >= header.y);
-    assert!(utility.bottom() <= header.bottom());
-    assert!(
-        utility.x >= 1150.0,
-        "utility control overlaps campaign identity"
-    );
+    assert!(utility.x >= 1150.0);
+    assert!(utility.right() <= LOGICAL_WIDTH);
+    assert!(utility.y >= 0.0 && utility.bottom() <= 50.0);
 }
 
 #[test]
-fn operations_control_is_separate_from_utilities() {
-    let operations = operations_bounds();
-    let utility = utility_bounds();
-    assert!(operations.right() + 100.0 <= utility.x);
-    assert!(operations.y >= 10.0 && operations.bottom() <= 62.0);
+fn operations_close_chip_sits_inside_the_drawer_header() {
+    let drawer_header = Rect::new(862.0, 74.0, 408.0, 42.0);
+    let close = operations_bounds();
+    assert!(close.x >= drawer_header.x && close.right() <= drawer_header.right());
+    assert!(close.y >= drawer_header.y && close.bottom() <= drawer_header.bottom());
+    assert!(!close.overlaps(&utility_bounds()));
 }

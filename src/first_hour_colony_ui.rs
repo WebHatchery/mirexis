@@ -16,6 +16,8 @@ pub struct ColonyEngagement<'a> {
     pub station_open: Option<&'a str>,
     /// Mara or the Command Centre is in TALK / USE reach.
     pub operations_in_reach: bool,
+    /// The in-world TALK / USE tag currently on screen.
+    pub interact_prompt: Option<Rect>,
 }
 
 pub fn draw_focus(progress: &FirstHourProgress, engagement: ColonyEngagement<'_>) {
@@ -72,6 +74,7 @@ pub fn focus_target(
         dialogue_target,
         station_open,
         operations_in_reach,
+        interact_prompt,
     } = engagement;
     if dialogue_target.is_some() && dialogue_target == progress.colony_guidance_target() {
         return Some((
@@ -101,10 +104,7 @@ pub fn focus_target(
             "OPERATIONS",
         ))
     } else if operations_in_reach && dialogue_target.is_none() && station_open.is_none() {
-        Some((
-            crate::colony_map_ui::controls::interact_button_bounds(),
-            "USE",
-        ))
+        interact_prompt.map(|rect| (rect, "USE"))
     } else {
         None
     }

@@ -153,31 +153,17 @@ fn function_routes(
         StationRoute::new(label, enabled, vec![action])
     };
     match building.kind {
-        BuildingKind::CommandCentre => vec![
-            StationRoute::new(
-                "MISSIONS & OPERATIONS",
-                true,
-                vec![UiAction::OpenOperations],
-            ),
-            StationRoute::new(
-                "COLONY STATUS",
-                true,
-                vec![UiAction::OpenOperationsFocus(OperationsFocus::Status)],
-            ),
-            StationRoute::new(
-                format!(
-                    "FIELD NOTES // {}",
-                    campaign.colony_story.archived_notes().len()
-                ),
-                true,
-                vec![UiAction::ToggleFieldNotes],
-            ),
-            StationRoute::new(
-                format!("MEMORIAL // {}", crate::memorial_ui::record_count(campaign)),
-                true,
-                vec![UiAction::ToggleMemorial],
-            ),
-        ],
+        BuildingKind::CommandCentre => {
+            let mut routes = command_centre_routes(campaign);
+            if campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete {
+                routes.push(StationRoute::new(
+                    "COLONY CONSTRUCTION",
+                    true,
+                    vec![UiAction::SetColonyBuildMode(true)],
+                ));
+            }
+            routes
+        }
         BuildingKind::Barracks => vec![StationRoute::new(
             "ROSTER // TRAINING",
             true,
@@ -268,6 +254,34 @@ fn function_routes(
             .collect(),
         _ => Vec::new(),
     }
+}
+
+fn command_centre_routes(campaign: &CampaignState) -> Vec<StationRoute> {
+    vec![
+        StationRoute::new(
+            "MISSIONS & OPERATIONS",
+            true,
+            vec![UiAction::OpenOperations],
+        ),
+        StationRoute::new(
+            "COLONY STATUS",
+            true,
+            vec![UiAction::OpenOperationsFocus(OperationsFocus::Status)],
+        ),
+        StationRoute::new(
+            format!(
+                "FIELD NOTES // {}",
+                campaign.colony_story.archived_notes().len()
+            ),
+            true,
+            vec![UiAction::ToggleFieldNotes],
+        ),
+        StationRoute::new(
+            format!("MEMORIAL // {}", crate::memorial_ui::record_count(campaign)),
+            true,
+            vec![UiAction::ToggleMemorial],
+        ),
+    ]
 }
 
 fn upgrade_route(campaign: &CampaignState, building: &BuildingState) -> Option<StationRoute> {

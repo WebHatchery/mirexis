@@ -8,7 +8,6 @@ use crate::ui::UiAction;
 use crate::visual_assets::VisualCatalog;
 use macroquad::prelude::*;
 use macroquad_toolkit::assets::AssetManager;
-use macroquad_toolkit::prelude::{draw_surface, SurfaceStyle};
 use macroquad_toolkit::ui::VirtualUi;
 
 pub const COLONY_HALF_WIDTH: f32 = 26.0;
@@ -66,7 +65,8 @@ struct ColonyInteractionContext<'a> {
     actions: &'a mut Vec<UiAction>,
 }
 
-pub fn draw(context: ColonyMapContext<'_>) {
+/// Draws the colony and returns the in-world interaction tag, if one shows.
+pub fn draw(context: ColonyMapContext<'_>) -> Option<Rect> {
     let ColonyMapContext {
         campaign,
         data,
@@ -82,12 +82,6 @@ pub fn draw(context: ColonyMapContext<'_>) {
         actions,
     } = context;
     let panel = panel_bounds(operations_open);
-    draw_surface(
-        panel,
-        &SurfaceStyle::new(Color::new(0.026, 0.047, 0.053, 0.98))
-            .with_border(1.0, Color::new(0.20, 0.50, 0.48, 0.9))
-            .with_inner_border(6.0, 1.0, Color::new(0.12, 0.28, 0.27, 0.7)),
-    );
     let viewport = viewport_bounds(panel);
     let view = ColonyView::new(viewport, camera);
     draw_wetland_backdrop(viewport);
@@ -107,7 +101,7 @@ pub fn draw(context: ColonyMapContext<'_>) {
         operations_open,
     });
     crate::ui::set_ui_clip(ui, None);
-    draw_colony_interactions(ColonyInteractionContext {
+    let prompt = draw_colony_interactions(ColonyInteractionContext {
         campaign,
         data,
         camera,
@@ -133,6 +127,7 @@ pub fn draw(context: ColonyMapContext<'_>) {
             Color::new(0.70, 0.92, 0.84, 1.0),
         );
     }
+    prompt
 }
 
 fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
@@ -211,7 +206,7 @@ fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
     clicked_npc
 }
 
-fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
+fn draw_colony_interactions(context: ColonyInteractionContext<'_>) -> Option<Rect> {
     let ColonyInteractionContext {
         campaign,
         data,
@@ -233,15 +228,27 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
             }
         }
     }
+    // The open drawer already is the Command Centre; walking away closes it.
+    let exploring = interaction_enabled && !explorer.is_talking() && !explorer.build_mode();
+    let prompt = (exploring && !operations_open)
+        .then(|| explorer.interaction_target(campaign, data))
+        .flatten()
+        .and_then(|target| controls::draw_interaction_prompt(campaign, data, &target, view, mouse));
+    let prompt_tapped = prompt.is_some_and(|rect| rect.contains(mouse));
     if interaction_enabled && !explorer.is_talking() && explorer.build_mode() {
         interaction::draw_hover_card(campaign, data, hovered, camera.pending_colony_plot());
         interaction::handle_plot_click(campaign, data, hovered, suppress_map_release, actions);
         controls::draw_build_controls(campaign, mouse, actions);
-    } else if interaction_enabled
-        && !explorer.build_mode()
+        controls::draw_build_exit(mouse, actions);
+    } else if exploring
+        && prompt_tapped
+        && !suppress_map_release
+        && is_mouse_button_released(MouseButton::Left)
+    {
+        actions.push(UiAction::InteractColony);
+    } else if exploring
         && !suppress_map_release
         && clicked_npc.is_none()
-        && !explorer.is_talking()
         && is_mouse_button_released(MouseButton::Left)
     {
         if let Some(position) = hovered {
@@ -253,25 +260,10 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
             });
         }
     }
-    if interaction_enabled && !explorer.is_talking() {
-        // The open drawer already is the Command Centre; walking away closes it.
-        let target = (!explorer.build_mode() && !operations_open)
-            .then(|| explorer.interaction_target(campaign, data))
-            .flatten();
-        if let Some(target) = target.as_ref() {
-            controls::draw_interaction_prompt(campaign, data, target, view);
-        }
-        controls::draw_exploration_controls(
-            campaign,
-            explorer.build_mode(),
-            target.as_ref(),
-            mouse,
-            actions,
-        );
-    }
     if interaction_enabled {
         explorer.draw_dialogue(campaign, data, mouse, actions);
     }
+    prompt
 }
 
 const WORLD_POSITION_SCALE: f32 = 1_000.0;
@@ -294,17 +286,23 @@ pub fn zoom_controls_origin(panel: Rect) -> Vec2 {
     vec2(panel.right() - 104.0, panel.bottom() - 56.0)
 }
 
+/// The colony fills the screen; the Operations drawer takes the right edge.
 pub fn panel_bounds(operations_open: bool) -> Rect {
     Rect::new(
-        10.0,
-        74.0,
-        if operations_open { 842.0 } else { 1260.0 },
-        636.0,
+        0.0,
+        0.0,
+        if operations_open {
+            852.0
+        } else {
+            crate::ui::LOGICAL_WIDTH
+        },
+        crate::ui::LOGICAL_HEIGHT,
     )
 }
 
+/// No frame or control strip: the whole panel is walkable world.
 pub fn viewport_bounds(panel: Rect) -> Rect {
-    Rect::new(panel.x + 8.0, panel.y + 8.0, panel.w - 16.0, panel.h - 76.0)
+    panel
 }
 
 pub fn draw_ending_manifestation(

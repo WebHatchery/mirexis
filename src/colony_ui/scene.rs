@@ -43,7 +43,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         facility_upgrade_open || operations_focus.is_some(),
         salvage_open,
     );
-    crate::colony_map_ui::draw(crate::colony_map_ui::ColonyMapContext {
+    let interact_prompt = crate::colony_map_ui::draw(crate::colony_map_ui::ColonyMapContext {
         campaign,
         data,
         assets,
@@ -90,6 +90,7 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
                 dialogue_target: explorer.talking_to(),
                 station_open: explorer.station_open(),
                 operations_in_reach: explorer.operations_in_reach(campaign, data),
+                interact_prompt,
             },
         );
     }
