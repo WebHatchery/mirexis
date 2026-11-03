@@ -89,6 +89,8 @@ pub struct Game {
     gamepad: GamepadInput,
     gamepad_connected: bool,
     title_focus_continue: bool,
+    /// Highlighted choice for keyboard and gamepad on the field return.
+    field_return_focus: usize,
     title_focus_active: bool,
     title_hover_preview: bool,
     capture_pointer: Option<Vec2>,
@@ -264,6 +266,14 @@ impl Game {
                 &self.assets,
                 &self.visuals,
                 &virtual_ui,
+            ),
+            AppState::FieldReturn => crate::field_return_ui::draw(
+                &self.campaign,
+                &self.data,
+                &self.assets,
+                &self.visuals,
+                &virtual_ui,
+                self.field_return_focus,
             ),
             AppState::DemoComplete => {
                 crate::demo_ui::draw(&self.campaign, &self.assets, &self.visuals, &virtual_ui)

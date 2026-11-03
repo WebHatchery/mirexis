@@ -25,7 +25,7 @@ fn colony_guidance_targets_arrival_and_first_return_conversations() {
     assert_eq!(progress.colony_guidance_target(), None);
     assert_eq!(
         progress.primary_goal(&data.config.tutorial.first_hour_goals),
-        "Tap RETURN TO COLONY, then tap Ilya Reed's marker."
+        "Tap RETURN TO COLONY, choose whose call the squad follows home, then tap Ilya Reed's marker."
     );
     progress.returned_to_colony();
     assert_eq!(progress.stage, FirstHourStage::FirstReturnColony);

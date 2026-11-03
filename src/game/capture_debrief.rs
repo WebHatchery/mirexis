@@ -25,6 +25,24 @@ impl Game {
             &self.data,
         );
         self.last_outcome = self.session.mission_outcome(&self.active_mission);
+        let speakers = crate::field_return::definition(
+            &self.data,
+            crate::field_return::AUTHORED_RESCUE_MISSION,
+        )
+        .and_then(|definition| {
+            crate::field_return::pick_speakers(
+                definition,
+                &self.campaign.roster,
+                &deployed_ids,
+                &[],
+            )
+        });
+        if let Some([first, second]) = speakers {
+            self.queue_capture_field_return(
+                crate::field_return::AUTHORED_RESCUE_MISSION,
+                [first.as_str(), second.as_str()],
+            );
+        }
         self.campaign.first_hour.stage = crate::first_hour::FirstHourStage::FirstReturn;
         self.state = AppState::Debrief;
     }

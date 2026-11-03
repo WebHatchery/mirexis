@@ -6,9 +6,6 @@ use crate::state::ObjectiveState;
 
 impl Game {
     pub fn capture_research(&mut self) {
-        for event in &mut self.campaign.strategy.character_events {
-            event.resolved = true;
-        }
         self.colony_operations_open = true;
         self.state = AppState::Colony;
         self.operations_focus = Some(crate::ui_action::OperationsFocus::Research);
@@ -197,25 +194,58 @@ impl Game {
         self.roster_view = crate::ui_action::RosterView::Equipment;
     }
 
+    /// Queues a return choice exactly as a won mission would.
+    pub fn queue_capture_field_return(&mut self, mission_id: &str, speakers: [&str; 2]) {
+        let mission_name = self
+            .data
+            .campaign
+            .mission_templates
+            .iter()
+            .find(|template| template.id == mission_id)
+            .map_or_else(
+                || self.data.mission.name.clone(),
+                |template| template.name.clone(),
+            );
+        let faction_id = self
+            .data
+            .campaign
+            .mission_templates
+            .iter()
+            .find(|template| template.id == mission_id)
+            .map_or_else(|| "brood".to_owned(), |template| template.faction.clone());
+        self.campaign.pending_field_return = Some(crate::field_return::PendingFieldReturn {
+            mission_id: mission_id.to_owned(),
+            mission_name,
+            faction_id,
+            speaker_ids: speakers.map(str::to_owned),
+        });
+    }
+
+    /// The opening rescue's return: the first call a new colony makes.
+    pub fn capture_field_return(&mut self) {
+        self.queue_capture_field_return(
+            crate::field_return::AUTHORED_RESCUE_MISSION,
+            ["ilya_reed", "nadi_vale"],
+        );
+        self.field_return_focus = 0;
+        self.state = AppState::FieldReturn;
+    }
+
+    /// The Contact trace's return doubles as the Contact aftermath.
     pub fn capture_contact_event(&mut self) {
         self.capture_contact_gear();
-        self.campaign
-            .resolve_first_character_event(&self.data)
-            .expect("first Isolation capture event resolves");
-        self.campaign
-            .resolve_first_character_event(&self.data)
-            .expect("second Isolation capture event resolves");
-        self.colony_operations_open = true;
-        self.state = AppState::Colony;
-        self.operations_focus = Some(crate::ui_action::OperationsFocus::CharacterEvent);
+        self.queue_capture_field_return("ascendant_contact_trace", ["kira_voss", "sol_cairn"]);
+        self.field_return_focus = 0;
+        self.state = AppState::FieldReturn;
     }
 
     pub fn capture_adaptation(&mut self) {
         self.capture_contact_event();
-        self.operations_focus = None;
         self.campaign
-            .resolve_first_character_event(&self.data)
-            .expect("Contact capture event resolves");
+            .resolve_field_return(0, &self.data)
+            .expect("Contact capture return resolves");
+        self.state = AppState::Colony;
+        self.colony_operations_open = true;
         self.campaign
             .craft_equipment("sol_cairn", "ascendant_phase_lens", &self.data)
             .expect("Contact capture prototype is crafted");
@@ -424,12 +454,13 @@ impl Game {
     }
 
     pub fn capture_legacy(&mut self) {
+        self.queue_capture_field_return(
+            crate::field_return::AUTHORED_RESCUE_MISSION,
+            ["mara_venn", "kira_voss"],
+        );
         self.campaign
-            .resolve_first_character_event(&self.data)
-            .expect("first capture event resolves");
-        self.campaign
-            .resolve_first_character_event(&self.data)
-            .expect("second capture event resolves");
+            .resolve_field_return(0, &self.data)
+            .expect("capture return resolves");
         self.campaign.selected_character_id = "mara_venn".to_owned();
         self.state = AppState::Roster;
     }

@@ -10,17 +10,6 @@ fn isolation_starts_with_pressure_threats_and_content() {
     assert_eq!(strategy.factions.len(), 3);
     assert_eq!(strategy.active_threat().unwrap().operations_until, 3);
     assert!(!strategy.research.is_empty());
-    assert!(!strategy.character_events.is_empty());
-}
-
-#[test]
-fn character_event_affordance_tracks_available_food() {
-    let data = GameData::load().unwrap();
-    let strategy = StrategyState::new(&data);
-    let event = strategy.available_event().unwrap();
-
-    assert!(strategy.can_resolve_first_event(event.food_cost));
-    assert!(!strategy.can_resolve_first_event(event.food_cost.saturating_sub(1)));
 }
 
 #[test]

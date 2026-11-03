@@ -6,6 +6,7 @@ pub mod construction;
 pub mod deployment;
 pub mod derivation;
 pub mod evolution;
+pub mod field_return;
 pub mod identity;
 pub mod medical;
 pub mod mission;
@@ -214,6 +215,10 @@ pub struct CampaignState {
     pub research_insight: i32,
     #[serde(default)]
     pub salvage_prototypes: u32,
+    #[serde(default)]
+    pub pending_field_return: Option<crate::field_return::PendingFieldReturn>,
+    #[serde(default)]
+    pub field_return_log: Vec<crate::field_return::FieldReturnRecord>,
 }
 
 pub fn deployment_selected_default() -> bool {

@@ -127,9 +127,6 @@ impl Game {
 
     pub fn prepare_ninth_recruitment(&mut self) {
         self.campaign.strategy.contact_protocol_id = "brood_cultivation".to_owned();
-        for event in &mut self.campaign.strategy.character_events {
-            event.resolved = true;
-        }
         self.campaign.colony.resources.biomass = 24;
         self.campaign.colony.buildings.push(BuildingState {
             id: "capture_ninth_waystation".to_owned(),

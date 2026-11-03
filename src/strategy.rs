@@ -1,11 +1,8 @@
-//! Phase One campaign pressure, research, events, and mission generation.
+//! Phase One campaign pressure, research, and mission generation.
 
 use crate::colony::{BuildingKind, ColonyState, SIGNAL_CARTOGRAPHY_UPGRADE};
 use crate::data::{GameData, MissionTemplateDef, ObjectiveKind, OperationModifier};
 use crate::state::{MissionOutcome, ObjectiveState};
-use crate::strategy_events::{
-    from_definition as character_event_from_def, is_available as event_is_available,
-};
 use macroquad_toolkit::rng::SeededRng;
 use serde::{Deserialize, Serialize};
 
@@ -40,31 +37,6 @@ pub struct ResearchOpportunity {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CharacterEventState {
-    pub id: String,
-    pub title: String,
-    pub description: String,
-    pub participants: Vec<String>,
-    pub food_cost: i32,
-    pub attention_change: i32,
-    #[serde(default)]
-    pub attention_faction: String,
-    #[serde(default)]
-    pub legacy_name: String,
-    #[serde(default)]
-    pub legacy_character_id: String,
-    #[serde(default)]
-    pub legacy_stat: String,
-    #[serde(default)]
-    pub legacy_amount: i32,
-    #[serde(default)]
-    pub required_protocol: String,
-    #[serde(default)]
-    pub requires_contact_trace: bool,
-    pub resolved: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MissionInstance {
     pub id: String,
     pub template_id: String,
@@ -96,7 +68,6 @@ pub struct StrategyState {
     pub factions: Vec<FactionPressure>,
     pub threats: Vec<TelegraphedThreat>,
     pub research: Vec<ResearchOpportunity>,
-    pub character_events: Vec<CharacterEventState>,
     pub mission_offers: Vec<MissionInstance>,
     pub selected_mission_id: String,
     #[serde(default)]

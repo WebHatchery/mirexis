@@ -555,10 +555,14 @@ building repairs it and autosaves the restored facility.
 - The Operations panel keeps every unfinished doctrine visible at once, with its full
   effect, effective material cost, and touch-visible completion control; completing one
   does not hide the remaining research choices.
-- Data-backed character events with participant validation, disclosed costs, and
-  persistent character legacies. Survey Family Routes gives Sol +1 movement;
-  Documented Carapace gives Mara +1 armour. Legacy modifiers are stored on the
-  recipient's character record and folded into later deployment derivation.
+- Data-backed field returns (`campaign.field_returns`, `src/field_return.rs`): every
+  mission id, plus `authored_rescue` and `colony_defense`, has one scene with two
+  voiced choices. A victory queues `CampaignState::pending_field_return` with
+  class-matched speakers from the deployed squad; `AppState::FieldReturn` sits
+  between Debrief and Colony until `resolve_field_return` applies the gains,
+  faction attention, optional speaker legacy, and bond, then appends to
+  `field_return_log`. Legacy modifiers are stored on the recipient's character
+  record and folded into later deployment derivation.
 - Seeded, immutable mission offers and the selected mission ID.
 
 Mission resolution adjusts the responsible faction's attention, advances threats,
@@ -599,12 +603,11 @@ map family and the SignalTrace contract; non-matching Contact templates remain l
 A victorious matching trace persists its aftermath and unlocks exactly one workshop
 prototype: Directorate Smartlink, Brood Living Plate, or Ascendant Phase Lens. Other
 protocol prototypes remain visible but locked, making the consequence auditable.
-It also exposes one protocol-gated aftermath event. Resolving that event spends food,
-reduces the contacted faction's attention, and gives a permanent accuracy, health, or
-movement legacy to the named participant. Migration backfills newly authored event
-states into old campaigns without replaying resolved events.
+The trace mission's field return is its aftermath: one call lowers the contacted
+faction's attention and gives the speaker a permanent accuracy, health, or movement
+legacy, the other takes the resources.
 
-Contact completes after the signal trace is won, its aftermath event is resolved, and
+Contact completes after the signal trace is won, its field return is resolved, and
 the unlocked prototype is equipped on any colonist. These gates are visible in the
 colony hub. Meeting all three advances the saved header and summary to Phase Three:
 Adaptation once; the campaign sandbox remains available afterward.
@@ -1118,13 +1121,13 @@ these explicit boundaries when continuing:
   population, free placement for every building, and additional facilities remain future work.
   Completed campaigns now also expose a derived legacy dossier that acknowledges the
   institution, people, bonds, scars, and evolutions carried through the ending.
-- Pair relationships now grow from shared victories and character events, and trusted
+- Pair relationships now grow from shared victories and field returns, and trusted
   deployed partners grant bounded, non-stacking accuracy and armour bonuses. Rivalries,
   romances, bespoke relationship scenes, permanent death, and broader armour/tool
   equipment families remain future content.
 - Isolation has a visible completion gate and advances into a persistent Contact
   state with one faction-flavoured economic protocol and matching signal-trace
-  operation whose victory unlocks a matching equipment prototype and aftermath event.
+  operation whose victory unlocks a matching equipment prototype and aftermath return.
   Completing all three Contact gates advances into Adaptation. Neural Bloom has the
   first irreversible gift/complication evolution and its own scavenging operation;
   two evolved colonists and an operational Gene Lab complete Adaptation and enter

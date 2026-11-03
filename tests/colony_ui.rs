@@ -13,8 +13,6 @@ mod tests;
 mod commons;
 #[path = "colony_ui/decision_affordance.rs"]
 mod decision_affordance;
-#[path = "colony_ui/event_affordance.rs"]
-mod event_affordance;
 #[path = "colony_ui/medical.rs"]
 mod medical;
 #[path = "colony_ui/recruitment.rs"]

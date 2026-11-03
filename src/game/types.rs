@@ -11,6 +11,8 @@ pub enum AppState {
     MissionBriefing,
     Tactical,
     Debrief,
+    /// The squad decides what to do on the way home from a won mission.
+    FieldReturn,
     DemoComplete,
 }
 

@@ -446,33 +446,6 @@ fn signal_trace_save_gains_an_incomplete_aftermath() {
     assert!(!migrated.campaign.strategy.contact_trace_completed);
 }
 #[test]
-fn prototype_save_gains_protocol_aftermath_events() {
-    let data = GameData::load().unwrap();
-    let campaign = CampaignState::new(&data);
-    let session = GameSession::new(&data.config, &data.mission, &data.roster);
-    let mut legacy = serde_json::to_value(session.to_save("1.9.0", &campaign)).unwrap();
-    legacy["campaign"]["strategy"]["character_events"]
-        .as_array_mut()
-        .unwrap()
-        .retain(|event| {
-            event["required_protocol"]
-                .as_str()
-                .is_none_or(str::is_empty)
-        });
-    let migrated = migrate_save_value(Some("1.9.0".to_owned()), legacy, &data).unwrap();
-    assert_eq!(migrated.version, data.config.version);
-    assert_eq!(
-        migrated.campaign.strategy.character_events.len(),
-        data.campaign.events.len()
-    );
-    assert!(migrated
-        .campaign
-        .strategy
-        .character_events
-        .iter()
-        .any(|event| event.id == "brood_contact_aftermath"));
-}
-#[test]
 fn aftermath_save_recovers_adaptation_completion() {
     let data = GameData::load().unwrap();
     let mut campaign = CampaignState::new(&data);
@@ -487,9 +460,15 @@ fn aftermath_save_recovers_adaptation_completion() {
         .choose_contact_protocol("directorate_requisition", &mut campaign.colony, &data)
         .unwrap();
     campaign.strategy.contact_trace_completed = true;
-    campaign.resolve_first_character_event(&data).unwrap();
-    campaign.resolve_first_character_event(&data).unwrap();
-    campaign.resolve_first_character_event(&data).unwrap();
+    campaign
+        .field_return_log
+        .push(mirexis::field_return::FieldReturnRecord {
+            mission_id: "directorate_contact_trace".to_owned(),
+            choice_id: "shelter_defector".to_owned(),
+            speaker_id: "kira_voss".to_owned(),
+            attention_change: -5,
+            operation: 4,
+        });
     campaign
         .craft_equipment("kira_voss", "directorate_smartlink", &data)
         .unwrap();

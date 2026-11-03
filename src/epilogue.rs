@@ -177,10 +177,9 @@ pub fn derive(campaign: &CampaignState) -> Option<EpilogueDossier> {
     let engine_response = engine_response(&campaign.strategy.escalation_response_id);
     let faction_pressure = faction_pressure(campaign);
     let mercy_count = campaign
-        .strategy
-        .character_events
+        .field_return_log
         .iter()
-        .filter(|event| event.resolved && event.attention_change < 0)
+        .filter(|record| record.attention_change < 0)
         .count();
 
     Some(EpilogueDossier {

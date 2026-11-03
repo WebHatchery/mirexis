@@ -36,7 +36,6 @@ pub fn draw_modal(
         OperationsFocus::Preparation => "COLONY PREPARATION",
         OperationsFocus::Status => "COLONY STATUS",
         OperationsFocus::Research => "FIELD DOCTRINES",
-        OperationsFocus::CharacterEvent => "COLONY EVENT",
         OperationsFocus::Legacy => "COLONY LEGACY REGISTER",
         OperationsFocus::Contact => "FIRST CONTACT",
         OperationsFocus::Escalation => "CONVERGENCE RESPONSE",
@@ -56,9 +55,6 @@ pub fn draw_modal(
         OperationsFocus::Preparation => unreachable!("preparation has its own drawer"),
         OperationsFocus::Status => draw_status(campaign, data),
         OperationsFocus::Research => draw_research(campaign, mouse, actions),
-        OperationsFocus::CharacterEvent => {
-            draw_event(campaign, data, assets, visuals, mouse, actions)
-        }
         OperationsFocus::Legacy => draw_legacy(campaign, data),
         OperationsFocus::Contact => draw_contact(campaign, data, mouse, actions),
         OperationsFocus::Escalation => draw_escalation(campaign, data, mouse, actions),
@@ -212,128 +208,6 @@ fn draw_research(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiActi
             mouse,
         ) {
             actions.push(UiAction::CompleteResearch(research.id.clone()));
-        }
-    }
-}
-
-fn draw_event(
-    campaign: &CampaignState,
-    data: &GameData,
-    assets: &AssetManager,
-    visuals: &VisualCatalog,
-    mouse: Vec2,
-    actions: &mut Vec<UiAction>,
-) {
-    let Some(event) = campaign.strategy.available_event() else {
-        return;
-    };
-    let Some(definition) = data.campaign.events.iter().find(|item| item.id == event.id) else {
-        return;
-    };
-    draw_ui_text_ex(
-        &event.title,
-        188.0,
-        184.0,
-        TextStyle::new(25.0, dark::TEXT_BRIGHT).params(),
-    );
-    draw_text_block(
-        &definition.description,
-        188.0,
-        198.0,
-        904.0,
-        112.0,
-        19.0,
-        5.0,
-        dark::TEXT,
-    );
-    let legacy_stat = if event.legacy_stat.is_empty() {
-        definition.legacy_stat.as_str()
-    } else {
-        event.legacy_stat.as_str()
-    };
-    let legacy_amount = if event.legacy_amount == 0 {
-        definition.legacy_amount
-    } else {
-        event.legacy_amount
-    };
-    let attention_faction = if event.attention_faction.is_empty() {
-        "directorate"
-    } else {
-        event.attention_faction.as_str()
-    };
-    let attention_name = campaign
-        .strategy
-        .factions
-        .iter()
-        .find(|faction| faction.id == attention_faction)
-        .map_or(attention_faction, |faction| faction.name.as_str());
-    draw_ui_text_ex(
-        &format!(
-            "COST {} FOOD · BOND +2 · {} ATTENTION {:+}",
-            event.food_cost,
-            attention_name.to_uppercase(),
-            event.attention_change
-        ),
-        188.0,
-        314.0,
-        TextStyle::new(17.0, dark::ACCENT).params(),
-    );
-    for (index, participant_id) in event.participants.iter().take(2).enumerate() {
-        let Some(character) = campaign
-            .roster
-            .iter()
-            .find(|item| &item.id == participant_id)
-        else {
-            continue;
-        };
-        let card = Rect::new(188.0 + index as f32 * 460.0, 338.0, 444.0, 242.0);
-        draw_surface(
-            card,
-            &SurfaceStyle::new(Color::new(0.055, 0.105, 0.11, 1.0))
-                .with_border(1.0, Color::new(0.35, 0.70, 0.62, 1.0)),
-        );
-        crate::portrait_ui::draw_character_portrait(
-            assets,
-            visuals,
-            Rect::new(card.x + 16.0, card.y + 16.0, 82.0, 104.0),
-            &character.id,
-            &character.name,
-            dark::ACCENT,
-        );
-        draw_ui_text_ex(
-            &character.name,
-            card.x + 116.0,
-            card.y + 50.0,
-            TextStyle::new(23.0, dark::TEXT_BRIGHT).params(),
-        );
-        draw_text_block(
-            &format!(
-                "Carries {:+} {} into future battles.",
-                legacy_amount, legacy_stat
-            ),
-            card.x + 116.0,
-            card.y + 62.0,
-            308.0,
-            64.0,
-            18.0,
-            4.0,
-            dark::TEXT,
-        );
-        let enabled = campaign
-            .strategy
-            .can_resolve_first_event(campaign.colony.resources.food);
-        let label = if enabled {
-            "CHOOSE CARRIER".to_owned()
-        } else {
-            format!("NEEDS {} FOOD", event.food_cost)
-        };
-        if readable_button(
-            Rect::new(card.x + 16.0, card.bottom() - 68.0, 412.0, 50.0),
-            &label,
-            enabled,
-            mouse,
-        ) {
-            actions.push(UiAction::ResolveCharacterEvent(participant_id.clone()));
         }
     }
 }

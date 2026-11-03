@@ -125,16 +125,12 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
             }
             true
         }
-        UiAction::ResolveCharacterEvent(character_id) => {
-            match game
-                .campaign
-                .resolve_first_character_event_for(&character_id, &game.data)
-            {
-                Ok(title) => {
-                    game.operations_focus = None;
+        UiAction::ResolveFieldReturn(choice_index) => {
+            match game.campaign.resolve_field_return(choice_index, &game.data) {
+                Ok(label) => {
                     game.notifications
-                        .success(format!("Event resolved: {}", title));
-                    game.autosave_campaign_only("Character event autosaved");
+                        .success(format!("On the way home: {label}"));
+                    super::action_navigation::return_to_colony(game);
                 }
                 Err(err) => game.notifications.warning(err),
             }

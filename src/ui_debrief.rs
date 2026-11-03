@@ -193,6 +193,9 @@ pub fn draw_debrief(
             dark::TEXT,
         );
     }
+    if let Some(line) = field_return_preview(campaign) {
+        debrief_text(line, 200.0, 404.0, 15.0, dark::ACCENT);
+    }
     draw_field_record(mission, assets, visuals, won);
     draw_squad_consequences(view, assets, visuals, mouse);
     if button(
@@ -287,6 +290,28 @@ pub fn draw_field_record(
         13.0,
         if won { dark::POSITIVE } else { dark::NEGATIVE },
     );
+}
+
+/// Announces the squad's pending call on the way home.
+pub fn field_return_preview(campaign: &CampaignState) -> Option<String> {
+    let pending = campaign.pending_field_return.as_ref()?;
+    let name = |id: &str| {
+        campaign
+            .roster
+            .iter()
+            .find(|character| character.id == id)
+            .map_or_else(|| id.to_owned(), |character| character.name.clone())
+    };
+    let [first, second] = &pending.speaker_ids;
+    Some(if first == second {
+        format!("ON THE WAY HOME // {} has a call to make", name(first))
+    } else {
+        format!(
+            "ON THE WAY HOME // {} and {} each have a call to make",
+            name(first),
+            name(second)
+        )
+    })
 }
 
 /// Everything the debrief reads for one finished operation.

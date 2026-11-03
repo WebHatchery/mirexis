@@ -12,7 +12,7 @@ impl GameData {
         self.validate_mission_references()?;
         self.validate_contact_references()?;
         self.validate_map_references()?;
-        crate::relationships::validate_event_definitions(self)?;
+        crate::field_return::validate_definitions(self)?;
         Ok(())
     }
 
@@ -132,10 +132,6 @@ impl GameData {
         {
             return Err("Mirexis paths cannot refund their selection cost".to_owned());
         }
-        ensure_unique(
-            "campaign event",
-            self.campaign.events.iter().map(|entry| entry.id.as_str()),
-        )?;
         ensure_unique(
             "mission template",
             self.campaign

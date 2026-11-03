@@ -16,7 +16,15 @@ fn epilogue_records_the_civic_state_and_people_who_carried_it() {
     campaign.strategy.campaign_complete = true;
     campaign.strategy.mirexis_path_id = "human_redoubt".to_owned();
     campaign.strategy.escalation_response_id = "bastion_beacon".to_owned();
-    campaign.strategy.character_events[0].resolved = true;
+    campaign
+        .field_return_log
+        .push(mirexis::field_return::FieldReturnRecord {
+            mission_id: "authored_rescue".to_owned(),
+            choice_id: "escort_survey_team".to_owned(),
+            speaker_id: "ilya_reed".to_owned(),
+            attention_change: -3,
+            operation: 1,
+        });
     campaign.strategy.post_campaign_operations_completed = 2;
     campaign.identity_stewardship_completed = 3;
     campaign
@@ -114,7 +122,15 @@ fn epilogue_adds_an_authored_voice_for_each_identity_path() {
         campaign.strategy.campaign_complete = true;
         campaign.strategy.mirexis_path_id = path_id.to_owned();
         campaign.strategy.escalation_response_id = response_id.to_owned();
-        campaign.strategy.character_events[0].resolved = true;
+        campaign
+            .field_return_log
+            .push(mirexis::field_return::FieldReturnRecord {
+                mission_id: "authored_rescue".to_owned(),
+                choice_id: "escort_survey_team".to_owned(),
+                speaker_id: "ilya_reed".to_owned(),
+                attention_change: -3,
+                operation: 1,
+            });
 
         let ready = derive(&campaign).unwrap().register_lines();
         assert!(ready[4].contains(character_name));

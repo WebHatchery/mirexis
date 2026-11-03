@@ -305,6 +305,7 @@ impl Game {
             AppState::MissionBriefing => self.missionbriefing_input(input, pad),
             AppState::Tactical => self.tactical_input(input, pad),
             AppState::Debrief => self.debrief_input(input, pad),
+            AppState::FieldReturn => self.field_return_input(pad),
             AppState::DemoComplete => self.democomplete_input(input, pad),
         }
     }
@@ -464,6 +465,19 @@ impl Game {
     fn debrief_input(&mut self, input: &InputState, pad: &GamepadFrame) -> bool {
         if input.space_pressed || is_key_pressed(KeyCode::Enter) || pad.confirm {
             self.events.push(UiAction::ReturnToColony);
+        }
+        false
+    }
+
+    fn field_return_input(&mut self, pad: &GamepadFrame) -> bool {
+        if is_key_pressed(KeyCode::Left) || is_key_pressed(KeyCode::Key1) || pad.left {
+            self.field_return_focus = 0;
+        } else if is_key_pressed(KeyCode::Right) || is_key_pressed(KeyCode::Key2) || pad.right {
+            self.field_return_focus = 1;
+        }
+        if is_key_pressed(KeyCode::Enter) || pad.confirm {
+            self.events
+                .push(UiAction::ResolveFieldReturn(self.field_return_focus));
         }
         false
     }

@@ -377,7 +377,6 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
         });
     let research_surface_visible = pending_research
         && !evolution_pending
-        && campaign.strategy.available_event().is_none()
         && !campaign.outsider_recruit_available(data)
         && decision.is_none();
     if campaign.strategy.campaign_complete {
@@ -428,9 +427,7 @@ fn draw_campaign_surfaces(context: CampaignSurfacesContext<'_>) -> CampaignSurfa
             dark::ACCENT,
         );
     } else {
-        if let Some(event) = campaign.strategy.available_event() {
-            draw_character_event(campaign, data, assets, visuals, event, mouse, actions);
-        } else if campaign.outsider_arc_available(data) {
+        if campaign.outsider_arc_available(data) {
             crate::outsider_ui::draw(campaign, data, assets, visuals, mouse, actions);
         } else if !campaign.outsider_recruit_available(data) {
             research::draw_available(campaign, mouse, actions);
@@ -470,7 +467,6 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         && !choosing_escalation
         && !choosing_mirexis
         && !evolution_pending
-        && campaign.strategy.available_event().is_none()
         && !campaign.outsider_recruit_available(data)
     {
         research::draw_completed_summary(campaign, research_surface_visible, mouse, actions);

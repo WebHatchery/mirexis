@@ -89,6 +89,7 @@ fn persisted_volume_is_normalized_before_playback() {
         volume_percent: u8::MAX,
         muted: false,
         reduced_motion: true,
+        fullscreen: false,
     }
     .normalized();
 

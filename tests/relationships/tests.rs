@@ -30,7 +30,7 @@ fn shared_victories_unlock_bounded_pair_bonuses() {
 }
 
 #[test]
-fn character_events_deepen_bonds_without_inventing_victories() {
+fn shared_calls_deepen_bonds_without_inventing_victories() {
     let mut campaign = CampaignState::new(&GameData::load().unwrap());
     campaign.strengthen_event_participants(&["ilya_reed".to_owned(), "mara_venn".to_owned()]);
 

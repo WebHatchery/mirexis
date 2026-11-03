@@ -330,7 +330,7 @@ pub struct CampaignDef {
     pub contact_protocols: Vec<ContactProtocolDef>,
     pub escalation_responses: Vec<EscalationResponseDef>,
     pub mirexis_paths: Vec<MirexisPathDef>,
-    pub events: Vec<CharacterEventDef>,
+    pub field_returns: Vec<FieldReturnDef>,
     #[serde(default)]
     pub outsider_beats: Vec<OutsiderBeatDef>,
     pub mission_templates: Vec<MissionTemplateDef>,
@@ -422,24 +422,44 @@ pub struct ResearchDef {
     pub power_reward: i32,
 }
 
+/// The squad's return trip from one mission: a scene and two voiced choices.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CharacterEventDef {
-    pub id: String,
+pub struct FieldReturnDef {
+    /// Mission template id, `authored_rescue`, or `colony_defense`.
+    pub mission: String,
     pub title: String,
-    pub description: String,
-    pub participants: Vec<String>,
-    pub food_cost: i32,
-    pub attention_change: i32,
+    pub scene: String,
+    pub choices: Vec<FieldReturnChoiceDef>,
+}
+
+/// One proposal a returning colonist makes; every amount is a gain except
+/// `attention`, which moves the mission faction's attention.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FieldReturnChoiceDef {
+    pub id: String,
+    pub label: String,
+    pub pitch: String,
+    /// Classes most likely to argue for this choice, in preference order.
     #[serde(default)]
-    pub attention_faction: String,
+    pub voices: Vec<String>,
+    #[serde(default)]
+    pub materials: i32,
+    #[serde(default)]
+    pub biomass: i32,
+    #[serde(default)]
+    pub power: i32,
+    #[serde(default)]
+    pub food: i32,
+    #[serde(default)]
+    pub alien_components: i32,
+    #[serde(default)]
+    pub attention: i32,
+    #[serde(default)]
     pub legacy_name: String,
-    pub legacy_character_id: String,
+    #[serde(default)]
     pub legacy_stat: String,
+    #[serde(default)]
     pub legacy_amount: i32,
-    #[serde(default)]
-    pub required_protocol: String,
-    #[serde(default)]
-    pub requires_contact_trace: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

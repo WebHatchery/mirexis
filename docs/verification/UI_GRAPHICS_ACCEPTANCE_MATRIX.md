@@ -78,7 +78,8 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | memorial_page_two | Memorial Register page two | Long campaign histories could silently truncate after the first six visible rows | `ui_memorial_page_two.png` | PASS |
 | contact | Colony event | Contact progression left its protocol dossier behind a closed Operations drawer | `ui_contact.png` | PASS |
 | contact_gear | Roster/equipment | No authored equipment art | `ui_contact_gear.png` | PASS |
-| contact_event | Colony event | Active event was not shown because the capture left the Operations drawer closed | `ui_contact_event.png` | PASS |
+| contact_event | Field return | The Contact aftermath must arrive as the trace mission's return, with both voiced choices and their faction consequences | `ui_contact_event.png` | PASS |
+| field_return | Field return | A won mission must end with two squad members pitching map-specific calls with rewards beside each FOLLOW action | `ui_field_return.png` | PASS |
 | ninth_recruitment | Colony / Waystation | Brood-route recruitment must name Ninth, show the biomass cost, and remain inside the Operations drawer | `ui_ninth_recruitment.png` | PASS |
 | outsider_arc | Colony / Waystation | Waystation dialogue and route choices need a readable focused view | `ui_outsider_arc.png` | PASS |
 | adaptation | Colony | Adaptation progression did not open the Operations decision surface | `ui_adaptation.png` | PASS |

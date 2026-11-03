@@ -105,6 +105,9 @@ impl Game {
                             AppState::Colony
                         };
                 }
+                if self.state == AppState::Colony && self.campaign.pending_field_return.is_some() {
+                    self.state = AppState::FieldReturn;
+                }
                 self.last_outcome = restored_outcome(&self.session, &self.active_mission);
                 self.reset_transient_state_after_load();
                 self.tactical_camera = crate::grid_ui::WorldCamera::tactical_start(

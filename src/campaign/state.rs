@@ -42,6 +42,8 @@ impl CampaignState {
             salvage_yard_operation: None,
             research_insight: 0,
             salvage_prototypes: 0,
+            pending_field_return: None,
+            field_return_log: Vec::new(),
         }
     }
 
@@ -343,100 +345,8 @@ impl CampaignState {
         self.refresh_contact_completion(data);
         self.refresh_adaptation_completion(data);
         self.refresh_escalation_completion(data);
+        self.queue_field_return(outcome, mission, &deployed_ids, data);
         learned_techniques
-    }
-
-    pub fn resolve_first_character_event(&mut self, data: &GameData) -> Result<String, String> {
-        let recipient_id = self
-            .strategy
-            .available_event()
-            .and_then(|event| {
-                (!event.legacy_character_id.is_empty())
-                    .then_some(event.legacy_character_id.as_str())
-            })
-            .or_else(|| {
-                self.strategy.available_event().and_then(|event| {
-                    data.campaign
-                        .events
-                        .iter()
-                        .find(|definition| definition.id == event.id)
-                        .map(|definition| definition.legacy_character_id.as_str())
-                })
-            })
-            .ok_or_else(|| "No event legacy recipient".to_owned())?
-            .to_owned();
-        self.resolve_first_character_event_for(&recipient_id, data)
-    }
-
-    pub fn resolve_first_character_event_for(
-        &mut self,
-        recipient_id: &str,
-        data: &GameData,
-    ) -> Result<String, String> {
-        let event = self
-            .strategy
-            .available_event()
-            .cloned()
-            .ok_or_else(|| "No unresolved character events".to_owned())?;
-        if !event
-            .participants
-            .iter()
-            .any(|participant| participant == recipient_id)
-        {
-            return Err("Choose one of the event participants".to_owned());
-        }
-        let data_legacy = data
-            .campaign
-            .events
-            .iter()
-            .find(|definition| definition.id == event.id)
-            .map(|definition| {
-                (
-                    definition.legacy_name.clone(),
-                    definition.legacy_stat.clone(),
-                    definition.legacy_amount,
-                )
-            });
-        let (legacy_name, legacy_stat, legacy_amount) = if event.legacy_amount != 0 {
-            (
-                event.legacy_name.clone(),
-                event.legacy_stat.clone(),
-                event.legacy_amount,
-            )
-        } else {
-            data_legacy.unwrap_or_default()
-        };
-        if legacy_amount != 0
-            && !self
-                .roster
-                .iter()
-                .any(|character| character.id == recipient_id)
-        {
-            return Err(format!("Unknown legacy recipient: {}", recipient_id));
-        }
-        let title = self.strategy.resolve_first_event(&mut self.colony)?;
-        self.strengthen_event_participants(&event.participants);
-        if legacy_amount != 0 {
-            let character = self
-                .roster
-                .iter_mut()
-                .find(|character| character.id == recipient_id)
-                .expect("legacy recipient was validated before event mutation");
-            if !character
-                .event_legacies
-                .iter()
-                .any(|legacy| legacy.id == event.id)
-            {
-                character.event_legacies.push(CharacterLegacy {
-                    id: event.id,
-                    name: legacy_name,
-                    stat: legacy_stat,
-                    amount: legacy_amount,
-                });
-            }
-        }
-        self.refresh_contact_completion(data);
-        Ok(title)
     }
 
     pub fn craft_equipment(
@@ -511,17 +421,14 @@ impl CampaignState {
 
     pub fn contact_completion_progress(&self, data: &GameData) -> ContactCompletionProgress {
         let protocol_id = self.strategy.contact_protocol_id.as_str();
-        let aftermath_resolved = data
-            .campaign
-            .events
-            .iter()
-            .find(|event| event.required_protocol == protocol_id)
-            .is_some_and(|definition| {
-                self.strategy
-                    .character_events
-                    .iter()
-                    .any(|event| event.id == definition.id && event.resolved)
-            });
+        // The trace mission's return choice is the Contact aftermath.
+        let aftermath_resolved = !protocol_id.is_empty()
+            && data
+                .campaign
+                .mission_templates
+                .iter()
+                .filter(|template| template.required_protocol == protocol_id)
+                .any(|template| self.field_return_resolved(&template.id));
         let prototype_equipped = data
             .equipment
             .iter()

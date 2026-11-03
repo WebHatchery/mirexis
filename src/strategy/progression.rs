@@ -55,12 +55,6 @@ impl StrategyState {
                     completed: false,
                 })
                 .collect(),
-            character_events: data
-                .campaign
-                .events
-                .iter()
-                .map(character_event_from_def)
-                .collect(),
             mission_offers: vec![initial.clone()],
             selected_mission_id: initial.id,
             isolation_victories: 0,
@@ -365,72 +359,6 @@ impl StrategyState {
             "The convergence has broken open. Mirexis must decide what the colony will become."
                 .to_owned();
         true
-    }
-
-    pub fn resolve_first_event(&mut self, colony: &mut ColonyState) -> Result<String, String> {
-        let index = self
-            .character_events
-            .iter()
-            .position(|event| {
-                event_is_available(
-                    event,
-                    &self.contact_protocol_id,
-                    self.contact_trace_completed,
-                )
-            })
-            .ok_or_else(|| "No unresolved character events".to_owned())?;
-        let event = &self.character_events[index];
-        let (title, food_cost, attention_change, attention_faction) = (
-            event.title.clone(),
-            event.food_cost,
-            event.attention_change,
-            if event.attention_faction.is_empty() {
-                "directorate".to_owned()
-            } else {
-                event.attention_faction.clone()
-            },
-        );
-        if colony.resources.food < food_cost {
-            return Err(format!("This choice requires {} food", food_cost));
-        }
-        colony.resources.food -= food_cost;
-        if let Some(faction) = self
-            .factions
-            .iter_mut()
-            .find(|faction| faction.id == attention_faction)
-        {
-            faction.attention = (faction.attention + attention_change).clamp(0, 100);
-        }
-        self.character_events[index].resolved = true;
-        Ok(title)
-    }
-
-    pub fn available_event(&self) -> Option<&CharacterEventState> {
-        self.character_events.iter().find(|event| {
-            event_is_available(
-                event,
-                &self.contact_protocol_id,
-                self.contact_trace_completed,
-            )
-        })
-    }
-
-    pub fn can_resolve_first_event(&self, available_food: i32) -> bool {
-        self.available_event()
-            .is_some_and(|event| event.food_cost <= available_food)
-    }
-
-    pub fn ensure_character_events(&mut self, data: &GameData) {
-        for definition in &data.campaign.events {
-            if !self
-                .character_events
-                .iter()
-                .any(|event| event.id == definition.id)
-            {
-                self.character_events
-                    .push(character_event_from_def(definition));
-            }
-        }
     }
 
     pub fn active_threat(&self) -> Option<&TelegraphedThreat> {

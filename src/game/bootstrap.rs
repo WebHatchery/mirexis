@@ -99,6 +99,7 @@ impl Game {
             gamepad: GamepadInput::new(),
             gamepad_connected: false,
             title_focus_continue: false,
+            field_return_focus: 0,
             title_focus_active: false,
             title_hover_preview: false,
             capture_pointer: None,

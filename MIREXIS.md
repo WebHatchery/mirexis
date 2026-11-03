@@ -1181,8 +1181,49 @@ Events may involve:
 - trauma
 - faction history
 
+## Field returns
+
+Character moments happen on the way home, not in a menu. Every won operation ends
+with a **field return**: two colonists who fought on that map each pitch one call
+for the trip back, and the player decides whose call the squad follows. Each
+mission authors its own scene and pair of choices in `campaign.json`
+(`field_returns`), so the options always match the ground just taken: escort the
+Glassroot survey team home or harvest the Brood dead, crack the Dead Freight hold
+or walk its conscript drivers out, look for technology in the Cold Signal ruin or
+slip away with the survey. Every mission, including the opening rescue and colony
+defense, must have exactly one return; data validation rejects a gap.
+
+- **Who speaks:** each choice lists the classes most likely to argue for it
+  (medics escort survivors, engineers dig for technology). The first matching
+  deployed colonist speaks; those who walked out speak before those carried out.
+  With one colonist deployed, they weigh both calls.
+- **What it pays:** choices only gain resources (materials, biomass, power, food,
+  alien components) and move the fought faction's attention. Many also give the
+  speaker a permanent named legacy (+accuracy, health, armour, or movement), once
+  per mission and choice. The two speakers bond either way.
+- **Failure:** a failed operation withdraws under fire; there is no return.
+- **Contact aftermath:** the three Contact trace missions' returns are their
+  aftermath (shelter the defector, sustain the Brood echo, map the time-slip),
+  so Contact completes once that call is made.
+- **Persistence:** the pending return is saved with the campaign; reloading
+  cannot skip it. Resolved calls are logged, and calls that lowered attention
+  count toward the epilogue's mercies.
+
+| Brief | Field return screen |
+| --- | --- |
+| Current decision | Which of two squad members' calls to follow home. |
+| Dominant focus | The two equal choice cards, each led by its speaker's portrait. |
+| Primary action | FOLLOW <NAME>'S CALL, with rewards, legacy, and attention directly above it. |
+| Supporting information | The mission name, the scene title and text over the faction's terrain art. |
+| Deferred information | Bond growth is one quiet footer line; legacies already carried are not offered again. |
+| Layout and camera | Full 1280 x 720 screen between the debrief and the colony; cards side by side. |
+| Input and feedback | Tap either FOLLOW button; Left/Right or 1/2 and Enter, or gamepad left/right and confirm. A notification names the call and the colony opens. |
+
+The debrief announces the pending return ("ON THE WAY HOME // ...") so the step
+is expected, and RETURN TO COLONY leads through it.
+
 The implemented pair-bond layer grows through shared victories, Commons meals, and
-character events. Roster inspection names each known bond, mission briefing identifies
+field returns. Roster inspection names each known bond, mission briefing identifies
 deployed trusted partners, debrief reports meal and victory consequences, and the colony
 can answer a shared meal with authored post-operation field notes.
 

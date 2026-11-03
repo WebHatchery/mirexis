@@ -81,6 +81,10 @@ impl Game {
                 self.capture_contact_event();
                 true
             }
+            "field_return" => {
+                self.capture_field_return();
+                true
+            }
             "ninth_recruitment" => {
                 self.capture_ninth_recruitment();
                 true

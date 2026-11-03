@@ -172,59 +172,6 @@ fn contact_prototypes_require_the_matching_completed_trace() {
 }
 
 #[test]
-fn contact_aftermath_event_changes_its_faction_and_character() {
-    let data = GameData::load().unwrap();
-    let mut campaign = CampaignState::new(&data);
-    campaign.strategy.isolation_victories = 3;
-    campaign.strategy.first_assault_repulsed = true;
-    campaign.strategy.research[0].completed = true;
-    campaign
-        .strategy
-        .refresh_isolation_completion(&mut campaign.colony);
-    campaign
-        .strategy
-        .choose_contact_protocol("ascendant_capacitor", &mut campaign.colony, &data)
-        .unwrap();
-    campaign.strategy.contact_trace_completed = true;
-    campaign.resolve_first_character_event(&data).unwrap();
-    campaign.resolve_first_character_event(&data).unwrap();
-    let attention_before = campaign
-        .strategy
-        .factions
-        .iter()
-        .find(|faction| faction.id == "ascendants")
-        .unwrap()
-        .attention;
-    assert_eq!(
-        campaign.resolve_first_character_event(&data).unwrap(),
-        "The Light Between Seconds"
-    );
-    assert_eq!(
-        campaign
-            .strategy
-            .factions
-            .iter()
-            .find(|faction| faction.id == "ascendants")
-            .unwrap()
-            .attention,
-        (attention_before - 5).max(0)
-    );
-    assert!(campaign
-        .roster
-        .iter()
-        .find(|character| character.id == "sol_cairn")
-        .unwrap()
-        .event_legacies
-        .iter()
-        .any(|legacy| legacy.id == "ascendant_contact_aftermath"));
-    campaign
-        .craft_equipment("sol_cairn", "ascendant_phase_lens", &data)
-        .unwrap();
-    assert!(campaign.strategy.contact_complete);
-    assert_eq!(campaign.strategy.phase_id, "adaptation");
-}
-
-#[test]
 fn phase_conversations_archive_the_current_phase_beat() {
     let data = GameData::load().unwrap();
     for (phase_id, character_id, beat_id) in [

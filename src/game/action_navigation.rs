@@ -71,21 +71,12 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
             true
         }
         UiAction::ReturnToColony => {
-            game.reset_tactical_transients(false);
-            game.facility_upgrade_open = false;
-            game.operations_focus = None;
-            game.salvage_open = false;
-            game.show_memorial = false;
-            game.memorial_page = 0;
-            game.roster_inspection = None;
-            game.state = if crate::demo::campaign_is_complete(game.campaign.operations_completed) {
-                AppState::DemoComplete
-            } else {
-                AppState::Colony
-            };
-            game.ensure_first_hour_recovery_reserve();
-            game.campaign.first_hour.returned_to_colony();
-            game.autosave_campaign_only("Colony entry autosaved");
+            if game.state == AppState::Debrief && game.campaign.pending_field_return.is_some() {
+                game.field_return_focus = 0;
+                game.state = AppState::FieldReturn;
+                return true;
+            }
+            return_to_colony(game);
             true
         }
         UiAction::ToggleOperations => {
@@ -109,4 +100,23 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
         }
         _ => false,
     }
+}
+
+/// Leaves the mission screens for the colony, or the demo ending.
+pub(super) fn return_to_colony(game: &mut Game) {
+    game.reset_tactical_transients(false);
+    game.facility_upgrade_open = false;
+    game.operations_focus = None;
+    game.salvage_open = false;
+    game.show_memorial = false;
+    game.memorial_page = 0;
+    game.roster_inspection = None;
+    game.state = if crate::demo::campaign_is_complete(game.campaign.operations_completed) {
+        AppState::DemoComplete
+    } else {
+        AppState::Colony
+    };
+    game.ensure_first_hour_recovery_reserve();
+    game.campaign.first_hour.returned_to_colony();
+    game.autosave_campaign_only("Colony entry autosaved");
 }

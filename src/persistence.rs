@@ -73,7 +73,6 @@ fn build_migrated_save(
     validate_tactical_world(&save)?;
     save.campaign.colony.migrate_legacy_spatial_layout();
     save.campaign.ensure_roster_characters(data);
-    save.campaign.strategy.ensure_character_events(data);
     save.campaign
         .colony
         .ensure_phase_one_infrastructure(detected_version != Some(data.config.version.as_str()));

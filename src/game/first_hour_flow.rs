@@ -74,6 +74,7 @@ impl Game {
             && !self.salvage_open
             && self.state != AppState::Title
             && self.state != AppState::DemoComplete
+            && self.state != AppState::FieldReturn
             && !(self.campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete
                 && self.state != AppState::Colony)
         {

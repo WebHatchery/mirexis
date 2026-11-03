@@ -30,7 +30,6 @@ pub fn draw(
         || choosing_contact
         || choosing_escalation
         || choosing_mirexis
-        || campaign.strategy.available_event().is_some()
     {
         return;
     }

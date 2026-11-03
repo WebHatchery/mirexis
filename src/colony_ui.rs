@@ -14,7 +14,6 @@ pub mod commons;
 pub mod context;
 pub mod decision_affordance;
 pub mod decisions;
-pub mod event_affordance;
 pub mod focus;
 pub mod medical;
 pub mod recruitment;
@@ -41,54 +40,6 @@ pub fn should_draw_colony_plan(campaign: &CampaignState) -> bool {
 
 pub const fn mission_briefing_bounds() -> Rect {
     Rect::new(878.0, 310.0, 362.0, 44.0)
-}
-
-pub fn character_event_card_bounds() -> Rect {
-    Rect::new(878.0, 514.0, 362.0, 162.0)
-}
-
-pub fn draw_character_event(
-    _campaign: &CampaignState,
-    _data: &GameData,
-    _assets: &AssetManager,
-    _visuals: &VisualCatalog,
-    event: &crate::strategy::CharacterEventState,
-    mouse: Vec2,
-    actions: &mut Vec<UiAction>,
-) {
-    let card = character_event_card_bounds();
-    draw_surface(
-        card,
-        &SurfaceStyle::new(Color::new(0.055, 0.075, 0.08, 0.98)).with_border(1.0, dark::WARNING),
-    );
-    draw_ui_text_ex(
-        "COLONY EVENT",
-        card.x + 16.0,
-        card.y + 28.0,
-        TextStyle::new(16.0, dark::WARNING).params(),
-    );
-    draw_ui_text_ex(
-        &event.title,
-        card.x + 16.0,
-        card.y + 60.0,
-        TextStyle::new(19.0, dark::TEXT_BRIGHT).params(),
-    );
-    draw_ui_text_ex(
-        "Choose who carries the consequence.",
-        card.x + 16.0,
-        card.y + 83.0,
-        TextStyle::new(15.0, dark::TEXT).params(),
-    );
-    if colony_button(
-        Rect::new(card.x + 16.0, card.bottom() - 52.0, card.w - 32.0, 38.0),
-        "REVIEW EVENT & CHOOSE CARRIER",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::OpenOperationsFocus(
-            crate::ui_action::OperationsFocus::CharacterEvent,
-        ));
-    }
 }
 
 pub fn draw_ending_card(campaign: &CampaignState, assets: &AssetManager, visuals: &VisualCatalog) {
