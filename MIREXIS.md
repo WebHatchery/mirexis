@@ -916,7 +916,8 @@ The player moves as their colonist: a close follow camera keeps them centred in 
 neighbourhood rather than showing the whole map, and Build mode steps back to an overview.
 Every colony operation is reached by talking to a person or using a place. Mara Venn and
 the Command Centre open missions, briefings, and campaign decisions; each facility offers
-its own work and upgrade from a walk-up station panel. No header menu bypasses the city.
+its own work and upgrade from a walk-up station panel. No header menu bypasses the city, and there is no header or control bar at all:
+small in-world tags appear only when something is in reach.
 During the authored arrival, a non-blocking gold route trace connects the player to Mara
 Venn's speech marker. It remains visible only while that destination is current, so the
 city teaches direction without turning every inhabitant into a permanent label.

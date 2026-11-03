@@ -26,7 +26,7 @@ supported targets; layouts are not reflowed for them. Verification captures in
 | Screen | Current decision and dominant area | Advancing action and essential context | Deferred information and desktop layout |
 | --- | --- | --- | --- |
 | Title | Start or resume a colony; the survey team and launch choices dominate. | **NEW OPERATION** and **CONTINUE** follow one short premise; overwriting a colony still requires confirmation. | Mission story belongs in briefing; phase and faction detail belongs in play. Settings sits beside Continue. |
-| Colony exploration | Where to walk and who or what to use next; a close follow camera keeps the walker centred in their neighbourhood. | Walk with WASD or a tap; tap a colonist or building to walk there and engage it. An in-world tag and the TALK / USE button name what is in reach. The header shows only urgent power and food warnings. | Every colony operation lives at a person or place: Mara or the Command Centre open Operations, Status, Field Notes, and the Memorial; Barracks, Workshop, Infirmary, Research Annex, Commons, Relay, Salvage, Waystation, and Gene Lab offer their own work and upgrades. Build mode steps back to a free overview. |
+| Colony exploration | Where to walk and who or what to use next; a close follow camera keeps the walker centred in their neighbourhood. | Walk with WASD or a tap; tap a colonist or building to walk there and engage it. The colony fills the screen with no header or control bar: a small in-world tag (tap it or press E) names what is in reach, and urgent power and food warnings float top-left only while they apply. | Every colony operation lives at a person or place: Mara or the Command Centre open Operations, Status, Field Notes, and the Memorial; Barracks, Workshop, Infirmary, Research Annex, Commons, Relay, Salvage, Waystation, and Gene Lab offer their own work and upgrades. Build mode (Command Centre COLONY CONSTRUCTION, or B) steps back to a free overview. |
 | Operations | Which mission or strategic choice to take; opened by talking to Mara Venn or using the Command Centre, mission comparison is the main area. | Select an offer and **BRIEF SELECTED MISSION**; the selected offer's rewards, rounds, food, and ready count sit under the offers. Pending events and branches get focused equal-choice views with held balances. | COLONY STATUS opens strategic detail. Walking away or CLOSE returns to the colony; preparation work lives at each building's station. |
 | Roster | Which preparation to inspect and commit for one colonist; a Training, Techniques, Equipment, or Profile view is dominant. | Inspect first, then commit with XP, material cost, effects, replacement, and locks next to that action. Readiness, loadout, bonds, and scars head the page. | Available choices lead each grid and locked ones follow, dimmed with their prerequisite; biography, origin, relationships, and history live in Profile. |
 | Gene Lab | Which mutation changes a selected colonist; the candidate comparison is dominant. | Inspect effects and biomass cost before Evolve; one irreversible warning sits above the Evolve buttons. | Lab status is one header line; evolved colonists show their chosen expression only. |
@@ -36,6 +36,14 @@ supported targets; layouts are not reflowed for them. Verification captures in
 
 Each normal state should have no more than three strong attention regions: its dominant
 world or comparison, decision support, and the advancing action. Utilities remain quiet.
+
+### Bar-free colony review (3 November 2026)
+
+The colony header and bottom control strip are gone; the map is full screen. The
+in-world TALK / USE tag is the only exploration control and the first-hour guide boxes
+it. A MENU chip stays top-right for touch (Escape also opens it); Build mode moved to
+the Command Centre and the B key. Reviewed `ui_colony`, `ui_colony_build`,
+`ui_colony_station`, `ui_first_hour_header`, and `ui_first_hour_operations`.
 
 ### Walk-up colony review (3 November 2026)
 
@@ -291,6 +299,7 @@ shortcuts.
   delete-save controls; RETURN TO GAME closes the menu.
 - `W` / `A` / `S` / `D`: city movement.
 - `E`: talk to the colonist or use the building in reach.
+- `B`: toggle colony Build mode (after the first hour); Escape leaves it, otherwise opens MENU.
 - Arrow keys: tactical cursor.
 - `Enter`: advance supported screens or end the player phase.
 - `S` / `L`: save or load an in-progress battle.
