@@ -34,6 +34,7 @@ impl Game {
                 }
             }
             UiAction::ToggleReducedMotion => self.audio.toggle_reduced_motion(&game_name),
+            UiAction::ToggleFullscreen => self.audio.toggle_fullscreen(&game_name),
             _ => {
                 if !tactical_command(action) {
                     self.audio.play(SoundCue::Focus);
@@ -42,6 +43,10 @@ impl Game {
             }
         }
         true
+    }
+
+    pub fn apply_display_settings(&self) {
+        self.audio.apply_display();
     }
 
     pub fn update_motion(&mut self, dt: f32) {

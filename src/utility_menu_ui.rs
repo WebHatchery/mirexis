@@ -36,7 +36,7 @@ pub fn draw_modal(
     );
     draw_save_management(save_exists, delete_armed, mouse, actions);
     for (index, (label, action)) in [
-        ("AUDIO & READABILITY", UiAction::ToggleSettings),
+        ("SETTINGS", UiAction::ToggleSettings),
         ("RETURN TO TITLE", UiAction::ReturnToTitle),
         ("RETURN TO GAME", UiAction::ToggleUtilities),
     ]

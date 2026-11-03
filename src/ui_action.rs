@@ -146,6 +146,7 @@ pub enum UiAction {
     AudioVolumeUp,
     ToggleMute,
     ToggleReducedMotion,
+    ToggleFullscreen,
     Save,
     Load,
     DeleteSave,

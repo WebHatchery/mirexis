@@ -31,6 +31,8 @@ pub struct AudioSettings {
     pub muted: bool,
     #[serde(default)]
     pub reduced_motion: bool,
+    #[serde(default)]
+    pub fullscreen: bool,
 }
 
 impl Default for AudioSettings {
@@ -39,6 +41,7 @@ impl Default for AudioSettings {
             volume_percent: 75,
             muted: false,
             reduced_motion: false,
+            fullscreen: false,
         }
     }
 }
@@ -120,6 +123,20 @@ impl AudioSystem {
     pub fn toggle_reduced_motion(&mut self, game_name: &str) {
         self.settings.reduced_motion = !self.settings.reduced_motion;
         self.persist(game_name);
+    }
+
+    pub fn toggle_fullscreen(&mut self, game_name: &str) {
+        self.settings.fullscreen = !self.settings.fullscreen;
+        macroquad::window::set_fullscreen(self.settings.fullscreen);
+        self.persist(game_name);
+    }
+
+    /// Restores a saved full-screen preference at launch. Browsers only allow
+    /// full screen from a user gesture, so the web build waits for the toggle.
+    pub fn apply_display(&self) {
+        if cfg!(not(target_arch = "wasm32")) && self.settings.fullscreen {
+            macroquad::window::set_fullscreen(true);
+        }
     }
 
     pub fn persist(&mut self, game_name: &str) {

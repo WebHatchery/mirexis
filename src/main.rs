@@ -56,6 +56,7 @@ pub async fn main() {
         return;
     }
 
+    game.apply_display_settings();
     loop {
         let dt = get_frame_time().min(0.1);
         game.update(dt);
