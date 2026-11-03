@@ -227,6 +227,7 @@ pub fn draw(
         false
     };
     let suppress_map_click = !input_enabled || camera_dragged;
+    camera.step_glide(grid_rect, get_frame_time());
     camera.clamp_isometric_with_insets(
         ctx.session.tactical.fog.width,
         ctx.session.tactical.fog.height,

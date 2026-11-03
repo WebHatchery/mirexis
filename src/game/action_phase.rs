@@ -8,16 +8,16 @@ pub(super) fn apply_phase_action(game: &mut Game, action: UiAction) -> bool {
             let viewport =
                 crate::tactical_map_ui::tactical_viewport(crate::tactical_map_ui::tactical_panel());
             game.tactical_camera
-                .zoom_center(viewport, if zoom_in { 1.25 } else { 1.0 / 1.25 });
+                .glide_zoom_center(viewport, if zoom_in { 1.25 } else { 1.0 / 1.25 });
             true
         }
         UiAction::RecenterTactical => {
             if let Some(unit) = game.session.selected_unit() {
-                game.tactical_camera.center = crate::grid_ui::projected_tile(
+                game.tactical_camera.glide_to(crate::grid_ui::projected_tile(
                     unit.position,
                     crate::grid_ui::TACTICAL_HALF_WIDTH,
                     crate::grid_ui::TACTICAL_HALF_HEIGHT,
-                );
+                ));
             }
             true
         }

@@ -215,10 +215,12 @@ impl Game {
             !self.colony_camera.primary_gesture_active(),
         );
         if let Some(factor) = zoom_clicked {
-            self.colony_camera.zoom_center(viewport, factor);
+            self.colony_camera.glide_zoom_center(viewport, factor);
             self.colony_camera.guard_next_primary_release();
         }
         let camera_dragged = self.colony_camera.update(viewport, mouse);
+        self.colony_camera
+            .step_glide(viewport, macroquad::prelude::get_frame_time());
         if zoom_clicked.is_some() || camera_dragged {
             self.colony_camera.clear_pending_colony_plot();
         }

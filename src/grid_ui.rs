@@ -38,7 +38,20 @@ pub struct WorldCamera {
     primary_release_pending: bool,
     pending_colony_plot: Option<[i32; 2]>,
     tracked_tile: Option<TilePos>,
+    glide: Glide,
 }
+
+/// Pending eased camera motion; direct drags stay 1:1 and cancel it.
+#[derive(Debug, Clone, Copy, Default)]
+struct Glide {
+    center: Option<Vec2>,
+    zoom: Option<f32>,
+    /// Screen point held fixed while the zoom eases (cursor or viewport centre).
+    zoom_anchor: Vec2,
+}
+
+const ZOOM_RANGE: (f32, f32) = (0.65, 1.85);
+const GLIDE_RATE: f32 = 14.0;
 
 impl WorldCamera {
     pub fn transform(&self) -> Option<CameraTransform> {
@@ -62,6 +75,7 @@ impl WorldCamera {
             primary_release_pending: false,
             pending_colony_plot: None,
             tracked_tile: Some(tile),
+            glide: Glide::default(),
         }
     }
 
@@ -76,6 +90,7 @@ impl WorldCamera {
             primary_release_pending: false,
             pending_colony_plot: None,
             tracked_tile: Some(tracked_tile),
+            glide: Glide::default(),
         }
     }
 
@@ -94,6 +109,7 @@ impl WorldCamera {
             primary_release_pending: false,
             pending_colony_plot: None,
             tracked_tile: None,
+            glide: Glide::default(),
         }
     }
 
@@ -118,6 +134,7 @@ impl WorldCamera {
             && (is_mouse_button_down(MouseButton::Middle)
                 || is_mouse_button_down(MouseButton::Right));
         if dragging {
+            self.glide.center = None;
             if let Some(previous) = self.drag_anchor {
                 self.pan_screen(mouse - previous);
             }
@@ -143,7 +160,7 @@ impl WorldCamera {
 
         let wheel = mouse_wheel().1;
         if inside && wheel.abs() > f32::EPSILON {
-            self.zoom_at(viewport, mouse, 1.13_f32.powf(wheel));
+            self.glide_zoom_at(mouse, 1.13_f32.powf(wheel));
         }
         suppress_primary_click
     }
@@ -183,6 +200,47 @@ impl WorldCamera {
         self.pending_colony_plot = None;
     }
 
+    /// Eases the camera centre toward a projected point.
+    pub fn glide_to(&mut self, projected: Vec2) {
+        self.glide.center = Some(projected);
+    }
+
+    /// Eases zoom by `factor`, keeping `anchor` (a screen point) fixed.
+    /// Repeated calls accumulate onto the pending target.
+    pub fn glide_zoom_at(&mut self, anchor: Vec2, factor: f32) {
+        let base = self.glide.zoom.unwrap_or(self.zoom);
+        self.glide.zoom = Some((base * factor).clamp(ZOOM_RANGE.0, ZOOM_RANGE.1));
+        self.glide.zoom_anchor = anchor;
+    }
+
+    pub fn glide_zoom_center(&mut self, viewport: Rect, factor: f32) {
+        self.glide_zoom_at(viewport.center(), factor);
+    }
+
+    /// Advances any pending glide by a frame-rate independent step.
+    pub fn step_glide(&mut self, viewport: Rect, dt: f32) {
+        let blend = 1.0 - (-dt.max(0.0) * GLIDE_RATE).exp();
+        if let Some(target) = self.glide.center {
+            if (target - self.center).length() < 0.5 {
+                self.center = target;
+                self.glide.center = None;
+            } else {
+                self.center = self.center.lerp(target, blend);
+            }
+        }
+        if let Some(target) = self.glide.zoom {
+            let next = if (target - self.zoom).abs() < 0.002 {
+                self.glide.zoom = None;
+                target
+            } else {
+                self.zoom + (target - self.zoom) * blend
+            };
+            if self.zoom > f32::EPSILON {
+                self.zoom_at(viewport, self.glide.zoom_anchor, next / self.zoom);
+            }
+        }
+    }
+
     pub fn begin_primary_press(&mut self, inside: bool, pressed: bool) {
         if inside && pressed {
             self.primary_release_pending = false;
@@ -194,8 +252,10 @@ impl WorldCamera {
             let start = *self.primary_drag_start.get_or_insert(mouse);
             let previous = *self.primary_drag_anchor.get_or_insert(mouse);
             if self.primary_dragged {
+                self.glide.center = None;
                 self.pan_screen(mouse - previous);
             } else if (mouse - start).length() >= 7.0 {
+                self.glide.center = None;
                 self.pan_screen(mouse - start);
                 self.primary_dragged = true;
                 self.primary_release_pending = true;
@@ -236,7 +296,7 @@ impl WorldCamera {
 
     pub fn zoom_at(&mut self, viewport: Rect, cursor: Vec2, factor: f32) {
         if let Some(mut transform) = self.transform() {
-            if transform.zoom_at(viewport, cursor, factor, (0.65, 1.85)) {
+            if transform.zoom_at(viewport, cursor, factor, ZOOM_RANGE) {
                 self.center = transform.target();
                 self.zoom = transform.zoom();
             }
@@ -257,7 +317,7 @@ impl WorldCamera {
             (viewport.h - 152.0).max(1.0),
         );
         if !safe.contains(screen) {
-            self.center = projected;
+            self.glide_to(projected);
         }
     }
     pub fn clamp_isometric(
@@ -308,6 +368,8 @@ impl WorldCamera {
         if let Some(mut transform) = self.transform() {
             if transform.constrain(viewport, bounds, CameraBoundsPolicy::TargetInside) {
                 self.center = transform.target();
+                // A glide aimed past the map edge would stall here forever.
+                self.glide.center = None;
             }
         }
     }
