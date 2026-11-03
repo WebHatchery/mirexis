@@ -66,8 +66,10 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
         interaction_enabled && !explorer.is_talking(),
         &mut actions,
     );
-    if operations_open {
+    // Stations open focus panels directly, so they draw without the drawer.
+    if operations_open || facility_upgrade_open || salvage_open || operations_focus.is_some() {
         super::operations::draw_operations(super::operations::OperationsDrawContext {
+            drawer_open: operations_open,
             campaign,
             data,
             assets,
@@ -83,8 +85,12 @@ pub fn draw_colony(context: ColonyDrawContext<'_>) -> ColonyDrawResult {
     if interaction_enabled {
         crate::first_hour_colony_ui::draw_focus(
             &campaign.first_hour,
-            operations_open,
-            explorer.talking_to(),
+            crate::first_hour_colony_ui::ColonyEngagement {
+                operations_open,
+                dialogue_target: explorer.talking_to(),
+                station_open: explorer.station_open(),
+                operations_in_reach: explorer.operations_in_reach(campaign, data),
+            },
         );
     }
     if field_notes_open {

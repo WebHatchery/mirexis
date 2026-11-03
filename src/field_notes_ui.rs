@@ -6,20 +6,8 @@ use crate::ui_widgets::{button, button_with_state};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface_with_title, SurfaceStyle, TextStyle};
 
-pub const LAUNCHER_BOUNDS: Rect = Rect::new(878.0, 130.0, 176.0, 24.0);
 pub const NOTE_ROWS: usize = 5;
 pub const PANEL: Rect = Rect::new(160.0, 60.0, 960.0, 600.0);
-pub fn launcher_bounds() -> Rect {
-    LAUNCHER_BOUNDS
-}
-
-pub fn draw_launcher(story: &ColonyStoryState, mouse: Vec2, actions: &mut Vec<UiAction>) {
-    let label = format!("FIELD NOTES // {} ARCHIVED", story.archived_notes().len());
-    if button(LAUNCHER_BOUNDS, &label, true, mouse) {
-        actions.push(UiAction::ToggleFieldNotes);
-    }
-}
-
 pub fn draw_modal(
     story: &ColonyStoryState,
     selected_index: usize,
@@ -125,7 +113,7 @@ pub fn draw_modal(
     }
     if button(
         Rect::new(190.0, 596.0, 286.0, 34.0),
-        "BACK TO OPERATIONS",
+        "BACK TO COLONY",
         true,
         mouse,
     ) {

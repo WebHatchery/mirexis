@@ -181,6 +181,7 @@ pub fn npc_action_label(character: &CharacterRecord, guest: bool) -> &'static st
         return "RECRUIT CONTACT";
     }
     match character.id.as_str() {
+        "mara_venn" => "OPERATIONS",
         "ilya_reed" => "REQUEST TREATMENT",
         "nadi_vale" | "sedge" => "ENTER GENE LAB",
         _ => "OPEN ROSTER",
@@ -192,6 +193,7 @@ pub fn npc_action(character: &CharacterRecord, guest: bool) -> Option<UiAction> 
         return Some(UiAction::RecruitOutsider);
     }
     match character.id.as_str() {
+        "mara_venn" => Some(UiAction::OpenOperations),
         "ilya_reed" if !character.injuries.is_empty() => Some(UiAction::TreatInjury),
         "ilya_reed" => None,
         "nadi_vale" | "sedge" => Some(UiAction::OpenGeneLab),

@@ -84,6 +84,12 @@ pub(super) fn apply_navigation_action(game: &mut Game, action: UiAction) -> bool
             game.operations_focus = None;
             true
         }
+        UiAction::OpenOperations => {
+            game.colony_operations_open = true;
+            game.operations_focus = None;
+            game.colony_explorer.close_dialogue();
+            true
+        }
         UiAction::OpenOperationsFocus(focus) => {
             game.operations_focus = Some(focus);
             true

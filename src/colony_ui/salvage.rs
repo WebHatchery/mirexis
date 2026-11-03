@@ -3,30 +3,20 @@
 use crate::campaign::{
     CampaignState, SalvageChoice, SALVAGE_MATERIALS_REWARD, SALVAGE_RESEARCH_INSIGHT,
 };
-use crate::colony::BuildingKind;
 use crate::ui::UiAction;
 use crate::ui_widgets::button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface_with_title, SurfaceStyle, TextStyle};
 
-pub const SALVAGE_RECT: Rect = Rect::new(878.0, 386.0, 362.0, 38.0);
-
-pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
-    if !campaign
-        .colony
-        .buildings
-        .iter()
-        .any(|building| building.kind == BuildingKind::SalvageYard)
-    {
-        return;
-    }
-    let label = if campaign.salvage_yard_operation == Some(campaign.operations_completed) {
+/// Salvage Yard state as one route label.
+pub fn salvage_label(campaign: &CampaignState) -> String {
+    if campaign.salvage_yard_operation == Some(campaign.operations_completed) {
         "SALVAGE // SORTED".to_owned()
     } else if campaign.salvage_cache_count == 0 {
         "SALVAGE // NO OBJECTS".to_owned()
     } else {
         format!(
-            "SALVAGE // {} OBJECT{}",
+            "SORT SALVAGE // {} OBJECT{}",
             campaign.salvage_cache_count,
             if campaign.salvage_cache_count == 1 {
                 ""
@@ -34,9 +24,6 @@ pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<Ui
                 "S"
             }
         )
-    };
-    if button(SALVAGE_RECT, &label, campaign.salvage_available(), mouse) {
-        actions.push(UiAction::OpenSalvage);
     }
 }
 
@@ -147,7 +134,7 @@ pub fn draw_modal(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAct
     }
     if button(
         Rect::new(1060.0, 662.0, 170.0, 30.0),
-        "BACK TO OPERATIONS",
+        "BACK TO COLONY",
         true,
         mouse,
     ) {

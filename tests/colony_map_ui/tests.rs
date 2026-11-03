@@ -260,7 +260,10 @@ fn first_hour_route_targets_the_current_guided_colonist() {
     );
 
     campaign.first_hour.acknowledge_colonist("mara_venn");
-    assert!(first_hour_destination(&campaign).is_none());
+    assert_eq!(
+        first_hour_destination(&campaign),
+        Some(mirexis::colony_exploration::grid_vec(SETTLEMENT_CENTER))
+    );
 
     campaign.first_hour.stage = mirexis::first_hour::FirstHourStage::FirstReturn;
     assert!(first_hour_destination(&campaign).is_none());

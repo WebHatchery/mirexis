@@ -17,132 +17,7 @@ pub fn draw_hover_card(
     let project = campaign.colony.project_at(position);
     let action_available = plot_action(campaign, data, position).is_some();
     let text = if let Some(building) = building {
-        if building.damaged {
-            let cost = campaign
-                .colony
-                .repair_cost_for(&building.id)
-                .unwrap_or_else(|| building.kind.repair_cost());
-            if campaign.colony.resources.materials >= cost {
-                format!(
-                    "{} // DAMAGED // REPAIR {} MAT",
-                    building.kind.name().to_uppercase(),
-                    cost
-                )
-            } else {
-                format!(
-                    "{} // DAMAGED // NEED {} MAT // {} MORE REQUIRED",
-                    building.kind.name().to_uppercase(),
-                    cost,
-                    cost - campaign.colony.resources.materials
-                )
-            }
-        } else if building.kind.is_identity() {
-            campaign
-                .identity_preparation_copy()
-                .or_else(|| campaign.identity_stewardship_copy())
-                .unwrap_or_else(|| identity_building_copy(campaign, building))
-        } else if !campaign.colony.building_is_powered(&building.id) {
-            format!(
-                "{} // OFFLINE: INSUFFICIENT POWER",
-                building.kind.name().to_uppercase()
-            )
-        } else if building.kind == BuildingKind::GeneLab {
-            "GENE LAB // TAP TO OPEN EVOLUTION CHAMBER".to_owned()
-        } else if building.kind == BuildingKind::ResearchAnnex {
-            let doctrines = campaign
-                .strategy
-                .research
-                .iter()
-                .filter(|research| research.completed)
-                .count();
-            format!(
-                "RESEARCH ANNEX // ONLINE // {} DOCTRINES // -5 RESEARCH MAT",
-                doctrines
-            )
-        } else if building.kind == BuildingKind::SalvageYard {
-            if campaign.salvage_available() {
-                format!(
-                    "SALVAGE YARD // {} OBJECT{} // TAP TO SORT",
-                    campaign.salvage_cache_count,
-                    if campaign.salvage_cache_count == 1 {
-                        ""
-                    } else {
-                        "S"
-                    }
-                )
-            } else if campaign.salvage_yard_operation == Some(campaign.operations_completed) {
-                "SALVAGE YARD // SORTED THIS OPERATION".to_owned()
-            } else {
-                "SALVAGE YARD // ONLINE // WAITING FOR RECOVERY".to_owned()
-            }
-        } else if building.kind == BuildingKind::Commons {
-            let food_cost = campaign.commons_meal_food_cost();
-            if campaign.commons_meal_available() {
-                format!(
-                    "COMMONS // TAP TO HOST SHARED MEAL // {food_cost} OF {} FOOD",
-                    campaign.colony.resources.food
-                )
-            } else if campaign.commons_meal_operation == Some(campaign.operations_completed) {
-                "COMMONS // SHARED MEAL ALREADY HOSTED THIS OPERATION".to_owned()
-            } else {
-                format!("COMMONS // NEEDS {food_cost} FOOD + 2 READY SQUAD MEMBERS")
-            }
-        } else if building.kind == BuildingKind::RelayMast {
-            if campaign.relay_scan_available() {
-                format!(
-                    "RELAY MAST // TAP TO SCAN // {} OF {} POWER // +{} ATTENTION",
-                    crate::campaign::RELAY_SCAN_POWER_COST,
-                    campaign.colony.resources.power,
-                    crate::campaign::RELAY_SIGNAL_ATTENTION
-                )
-            } else if campaign.relay_scan_operation == Some(campaign.operations_completed) {
-                "RELAY MAST // SCANNED THIS OPERATION // ROUTES REFRESHED".to_owned()
-            } else {
-                format!(
-                    "RELAY MAST // NEEDS {} STORED POWER",
-                    crate::campaign::RELAY_SCAN_POWER_COST
-                )
-            }
-        } else if building.kind == BuildingKind::Watchtower {
-            "WATCHTOWER // ONLINE // STRONG WESTERN COVER".to_owned()
-        } else if building.kind == BuildingKind::Waystation {
-            if let Some(outsider) = campaign.available_outsider(data) {
-                let resource = if outsider.recruitment_resource.is_empty() {
-                    "MATERIALS"
-                } else {
-                    outsider.recruitment_resource.as_str()
-                };
-                if campaign.can_recruit_outsider(data) {
-                    format!(
-                        "WAYSTATION // TAP TO RECRUIT {} // {} {}",
-                        outsider.name.to_uppercase(),
-                        outsider.recruitment_cost,
-                        resource.to_uppercase()
-                    )
-                } else {
-                    format!(
-                        "WAYSTATION // {} // NEED {} {}",
-                        outsider.origin.to_uppercase(),
-                        outsider.recruitment_cost,
-                        resource.to_uppercase()
-                    )
-                }
-            } else if campaign
-                .roster
-                .iter()
-                .any(|character| !character.origin.is_empty())
-            {
-                "WAYSTATION // CONTACT ROUTE STABLE // ONLINE".to_owned()
-            } else {
-                "WAYSTATION // ONLINE // AWAITING CONTACT ROUTE".to_owned()
-            }
-        } else {
-            format!(
-                "{} // ONLINE // LEVEL {}",
-                building.kind.name().to_uppercase(),
-                building.level
-            )
-        }
+        building_status_text(campaign, data, building)
     } else if let Some(project) = project {
         format!(
             "{} // UNDER CONSTRUCTION // {} OPERATION",
@@ -181,6 +56,140 @@ pub fn draw_hover_card(
         Color::new(0.025, 0.075, 0.078, 0.94),
     );
     draw_text(&text, 84.0, 585.0, 14.0, Color::new(0.70, 0.92, 0.84, 1.0));
+}
+
+/// One-line building status shared by the build hover card and walk-up stations.
+pub fn building_status_text(
+    campaign: &CampaignState,
+    data: &GameData,
+    building: &crate::colony::BuildingState,
+) -> String {
+    if building.damaged {
+        let cost = campaign
+            .colony
+            .repair_cost_for(&building.id)
+            .unwrap_or_else(|| building.kind.repair_cost());
+        if campaign.colony.resources.materials >= cost {
+            format!(
+                "{} // DAMAGED // REPAIR {} MAT",
+                building.kind.name().to_uppercase(),
+                cost
+            )
+        } else {
+            format!(
+                "{} // DAMAGED // NEED {} MAT // {} MORE REQUIRED",
+                building.kind.name().to_uppercase(),
+                cost,
+                cost - campaign.colony.resources.materials
+            )
+        }
+    } else if building.kind.is_identity() {
+        campaign
+            .identity_preparation_copy()
+            .or_else(|| campaign.identity_stewardship_copy())
+            .unwrap_or_else(|| identity_building_copy(campaign, building))
+    } else if !campaign.colony.building_is_powered(&building.id) {
+        format!(
+            "{} // OFFLINE: INSUFFICIENT POWER",
+            building.kind.name().to_uppercase()
+        )
+    } else if building.kind == BuildingKind::GeneLab {
+        "GENE LAB // TAP TO OPEN EVOLUTION CHAMBER".to_owned()
+    } else if building.kind == BuildingKind::ResearchAnnex {
+        let doctrines = campaign
+            .strategy
+            .research
+            .iter()
+            .filter(|research| research.completed)
+            .count();
+        format!(
+            "RESEARCH ANNEX // ONLINE // {} DOCTRINES // -5 RESEARCH MAT",
+            doctrines
+        )
+    } else if building.kind == BuildingKind::SalvageYard {
+        if campaign.salvage_available() {
+            format!(
+                "SALVAGE YARD // {} OBJECT{} // TAP TO SORT",
+                campaign.salvage_cache_count,
+                if campaign.salvage_cache_count == 1 {
+                    ""
+                } else {
+                    "S"
+                }
+            )
+        } else if campaign.salvage_yard_operation == Some(campaign.operations_completed) {
+            "SALVAGE YARD // SORTED THIS OPERATION".to_owned()
+        } else {
+            "SALVAGE YARD // ONLINE // WAITING FOR RECOVERY".to_owned()
+        }
+    } else if building.kind == BuildingKind::Commons {
+        let food_cost = campaign.commons_meal_food_cost();
+        if campaign.commons_meal_available() {
+            format!(
+                "COMMONS // TAP TO HOST SHARED MEAL // {food_cost} OF {} FOOD",
+                campaign.colony.resources.food
+            )
+        } else if campaign.commons_meal_operation == Some(campaign.operations_completed) {
+            "COMMONS // SHARED MEAL ALREADY HOSTED THIS OPERATION".to_owned()
+        } else {
+            format!("COMMONS // NEEDS {food_cost} FOOD + 2 READY SQUAD MEMBERS")
+        }
+    } else if building.kind == BuildingKind::RelayMast {
+        if campaign.relay_scan_available() {
+            format!(
+                "RELAY MAST // TAP TO SCAN // {} OF {} POWER // +{} ATTENTION",
+                crate::campaign::RELAY_SCAN_POWER_COST,
+                campaign.colony.resources.power,
+                crate::campaign::RELAY_SIGNAL_ATTENTION
+            )
+        } else if campaign.relay_scan_operation == Some(campaign.operations_completed) {
+            "RELAY MAST // SCANNED THIS OPERATION // ROUTES REFRESHED".to_owned()
+        } else {
+            format!(
+                "RELAY MAST // NEEDS {} STORED POWER",
+                crate::campaign::RELAY_SCAN_POWER_COST
+            )
+        }
+    } else if building.kind == BuildingKind::Watchtower {
+        "WATCHTOWER // ONLINE // STRONG WESTERN COVER".to_owned()
+    } else if building.kind == BuildingKind::Waystation {
+        if let Some(outsider) = campaign.available_outsider(data) {
+            let resource = if outsider.recruitment_resource.is_empty() {
+                "MATERIALS"
+            } else {
+                outsider.recruitment_resource.as_str()
+            };
+            if campaign.can_recruit_outsider(data) {
+                format!(
+                    "WAYSTATION // TAP TO RECRUIT {} // {} {}",
+                    outsider.name.to_uppercase(),
+                    outsider.recruitment_cost,
+                    resource.to_uppercase()
+                )
+            } else {
+                format!(
+                    "WAYSTATION // {} // NEED {} {}",
+                    outsider.origin.to_uppercase(),
+                    outsider.recruitment_cost,
+                    resource.to_uppercase()
+                )
+            }
+        } else if campaign
+            .roster
+            .iter()
+            .any(|character| !character.origin.is_empty())
+        {
+            "WAYSTATION // CONTACT ROUTE STABLE // ONLINE".to_owned()
+        } else {
+            "WAYSTATION // ONLINE // AWAITING CONTACT ROUTE".to_owned()
+        }
+    } else {
+        format!(
+            "{} // ONLINE // LEVEL {}",
+            building.kind.name().to_uppercase(),
+            building.level
+        )
+    }
 }
 
 pub fn identity_building_copy(

@@ -1,10 +1,4 @@
-//! Operations-panel affordance for the Commons social preparation action.
-
-use crate::campaign::CampaignState;
-use crate::colony::BuildingKind;
-use crate::ui::UiAction;
-use crate::ui_widgets::button;
-use macroquad::prelude::{Rect, Vec2};
+//! Commons station label for the shared-meal preparation action.
 
 pub fn commons_button_label(
     already_hosted: bool,
@@ -20,31 +14,5 @@ pub fn commons_button_label(
         format!("MEAL // NEED {} FOOD", food_cost)
     } else {
         format!("HOST MEAL // {} FOOD", food_cost)
-    }
-}
-
-pub fn draw(
-    campaign: &CampaignState,
-    routine_operations_visible: bool,
-    mouse: Vec2,
-    actions: &mut Vec<UiAction>,
-) {
-    if !routine_operations_visible || !campaign.colony.has_facility(BuildingKind::Commons) {
-        return;
-    }
-    let already_hosted = campaign.commons_meal_operation == Some(campaign.operations_completed);
-    let label = commons_button_label(
-        already_hosted,
-        campaign.selected_squad_count(),
-        campaign.colony.resources.food,
-        campaign.commons_meal_food_cost(),
-    );
-    if button(
-        Rect::new(878.0, 344.0, 176.0, 30.0),
-        &label,
-        campaign.commons_meal_available(),
-        mouse,
-    ) {
-        actions.push(UiAction::HostCommonsMeal);
     }
 }

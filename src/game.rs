@@ -122,6 +122,11 @@ impl Game {
             self.colony_explorer
                 .update_approach(&self.campaign, &self.data);
         }
+        if self.colony_operations_open && self.colony_explorer.is_manually_moving() {
+            // Walking away from Mara or the Command Centre closes the drawer.
+            self.colony_operations_open = false;
+        }
+        self.update_colony_camera_follow(dt);
         self.update_playtest_metrics(dt);
         self.update_motion(dt);
         self.notifications.update(dt);

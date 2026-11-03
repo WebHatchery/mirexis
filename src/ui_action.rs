@@ -37,7 +37,6 @@ pub enum RosterChoice {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OperationsFocus {
-    Preparation,
     Status,
     Research,
     Legacy,
@@ -75,6 +74,9 @@ pub enum UiAction {
     ReturnToTitle,
     ReturnToColony,
     ToggleOperations,
+    OpenOperations,
+    ApproachStation(String),
+    LeaveColonyStation,
     OpenOperationsFocus(OperationsFocus),
     ToggleBriefingDetail(BriefingDetail),
     CloseOperationsFocus,

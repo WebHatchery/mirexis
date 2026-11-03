@@ -18,6 +18,10 @@ pub const PLAYER_START: Vec2 = Vec2::new(9.0, 10.0);
 pub const WALK_SPEED: f32 = 3.6;
 pub const PLAYER_RADIUS: f32 = 0.22;
 pub const INTERACTION_DISTANCE: f32 = 1.15;
+/// Close third-person framing while walking: roughly a ten-plot neighbourhood.
+pub const FOLLOW_ZOOM: f32 = 2.1;
+/// Construction overview zoom; free pan and wheel zoom apply from there.
+pub const BUILD_OVERVIEW_ZOOM: f32 = 1.0;
 pub const NPC_STATIONS: [[i32; 2]; 7] = [
     [8, 10],
     [7, 9],
@@ -30,6 +34,10 @@ pub const NPC_STATIONS: [[i32; 2]; 7] = [
 
 pub fn dialogue_continue_button_bounds() -> Rect {
     Rect::new(632.0, 532.0, 136.0, 30.0)
+}
+
+pub fn dialogue_action_button_bounds() -> Rect {
+    Rect::new(84.0, 532.0, 176.0, 30.0)
 }
 
 fn dialogue_copy<'a>(
@@ -108,6 +116,13 @@ fn dialogue_copy<'a>(
 pub mod dialogue;
 pub use dialogue::{npc_action_button_label, npc_action_enabled};
 
+/// Who or what the walker would engage on TALK / USE.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum InteractionTarget {
+    Npc(String),
+    Station(String),
+}
+
 #[derive(Debug, Clone)]
 pub struct ColonyExplorer {
     pub position: Vec2,
@@ -117,6 +132,8 @@ pub struct ColonyExplorer {
     pub facing: UnitFacing,
     pub approached_npc: Option<String>,
     pub talking_to: Option<String>,
+    pub approached_station: Option<String>,
+    pub station: Option<String>,
     pub build_mode: bool,
     pub player_start: Vec2,
     pub walk_speed: f32,
@@ -134,6 +151,8 @@ impl Default for ColonyExplorer {
             facing: UnitFacing::SouthEast,
             approached_npc: None,
             talking_to: None,
+            approached_station: None,
+            station: None,
             build_mode: false,
             player_start: PLAYER_START,
             walk_speed: WALK_SPEED,
@@ -183,6 +202,7 @@ impl ColonyExplorer {
         let (direction, remaining) = if manual.length_squared() > 0.01 {
             self.destination = None;
             self.approached_npc = None;
+            self.approached_station = None;
             self.close_dialogue();
             (manual.normalize(), f32::INFINITY)
         } else if let Some(destination) = self.destination {
@@ -203,6 +223,7 @@ impl ColonyExplorer {
         if self.position.distance_squared(before) < 0.000_001 {
             self.destination = None;
             self.approached_npc = None;
+            self.approached_station = None;
         } else if remaining <= distance + 0.001 {
             self.destination = None;
         }
@@ -219,6 +240,7 @@ impl ColonyExplorer {
     pub fn request_walk(&mut self, destination: Vec2, colony: &ColonyState) {
         self.close_dialogue();
         self.approached_npc = None;
+        self.approached_station = None;
         if can_occupy_with_radius(colony, destination, self.player_radius) {
             self.destination = Some(destination);
         }
@@ -235,22 +257,71 @@ impl ColonyExplorer {
         let destination = npc_position + direction * (self.interaction_distance * 0.72);
         if can_occupy_with_radius(colony, destination, self.player_radius) {
             self.approached_npc = Some(npc_id.to_owned());
+            self.approached_station = None;
             self.destination = Some(destination);
         }
     }
 
-    pub fn interact(&mut self, campaign: &CampaignState, data: &GameData) {
-        if let Some(character_id) =
-            nearest_npc_with_distance(campaign, data, self.position, self.interaction_distance)
-        {
+    /// Walks to the open side of a building nearest the walker, then uses it.
+    pub fn request_station_approach(&mut self, building_id: &str, colony: &ColonyState) {
+        self.close_dialogue();
+        self.approached_npc = None;
+        let Some(building) = crate::colony_stations::station(colony, building_id) else {
+            return;
+        };
+        if crate::colony_stations::in_reach(colony, building_id, self.position) {
             self.destination = None;
-            self.approached_npc = None;
-            self.talking_to = Some(character_id);
+            self.approached_station = None;
+            self.station = Some(building_id.to_owned());
+            return;
         }
+        if let Some(destination) = crate::colony_stations::approach_point(
+            colony,
+            building.position,
+            self.position,
+            self.player_radius,
+        ) {
+            self.approached_station = Some(building_id.to_owned());
+            self.destination = Some(destination);
+        }
+    }
+
+    /// Talks to the nearest colonist in reach, else uses the nearest building.
+    pub fn interact(&mut self, campaign: &CampaignState, data: &GameData) {
+        let Some(target) = self.interaction_target(campaign, data) else {
+            return;
+        };
+        self.destination = None;
+        self.approached_npc = None;
+        self.approached_station = None;
+        self.close_dialogue();
+        match target {
+            InteractionTarget::Npc(character_id) => self.talking_to = Some(character_id),
+            InteractionTarget::Station(building_id) => self.station = Some(building_id),
+        }
+    }
+
+    pub fn interaction_target(
+        &self,
+        campaign: &CampaignState,
+        data: &GameData,
+    ) -> Option<InteractionTarget> {
+        nearest_npc_with_distance(campaign, data, self.position, self.interaction_distance)
+            .map(InteractionTarget::Npc)
+            .or_else(|| {
+                crate::colony_stations::nearest_station(&campaign.colony, self.position)
+                    .map(|building| InteractionTarget::Station(building.id.clone()))
+            })
     }
 
     pub fn update_approach(&mut self, campaign: &CampaignState, data: &GameData) {
         if self.destination.is_some() {
+            return;
+        }
+        if let Some(building_id) = self.approached_station.take() {
+            if crate::colony_stations::in_reach(&campaign.colony, &building_id, self.position) {
+                self.station = Some(building_id);
+            }
             return;
         }
         let ready = self.approached_npc.as_deref().is_some_and(|id| {
@@ -278,6 +349,11 @@ impl ColonyExplorer {
 
     pub fn close_dialogue(&mut self) {
         self.talking_to = None;
+        self.station = None;
+    }
+
+    pub fn station_open(&self) -> Option<&str> {
+        self.station.as_deref()
     }
 
     pub fn draw_depth(&self, depth: i32, context: ColonyDepthContext<'_>) -> Option<String> {
@@ -386,6 +462,15 @@ impl ColonyExplorer {
         mouse: Vec2,
         actions: &mut Vec<UiAction>,
     ) -> bool {
+        if crate::colony_stations::panel::draw(
+            campaign,
+            data,
+            self.station.as_deref(),
+            mouse,
+            actions,
+        ) {
+            return true;
+        }
         let Some(npc) = self
             .talking_to
             .as_deref()
@@ -447,7 +532,7 @@ impl ColonyExplorer {
         if let Some(action) = npc_action(character, npc.guest) {
             let action_label = npc_action_button_label(campaign, data, character, npc.guest);
             if button(
-                Rect::new(84.0, 532.0, 176.0, 30.0),
+                dialogue_action_button_bounds(),
                 &action_label,
                 npc_action_enabled(campaign, data, &action, npc.guest),
                 mouse,
@@ -462,17 +547,32 @@ impl ColonyExplorer {
         true
     }
 
+    /// A colonist conversation or a building station is open.
     pub fn is_talking(&self) -> bool {
-        self.talking_to.is_some()
+        self.talking_to.is_some() || self.station.is_some()
+    }
+
+    pub fn is_manually_moving(&self) -> bool {
+        (self.keyboard_direction + self.touch_direction).length_squared() > 0.01
     }
 
     pub fn talking_to(&self) -> Option<&str> {
         self.talking_to.as_deref()
     }
 
+    /// Mara or the Command Centre is close enough to open Operations.
+    pub fn operations_in_reach(&self, campaign: &CampaignState, data: &GameData) -> bool {
+        match self.interaction_target(campaign, data) {
+            Some(InteractionTarget::Npc(id)) => id == "mara_venn",
+            Some(InteractionTarget::Station(id)) => {
+                id == crate::first_hour_colony_ui::COMMAND_CENTRE_ID
+            }
+            None => false,
+        }
+    }
+
     pub fn can_talk(&self, campaign: &CampaignState, data: &GameData) -> bool {
-        nearest_npc_with_distance(campaign, data, self.position, self.interaction_distance)
-            .is_some()
+        self.interaction_target(campaign, data).is_some()
     }
 
     pub fn is_moving(&self) -> bool {

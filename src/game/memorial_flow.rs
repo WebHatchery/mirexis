@@ -13,7 +13,6 @@ impl Game {
                     self.show_field_notes = false;
                     self.facility_upgrade_open = false;
                     self.salvage_open = false;
-                    self.colony_operations_open = true;
                     self.memorial_page = 0;
                     self.clear_colony_explorer_motion();
                 }

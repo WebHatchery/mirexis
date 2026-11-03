@@ -15,7 +15,7 @@ pub use mirexis::combat_feedback::CombatFeedback;
 pub use mirexis::data::*;
 pub use mirexis::defense_objective::{OBJECTIVE_TARGET_ID, STARTING_INTEGRITY};
 pub use mirexis::first_hour::*;
-pub use mirexis::first_hour_colony_ui::{BRIEFING_BUTTON, INVESTMENT_CHOICES, OPERATIONS_BUTTON};
+pub use mirexis::first_hour_colony_ui::{BRIEFING_BUTTON, INVESTMENT_CHOICES};
 pub use mirexis::game::{AppState, TacticalTargeting};
 pub use mirexis::grid_ui::{
     GridView, WorldCamera, CANOPY_ART_PIVOT, CANOPY_ART_SCALE, TERRAIN_ART_PIVOT, TERRAIN_ART_SCALE,

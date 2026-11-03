@@ -65,6 +65,6 @@ impl Game {
         self.operations_focus = None;
         self.salvage_open = false;
         self.tactical_camera = WorldCamera::tactical_start(self.session.tactical.selected_tile);
-        self.colony_camera = WorldCamera::colony_start(crate::colony::SETTLEMENT_CENTER);
+        self.snap_colony_camera();
     }
 }

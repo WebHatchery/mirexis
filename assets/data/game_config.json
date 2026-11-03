@@ -32,8 +32,8 @@
     "first_hour_help_title": "FIRST-HOUR FIELD GUIDE",
     "first_hour_current_goal_label": "CURRENT GOAL",
     "first_hour_colony_lines": [
-      "Tap ground to walk; tap a speech marker to approach a colonist.",
-      "Tap OPERATIONS for missions and timely preparation choices.",
+      "Tap ground or use WASD to walk; tap a colonist or building to go to it.",
+      "Talk to Mara or use the Command Centre for missions; each building offers its own work.",
       "Tap TITLE to leave safely; campaign changes autosave."
     ],
     "first_hour_tactical_lines": [
@@ -78,12 +78,12 @@
     "first_hour_goals": {
       "arrival": "Tap BEGIN ARRIVAL to answer the refuge distress call.",
       "meet_coordinator": "Tap Mara Venn's speech marker, then tap CONTINUE.",
-      "prepare_first_operation": "Tap OPERATIONS, inspect GLASSROOT, then tap BRIEF SELECTED MISSION.",
+      "prepare_first_operation": "Follow the gold trail to the Command Centre, tap USE, then MISSIONS & OPERATIONS and BRIEF SELECTED MISSION.",
       "first_briefing": "Tap colonists to choose up to three, then tap DEPLOY SQUAD.",
       "first_return": "Tap RETURN TO COLONY, choose whose call the squad follows home, then tap Ilya Reed's marker.",
       "first_return_colony": "Tap Ilya Reed's speech marker, then tap CONTINUE.",
-      "make_investment": "Tap OPERATIONS and choose one affordable preparation investment.",
-      "second_operation": "Tap OPERATIONS, choose the next mission, then tap BRIEF SELECTED MISSION.",
+      "make_investment": "Use the Command Centre, open MISSIONS & OPERATIONS, and choose one affordable preparation investment.",
+      "second_operation": "Use the Command Centre, open MISSIONS & OPERATIONS, choose the next mission, then tap BRIEF SELECTED MISSION.",
       "second_return": "Tap RETURN TO COLONY, make the squad's call on the way home, and see what the two operations changed.",
       "promise": "Read the colony consequence, then tap CONTINUE CAMPAIGN.",
       "complete": "Protect the colony before the Directorate assault reaches Mirexis.",

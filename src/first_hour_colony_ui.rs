@@ -4,16 +4,22 @@ use crate::first_hour::{FirstHourProgress, FirstHourStage};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, TextStyle};
 
-pub const OPERATIONS_BUTTON: Rect = crate::colony_header_ui::operations_bounds();
+pub const COMMAND_CENTRE_ID: &str = "command_centre";
 pub const BRIEFING_BUTTON: Rect = crate::colony_ui::mission_briefing_bounds();
 pub const INVESTMENT_CHOICES: Rect = Rect::new(878.0, 348.0, 362.0, 212.0);
 
-pub fn draw_focus(
-    progress: &FirstHourProgress,
-    operations_open: bool,
-    dialogue_target: Option<&str>,
-) {
-    let Some((rect, _)) = focus_target(progress, operations_open, dialogue_target) else {
+/// What the walker is engaged with, as far as first-hour emphasis cares.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ColonyEngagement<'a> {
+    pub operations_open: bool,
+    pub dialogue_target: Option<&'a str>,
+    pub station_open: Option<&'a str>,
+    /// Mara or the Command Centre is in TALK / USE reach.
+    pub operations_in_reach: bool,
+}
+
+pub fn draw_focus(progress: &FirstHourProgress, engagement: ColonyEngagement<'_>) {
+    let Some((rect, _)) = focus_target(progress, engagement) else {
         return;
     };
     draw_focus_rect(rect);
@@ -56,32 +62,51 @@ pub fn draw_focus_rect(rect: Rect) {
 
 pub fn focus_target(
     progress: &FirstHourProgress,
-    operations_open: bool,
-    dialogue_target: Option<&str>,
+    engagement: ColonyEngagement<'_>,
 ) -> Option<(Rect, &'static str)> {
     if !progress.guidance_enabled || progress.help_open {
         return None;
     }
+    let ColonyEngagement {
+        operations_open,
+        dialogue_target,
+        station_open,
+        operations_in_reach,
+    } = engagement;
     if dialogue_target.is_some() && dialogue_target == progress.colony_guidance_target() {
         return Some((
             crate::colony_exploration::dialogue_continue_button_bounds(),
             "CONTINUE",
         ));
     }
-    match progress.stage {
-        FirstHourStage::PrepareFirstOperation | FirstHourStage::SecondOperation => {
-            Some(if operations_open {
-                (BRIEFING_BUTTON, "BRIEF SELECTED MISSION")
-            } else {
-                (OPERATIONS_BUTTON, "OPERATIONS")
-            })
-        }
-        FirstHourStage::MakeInvestment => Some(if operations_open {
+    if !progress.operations_guidance() {
+        return None;
+    }
+    if operations_open {
+        return Some(if progress.stage == FirstHourStage::MakeInvestment {
             (INVESTMENT_CHOICES, "CHOOSE PREPARATION")
         } else {
-            (OPERATIONS_BUTTON, "OPERATIONS")
-        }),
-        _ => None,
+            (BRIEFING_BUTTON, "BRIEF SELECTED MISSION")
+        });
+    }
+    // Drawer closed: walk the guide through Mara or the Command Centre.
+    if station_open == Some(COMMAND_CENTRE_ID) {
+        Some((
+            crate::colony_stations::panel::route_bounds(0),
+            "MISSIONS & OPERATIONS",
+        ))
+    } else if dialogue_target == Some("mara_venn") {
+        Some((
+            crate::colony_exploration::dialogue_action_button_bounds(),
+            "OPERATIONS",
+        ))
+    } else if operations_in_reach && dialogue_target.is_none() && station_open.is_none() {
+        Some((
+            crate::colony_map_ui::controls::interact_button_bounds(),
+            "USE",
+        ))
+    } else {
+        None
     }
 }
 

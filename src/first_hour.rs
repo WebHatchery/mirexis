@@ -120,6 +120,17 @@ impl FirstHourProgress {
         }
     }
 
+    /// Mission handoffs that the guide routes through the Command Centre.
+    pub fn operations_guidance(&self) -> bool {
+        self.guidance_enabled
+            && matches!(
+                self.stage,
+                FirstHourStage::PrepareFirstOperation
+                    | FirstHourStage::MakeInvestment
+                    | FirstHourStage::SecondOperation
+            )
+    }
+
     pub fn advance_arrival(&mut self) {
         if self.stage == FirstHourStage::Arrival {
             self.stage = FirstHourStage::MeetCoordinator;

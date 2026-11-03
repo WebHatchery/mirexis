@@ -67,8 +67,8 @@ impl Game {
         }
 
         let tactical_camera = WorldCamera::tactical_start(session.tactical.selected_tile);
-        let colony_camera = WorldCamera::colony_start(crate::colony::SETTLEMENT_CENTER);
         let colony_explorer = crate::colony_exploration::ColonyExplorer::from_config(&data.config);
+        let colony_camera = crate::game::colony_flow::follow_camera(&colony_explorer);
         Self {
             data,
             session,

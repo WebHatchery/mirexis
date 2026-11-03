@@ -11,8 +11,8 @@ pub(super) fn apply_campaign_action(game: &mut Game, action: UiAction) -> bool {
                 .campaign
                 .strategy
                 .materialize_selected(&game.data, &game.campaign.colony);
-            game.colony_camera = WorldCamera::colony_start(crate::colony::SETTLEMENT_CENTER);
             game.colony_explorer.reset();
+            game.snap_colony_camera();
             game.colony_operations_open = false;
             game.facility_upgrade_open = false;
             game.operations_focus = None;

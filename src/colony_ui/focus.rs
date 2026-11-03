@@ -21,10 +21,6 @@ pub fn draw_modal(
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
-    if focus == OperationsFocus::Preparation {
-        super::operations::draw_preparation(campaign, mouse, actions);
-        return;
-    }
     draw_rectangle(0.0, 0.0, 1280.0, 720.0, Color::new(0.0, 0.01, 0.015, 0.86));
     let panel = Rect::new(150.0, 90.0, 980.0, 540.0);
     draw_surface(
@@ -33,7 +29,6 @@ pub fn draw_modal(
             .with_border(2.0, Color::new(0.38, 0.82, 0.72, 1.0)),
     );
     let title = match focus {
-        OperationsFocus::Preparation => "COLONY PREPARATION",
         OperationsFocus::Status => "COLONY STATUS",
         OperationsFocus::Research => "FIELD DOCTRINES",
         OperationsFocus::Legacy => "COLONY LEGACY REGISTER",
@@ -52,7 +47,6 @@ pub fn draw_modal(
         actions.push(UiAction::CloseOperationsFocus);
     }
     match focus {
-        OperationsFocus::Preparation => unreachable!("preparation has its own drawer"),
         OperationsFocus::Status => draw_status(campaign, data),
         OperationsFocus::Research => draw_research(campaign, mouse, actions),
         OperationsFocus::Legacy => draw_legacy(campaign, data),

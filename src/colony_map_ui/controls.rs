@@ -1,10 +1,18 @@
 //! Visible touch controls for colony interaction and construction mode.
 
+use super::ColonyView;
 use crate::campaign::CampaignState;
 use crate::colony::BuildingKind;
+use crate::colony_exploration::InteractionTarget;
+use crate::data::GameData;
 use crate::ui::UiAction;
 use crate::ui_widgets::button;
-use macroquad::prelude::{Rect, Vec2};
+use macroquad::prelude::*;
+use macroquad_toolkit::ui::{draw_ui_text_ex, measure_ui_text, TextStyle};
+
+pub const fn interact_button_bounds() -> Rect {
+    Rect::new(210.0, 654.0, 112.0, 42.0)
+}
 
 pub fn build_button_label(
     kind: BuildingKind,
@@ -112,10 +120,72 @@ pub fn draw_build_controls(campaign: &CampaignState, mouse: Vec2, actions: &mut 
     }
 }
 
+/// Verb and name for what TALK / USE would engage.
+pub fn interaction_label(
+    campaign: &CampaignState,
+    data: &GameData,
+    target: &InteractionTarget,
+) -> Option<(&'static str, String)> {
+    match target {
+        InteractionTarget::Npc(id) => crate::colony_exploration::npc(campaign, data, id)
+            .map(|npc| ("TALK", npc.character.name)),
+        InteractionTarget::Station(id) => crate::colony_stations::station(&campaign.colony, id)
+            .map(|building| ("USE", building.kind.name().to_owned())),
+    }
+}
+
+fn interaction_anchor(campaign: &CampaignState, target: &InteractionTarget) -> Option<Vec2> {
+    match target {
+        InteractionTarget::Npc(id) => crate::colony_exploration::npc_position(campaign, id),
+        InteractionTarget::Station(id) => crate::colony_stations::station(&campaign.colony, id)
+            .map(|building| crate::colony_exploration::grid_vec(building.position)),
+    }
+}
+
+/// A small in-world tag over whoever or whatever is in reach.
+pub fn draw_interaction_prompt(
+    campaign: &CampaignState,
+    data: &GameData,
+    target: &InteractionTarget,
+    view: ColonyView,
+) {
+    let (Some((verb, name)), Some(anchor)) = (
+        interaction_label(campaign, data, target),
+        interaction_anchor(campaign, target),
+    ) else {
+        return;
+    };
+    let lift = match target {
+        InteractionTarget::Npc(_) => 46.0,
+        InteractionTarget::Station(_) => 52.0,
+    } * view.zoom;
+    let point = view.world_center(anchor) - vec2(0.0, lift);
+    let text = format!("E  {verb} {}", name.to_uppercase());
+    let style = TextStyle::new(15.0, Color::new(0.98, 0.86, 0.46, 1.0));
+    let width = measure_ui_text(&text, None, 15, 1.0).width + 20.0;
+    let rect = Rect::new(point.x - width / 2.0, point.y - 26.0, width, 24.0);
+    draw_rectangle(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        Color::new(0.02, 0.07, 0.07, 0.92),
+    );
+    draw_rectangle_lines(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        1.0,
+        Color::new(0.95, 0.78, 0.30, 0.86),
+    );
+    draw_ui_text_ex(&text, rect.x + 10.0, rect.y + 17.0, style.params());
+}
+
 pub fn draw_exploration_controls(
     campaign: &CampaignState,
     build_mode: bool,
-    can_talk: bool,
+    target: Option<&InteractionTarget>,
     mouse: Vec2,
     actions: &mut Vec<UiAction>,
 ) {
@@ -130,8 +200,14 @@ pub fn draw_exploration_controls(
         }
         return;
     }
-    if can_talk && button(Rect::new(210.0, 654.0, 112.0, 42.0), "TALK", true, mouse) {
-        actions.push(UiAction::InteractColony);
+    if let Some(target) = target {
+        let verb = match target {
+            InteractionTarget::Npc(_) => "TALK",
+            InteractionTarget::Station(_) => "USE",
+        };
+        if button(interact_button_bounds(), verb, true, mouse) {
+            actions.push(UiAction::InteractColony);
+        }
     }
     if campaign.first_hour.stage == crate::first_hour::FirstHourStage::Complete
         && button(

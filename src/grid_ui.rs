@@ -97,6 +97,21 @@ impl WorldCamera {
         }
     }
 
+    /// Close third-person framing centred on an already-projected colony target.
+    pub fn colony_follow(target: Vec2, zoom: f32) -> Self {
+        Self {
+            center: target,
+            zoom,
+            ..Self::colony_start([0, 0])
+        }
+    }
+
+    /// Eases the camera toward a projected target and zoom; `blend` is 0..=1.
+    pub fn ease_toward(&mut self, target: Vec2, zoom: f32, blend: f32) {
+        self.center = self.center.lerp(target, blend);
+        self.zoom += (zoom - self.zoom) * blend;
+    }
+
     pub fn update(&mut self, viewport: Rect, mouse: Vec2) -> bool {
         let inside = viewport.contains(mouse);
         let dragging = inside

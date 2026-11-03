@@ -3,6 +3,7 @@
 use super::*;
 
 pub(super) struct OperationsDrawContext<'a> {
+    pub(super) drawer_open: bool,
     pub(super) campaign: &'a CampaignState,
     pub(super) data: &'a GameData,
     pub(super) assets: &'a AssetManager,
@@ -17,6 +18,7 @@ pub(super) struct OperationsDrawContext<'a> {
 
 pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
     let OperationsDrawContext {
+        drawer_open,
         campaign,
         data,
         assets,
@@ -41,6 +43,9 @@ pub(super) fn draw_operations(context: OperationsDrawContext<'_>) {
     if let Some(focus) = operations_focus {
         actions.clear();
         super::focus::draw_modal(campaign, data, assets, visuals, focus, mouse, actions);
+        return;
+    }
+    if !drawer_open {
         return;
     }
     let panel = Rect::new(862.0, 74.0, 408.0, 608.0);
@@ -105,26 +110,15 @@ fn draw_operations_summary(
             && campaign.strategy.escalation_response_id.is_empty())
         || (campaign.strategy.escalation_complete && campaign.strategy.mirexis_path_id.is_empty());
     let offset = if choosing_path { -180.0 } else { 0.0 };
-    for (y, label, focus) in [
-        (
-            386.0,
-            "PREPARATION & RECORDS",
-            crate::ui_action::OperationsFocus::Preparation,
-        ),
-        (
-            442.0,
-            "COLONY STATUS",
+    if colony_button(
+        Rect::new(878.0, 386.0 + offset, 362.0, 44.0),
+        "COLONY STATUS",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::OpenOperationsFocus(
             crate::ui_action::OperationsFocus::Status,
-        ),
-    ] {
-        if colony_button(
-            Rect::new(878.0, y + offset, 362.0, 44.0),
-            label,
-            true,
-            mouse,
-        ) {
-            actions.push(UiAction::OpenOperationsFocus(focus));
-        }
+        ));
     }
     pending_research
 }
@@ -480,53 +474,6 @@ fn draw_operations_footer(context: OperationsFooterContext<'_>) {
         choosing_mirexis,
         actions,
     );
-}
-
-/// Secondary colony work stays one tap away from mission selection.
-pub(super) fn draw_preparation(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
-    draw_surface_with_title(
-        Rect::new(862.0, 74.0, 408.0, 608.0),
-        Some("COLONY PREPARATION"),
-        &SurfaceStyle::new(Color::new(0.055, 0.07, 0.08, 1.0))
-            .with_border(1.0, dark::ACCENT)
-            .with_header(42.0, Color::new(0.08, 0.105, 0.115, 1.0)),
-        TextStyle::new(17.0, dark::TEXT),
-    );
-    crate::field_notes_ui::draw_launcher(&campaign.colony_story, mouse, actions);
-    crate::memorial_ui::draw_launcher(campaign, mouse, actions);
-    if colony_button(
-        Rect::new(878.0, 232.0, 362.0, 44.0),
-        "ROSTER // TRAINING & GEAR",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::OpenRoster);
-    }
-    if campaign
-        .roster
-        .iter()
-        .any(|character| !character.injuries.is_empty())
-        && colony_button(
-            Rect::new(878.0, 312.0, 176.0, 32.0),
-            &medical::treatment_button_label(campaign),
-            campaign.can_treat_first_injury(),
-            mouse,
-        )
-    {
-        actions.push(UiAction::TreatInjury);
-    }
-    upgrades::draw_launcher(campaign, mouse, actions);
-    commons::draw(campaign, true, mouse, actions);
-    relay::draw(campaign, true, mouse, actions);
-    salvage::draw_launcher(campaign, mouse, actions);
-    if colony_button(
-        Rect::new(878.0, 612.0, 362.0, 44.0),
-        "BACK TO OPERATIONS",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::CloseOperationsFocus);
-    }
 }
 
 /// Decision-relevant summary for the selected offer: what it pays, how long

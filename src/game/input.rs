@@ -195,7 +195,8 @@ impl Game {
             self.facility_upgrade_open || self.operations_focus.is_some(),
             self.salvage_open,
         );
-        if !interaction_enabled {
+        if !interaction_enabled || !self.colony_explorer.build_mode() {
+            // Exploring uses the follow camera: taps walk, nothing pans.
             self.colony_camera.clear_pointer_interaction();
             self.colony_suppress_map_release = false;
             return;
@@ -338,18 +339,26 @@ impl Game {
 
     fn colony_input(&mut self, input: &InputState, pad: &GamepadFrame) -> bool {
         if input.escape_pressed || pad.cancel {
-            self.events.push(UiAction::ReturnToTitle);
+            // Step back out of a conversation or the drawer before leaving.
+            self.events.push(if self.colony_explorer.is_talking() {
+                UiAction::LeaveColonyStation
+            } else if self.colony_operations_open {
+                UiAction::ToggleOperations
+            } else {
+                UiAction::ReturnToTitle
+            });
         }
-        if pad.confirm || pad.menu {
-            self.events.push(UiAction::OpenMissionBriefing);
-        }
-        if pad.secondary {
-            self.events.push(UiAction::OpenRoster);
-        }
-        if pad.previous {
-            self.cycle_selected_mission(-1);
-        } else if pad.next {
-            self.cycle_selected_mission(1);
+        if self.colony_operations_open {
+            if pad.confirm || pad.menu {
+                self.events.push(UiAction::OpenMissionBriefing);
+            }
+            if pad.previous {
+                self.cycle_selected_mission(-1);
+            } else if pad.next {
+                self.cycle_selected_mission(1);
+            }
+        } else if pad.confirm && !self.colony_explorer.is_talking() {
+            self.events.push(UiAction::InteractColony);
         }
         if !self.colony_explorer.build_mode() {
             let screen_x = i32::from(is_key_down(KeyCode::D) || pad.right) as f32

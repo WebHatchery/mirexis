@@ -28,7 +28,7 @@ impl Game {
                 true
             }
             "colony_build" => {
-                self.colony_explorer.set_build_mode(true);
+                self.apply_action(crate::ui::UiAction::SetColonyBuildMode(true));
                 self.state = AppState::Colony;
                 true
             }
@@ -200,9 +200,10 @@ impl Game {
                 self.capture_research();
                 true
             }
-            "operations_preparation" => {
-                self.capture_research();
-                self.operations_focus = Some(crate::ui_action::OperationsFocus::Preparation);
+            "colony_station" => {
+                self.state = AppState::Colony;
+                self.campaign.first_hour.guidance_enabled = false;
+                self.colony_explorer.station = Some("command_centre".to_owned());
                 true
             }
             "operations_status" => {

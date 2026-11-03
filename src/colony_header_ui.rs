@@ -1,4 +1,4 @@
-//! Colony identity header with separate preparation and utility routes.
+//! Colony identity header: phase, urgent warnings, and the utility menu.
 
 use crate::campaign::CampaignState;
 use crate::ui::{UiAction, LOGICAL_WIDTH};
@@ -64,16 +64,10 @@ pub fn draw(
         40.0,
         TextStyle::new(15.0, dark::NEGATIVE).params(),
     );
-    if readable_button(
-        operations_bounds(),
-        if operations_open {
-            "CLOSE"
-        } else {
-            "OPERATIONS"
-        },
-        interaction_enabled,
-        mouse,
-    ) {
+    // Operations open by talking to Mara or using the Command Centre; the
+    // header only offers the way back out.
+    if operations_open && readable_button(operations_bounds(), "CLOSE", interaction_enabled, mouse)
+    {
         actions.push(UiAction::ToggleOperations);
     }
     if readable_button(utility_bounds(), "MENU", interaction_enabled, mouse) {

@@ -21,6 +21,7 @@ pub mod colony_decision_ui;
 pub mod colony_exploration;
 pub mod colony_header_ui;
 pub mod colony_map_ui;
+pub mod colony_stations;
 pub mod colony_story;
 pub mod colony_ui;
 pub mod combat_feedback;

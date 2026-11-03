@@ -9,7 +9,6 @@ use crate::ui_widgets::button;
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::{dark, draw_surface_with_title, SurfaceStyle, TextStyle};
 
-pub const LAUNCHER_BOUNDS: Rect = Rect::new(1064.0, 130.0, 176.0, 24.0);
 pub const PANEL: Rect = Rect::new(160.0, 60.0, 960.0, 600.0);
 pub const PAGE_SIZE: usize = 6;
 
@@ -32,18 +31,6 @@ pub fn previous_page(page: usize) -> usize {
 
 pub fn next_page(page: usize, pages: usize) -> usize {
     page.saturating_add(1).min(pages.saturating_sub(1))
-}
-
-pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
-    let count = record_count(campaign);
-    let label = if count == 0 {
-        "MEMORIAL // READY".to_owned()
-    } else {
-        format!("MEMORIAL // {} RECORDS", count)
-    };
-    if button(LAUNCHER_BOUNDS, &label, true, mouse) {
-        actions.push(UiAction::ToggleMemorial);
-    }
 }
 
 pub fn draw_modal(
@@ -131,7 +118,7 @@ pub fn draw_page_controls(
     }
     if button(
         Rect::new(190.0, 596.0, 286.0, 34.0),
-        "BACK TO OPERATIONS",
+        "BACK TO COLONY",
         true,
         mouse,
     ) {

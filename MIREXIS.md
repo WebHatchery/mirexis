@@ -912,6 +912,11 @@ The hub is a small 2.5D place the player can move through freely rather than a s
 map or a plot-snapped movement grid.
 Colonists appear as inhabitants with tappable, proximity-based conversations and useful
 contextual actions. Construction remains a deliberate mode inside that explorable space.
+The player moves as their colonist: a close follow camera keeps them centred in their
+neighbourhood rather than showing the whole map, and Build mode steps back to an overview.
+Every colony operation is reached by talking to a person or using a place. Mara Venn and
+the Command Centre open missions, briefings, and campaign decisions; each facility offers
+its own work and upgrade from a walk-up station panel. No header menu bypasses the city.
 During the authored arrival, a non-blocking gold route trace connects the player to Mara
 Venn's speech marker. It remains visible only while that destination is current, so the
 city teaches direction without turning every inhabitant into a permanent label.

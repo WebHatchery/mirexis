@@ -1,8 +1,32 @@
-//! Colony projection, complete plot bounds, and camera-edge art insets.
+//! Colony projection, follow-camera targets, plot bounds, and camera-edge art insets.
 
 use super::{COLONY_HALF_HEIGHT, COLONY_HALF_WIDTH};
 use crate::grid_ui::{CameraInsets, WorldCamera};
 use macroquad::prelude::{vec2, Rect, Vec2};
+
+/// Terraced settlement height: the hub sits two steps up, the marsh edges dip.
+pub fn plot_elevation(position: [i32; 2]) -> i8 {
+    let distance = (position[0] - 10).abs() + (position[1] - 10).abs();
+    if distance <= 4 {
+        2
+    } else if distance <= 8 {
+        1
+    } else if (position[0] <= 4 && position[1] >= 12) || (position[0] >= 16 && position[1] <= 7) {
+        -1
+    } else {
+        0
+    }
+}
+
+/// Unzoomed camera target that puts a walker's feet at the viewport centre,
+/// matching `ColonyView::world_center` including terrace height.
+pub fn follow_target(position: Vec2) -> Vec2 {
+    let elevation = plot_elevation([position.x.round() as i32, position.y.round() as i32]) as f32;
+    vec2(
+        (position.x - position.y) * COLONY_HALF_WIDTH,
+        (position.x + position.y) * COLONY_HALF_HEIGHT - elevation * COLONY_HALF_HEIGHT * 0.62,
+    )
+}
 
 #[derive(Clone, Copy)]
 pub struct ColonyView {
@@ -51,17 +75,7 @@ impl ColonyView {
     }
 
     pub fn elevation(self, position: [i32; 2]) -> i8 {
-        let distance = (position[0] - 10).abs() + (position[1] - 10).abs();
-        if distance <= 4 {
-            2
-        } else if distance <= 8 {
-            1
-        } else if (position[0] <= 4 && position[1] >= 12) || (position[0] >= 16 && position[1] <= 7)
-        {
-            -1
-        } else {
-            0
-        }
+        plot_elevation(position)
     }
 
     pub fn elevation_step(self) -> f32 {

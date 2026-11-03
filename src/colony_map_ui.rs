@@ -48,6 +48,7 @@ struct ColonyArtContext<'a> {
     view: ColonyView,
     mouse: Vec2,
     interaction_enabled: bool,
+    operations_open: bool,
 }
 
 struct ColonyInteractionContext<'a> {
@@ -60,6 +61,7 @@ struct ColonyInteractionContext<'a> {
     hovered: Option<[i32; 2]>,
     clicked_npc: Option<String>,
     interaction_enabled: bool,
+    operations_open: bool,
     suppress_map_release: bool,
     actions: &'a mut Vec<UiAction>,
 }
@@ -102,6 +104,7 @@ pub fn draw(context: ColonyMapContext<'_>) {
         view,
         mouse,
         interaction_enabled,
+        operations_open,
     });
     crate::ui::set_ui_clip(ui, None);
     draw_colony_interactions(ColonyInteractionContext {
@@ -114,6 +117,7 @@ pub fn draw(context: ColonyMapContext<'_>) {
         hovered,
         clicked_npc,
         interaction_enabled,
+        operations_open,
         suppress_map_release,
         actions,
     });
@@ -141,6 +145,7 @@ fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
         view,
         mouse,
         interaction_enabled,
+        operations_open,
     } = context;
     let interaction_mouse = if interaction_enabled {
         mouse
@@ -198,7 +203,7 @@ fn draw_colony_art(context: ColonyArtContext<'_>) -> Option<String> {
             )
         });
     }
-    if interaction_enabled && !explorer.is_talking() {
+    if interaction_enabled && !explorer.is_talking() && !operations_open {
         draw_first_hour_route(campaign, explorer, view);
     }
     crate::first_hour_consequences_ui::draw(campaign, view);
@@ -217,6 +222,7 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
         hovered,
         clicked_npc,
         interaction_enabled,
+        operations_open,
         suppress_map_release,
         actions,
     } = context;
@@ -239,16 +245,26 @@ fn draw_colony_interactions(context: ColonyInteractionContext<'_>) {
         && is_mouse_button_released(MouseButton::Left)
     {
         if let Some(position) = hovered {
-            actions.push(UiAction::WalkColony(encode_world_position(
-                view.world_position(mouse, position),
-            )));
+            actions.push(match campaign.colony.building_at(position) {
+                Some(building) => UiAction::ApproachStation(building.id.clone()),
+                None => UiAction::WalkColony(encode_world_position(
+                    view.world_position(mouse, position),
+                )),
+            });
         }
     }
     if interaction_enabled && !explorer.is_talking() {
+        // The open drawer already is the Command Centre; walking away closes it.
+        let target = (!explorer.build_mode() && !operations_open)
+            .then(|| explorer.interaction_target(campaign, data))
+            .flatten();
+        if let Some(target) = target.as_ref() {
+            controls::draw_interaction_prompt(campaign, data, target, view);
+        }
         controls::draw_exploration_controls(
             campaign,
             explorer.build_mode(),
-            explorer.can_talk(campaign, data),
+            target.as_ref(),
             mouse,
             actions,
         );
@@ -481,6 +497,12 @@ pub fn first_hour_destination(campaign: &CampaignState) -> Option<Vec2> {
         .first_hour
         .colony_guidance_target()
         .and_then(|id| crate::colony_exploration::npc_position(campaign, id))
+        .or_else(|| {
+            campaign
+                .first_hour
+                .operations_guidance()
+                .then(|| crate::colony_exploration::grid_vec(SETTLEMENT_CENTER))
+        })
 }
 
 pub fn draw_first_hour_route(
@@ -491,6 +513,13 @@ pub fn draw_first_hour_route(
     let Some(destination) = first_hour_destination(campaign) else {
         return;
     };
+    if campaign.first_hour.operations_guidance()
+        && crate::colony_stations::nearest_station(&campaign.colony, explorer.position())
+            .is_some_and(|building| building.position == SETTLEMENT_CENTER)
+    {
+        // Already at the Command Centre: the USE prompt takes over.
+        return;
+    }
     let start = view.world_center(explorer.position());
     let end = view.world_center(destination);
     let direction = (end - start).normalize_or_zero();

@@ -113,9 +113,8 @@ impl Game {
                 self.tactical_camera = crate::grid_ui::WorldCamera::tactical_start(
                     self.session.tactical.selected_tile,
                 );
-                self.colony_camera =
-                    crate::grid_ui::WorldCamera::colony_start(crate::colony::SETTLEMENT_CENTER);
                 self.colony_explorer.reset();
+                self.snap_colony_camera();
                 self.colony_operations_open = false;
                 self.facility_upgrade_open = false;
                 self.operations_focus = None;

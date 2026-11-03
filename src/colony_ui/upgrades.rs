@@ -9,7 +9,6 @@ use macroquad_toolkit::prelude::{
     dark, draw_surface_with_title, draw_text_block_ex, SurfaceStyle, TextStyle,
 };
 
-pub const UPGRADE_RECT: Rect = Rect::new(1064.0, 312.0, 176.0, 32.0);
 pub const UPGRADE_PANEL: Rect = Rect::new(80.0, 34.0, 1120.0, 670.0);
 pub const UPGRADEABLE_FACILITIES: [BuildingKind; 7] = [
     BuildingKind::CommandCentre,
@@ -20,44 +19,6 @@ pub const UPGRADEABLE_FACILITIES: [BuildingKind; 7] = [
     BuildingKind::Workshop,
     BuildingKind::GeneLab,
 ];
-
-pub fn draw_launcher(campaign: &CampaignState, mouse: Vec2, actions: &mut Vec<UiAction>) {
-    let available = UPGRADEABLE_FACILITIES.iter().any(|kind| {
-        campaign.colony.buildings.iter().any(|building| {
-            building.kind == *kind
-                && building.level < 2
-                && !building.damaged
-                && campaign.colony.building_is_powered(&building.id)
-                && !upgrade_queued(campaign, &building.id)
-        })
-    });
-    let queued = UPGRADEABLE_FACILITIES.iter().any(|kind| {
-        campaign
-            .colony
-            .buildings
-            .iter()
-            .any(|building| building.kind == *kind && upgrade_queued(campaign, &building.id))
-    });
-    let all_upgraded = UPGRADEABLE_FACILITIES.iter().all(|kind| {
-        campaign
-            .colony
-            .buildings
-            .iter()
-            .any(|building| building.kind == *kind && building.level >= 2)
-    });
-    let (label, enabled) = if available {
-        ("UPGRADES // CHOOSE", true)
-    } else if queued {
-        ("UPGRADES // QUEUED", false)
-    } else if all_upgraded {
-        ("UPGRADES // ACTIVE", false)
-    } else {
-        ("UPGRADES // REPAIR", false)
-    };
-    if button(UPGRADE_RECT, label, enabled, mouse) {
-        actions.push(UiAction::OpenFacilityUpgrade);
-    }
-}
 
 const LIST_X: f32 = 104.0;
 const LIST_Y: f32 = 150.0;
@@ -192,7 +153,7 @@ pub fn draw_modal(
     }
     if button(
         Rect::new(950.0, 658.0, 218.0, 38.0),
-        "BACK TO OPERATIONS",
+        "BACK TO COLONY",
         true,
         mouse,
     ) {
