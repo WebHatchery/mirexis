@@ -13,11 +13,12 @@ pub(super) fn apply_phase_action(game: &mut Game, action: UiAction) -> bool {
         }
         UiAction::RecenterTactical => {
             if let Some(unit) = game.session.selected_unit() {
-                game.tactical_camera.glide_to(crate::grid_ui::projected_tile(
-                    unit.position,
-                    crate::grid_ui::TACTICAL_HALF_WIDTH,
-                    crate::grid_ui::TACTICAL_HALF_HEIGHT,
-                ));
+                game.tactical_camera
+                    .glide_to(crate::grid_ui::projected_tile(
+                        unit.position,
+                        crate::grid_ui::TACTICAL_HALF_WIDTH,
+                        crate::grid_ui::TACTICAL_HALF_HEIGHT,
+                    ));
             }
             true
         }
