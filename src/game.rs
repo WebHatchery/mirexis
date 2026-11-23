@@ -116,6 +116,32 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn analytics_run_state(&self) -> macroquad_toolkit::analytics::RunState {
+        use crate::tactical::ObjectiveState;
+        use macroquad_toolkit::analytics::RunState;
+        match self.state {
+            AppState::Tactical if self.show_settings => RunState::Paused,
+            AppState::Tactical => RunState::Playing { mode: "mission" },
+            AppState::Debrief | AppState::FieldReturn => {
+                self.last_outcome
+                    .as_ref()
+                    .map_or(RunState::Paused, |report| RunState::Finished {
+                        outcome: if report.result == ObjectiveState::Victory {
+                            "won"
+                        } else {
+                            "lost"
+                        },
+                        wave: None,
+                    })
+            }
+            _ => RunState::Outside,
+        }
+    }
+
+    pub fn analytics_playing(&self) -> bool {
+        !matches!(self.state, AppState::Title | AppState::DemoComplete) && !self.show_settings
+    }
+
     pub fn update(&mut self, dt: f32) {
         if self.colony_explorer_can_update() {
             self.colony_explorer.update(dt, &self.campaign.colony);

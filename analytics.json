@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "mirexis",
+  "write_key": "hs-3fdf50b7c28e8969d455cb52e42e43c335c2464498b2ef31"
+}
