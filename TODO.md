@@ -4,10 +4,12 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Preserve and report unreadable preferences.** `src/audio.rs::AudioSystem::new`
-  currently converts every preference-load error to defaults. Distinguish first launch from
-  corrupt/unreadable settings, surface a recoverable diagnostic, and avoid silently overwriting the
-  original preferences.
+- [ ] **P1 — Add settings recovery.** Show a persistent, actionable settings warning and allow a
+  deliberate retry or reset after a load failure; report subsequent write failures as well.
+- [ ] **P1 — Exercise native preference preservation.** Start with an isolated corrupt or
+  unreadable slot, change settings, and confirm the original bytes remain intact through restart.
+- [ ] **P1 — Verify browser settings read failures.** Use checked browser storage reads so a
+  blocked localStorage read is distinguishable from a missing slot, then exercise recovery.
 
 - [ ] **P1 — Verify the new tactical camera through actual input.** Exercise selection reveal, FOCUS
   UNIT, drag/pinch, reduced motion, and resize while targeting in `src/game/action_phase.rs` and the

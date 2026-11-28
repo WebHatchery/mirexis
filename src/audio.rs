@@ -2,7 +2,7 @@
 
 use crate::state::{BattleEvent, ObjectiveState};
 use macroquad_toolkit::audio::SoundManager;
-use macroquad_toolkit::persistence::{load_from_slot, save_to_slot};
+use macroquad_toolkit::persistence::{load_from_slot, save_to_slot, RawSaveStore, SlotSaveStore};
 use macroquad_toolkit::synth::{render_wav, SynthConfig, Voice, Wave};
 use serde::{Deserialize, Serialize};
 
@@ -57,17 +57,28 @@ pub struct AudioSystem {
     sounds: SoundManager<SoundCue>,
     pub settings: AudioSettings,
     pub load_failures: Vec<String>,
+    settings_load_error: Option<String>,
 }
 
 impl AudioSystem {
     pub async fn new(game_name: &str) -> Self {
-        let settings = load_from_slot::<AudioSettings>(game_name, SETTINGS_SLOT)
-            .unwrap_or_default()
-            .normalized();
+        let loaded_settings = match (SlotSaveStore { game_name }).read(SETTINGS_SLOT) {
+            Ok(None) => Ok(AudioSettings::default()),
+            Ok(Some(_)) => load_from_slot::<AudioSettings>(game_name, SETTINGS_SLOT),
+            Err(error) => Err(error),
+        };
+        let (settings, settings_load_error) = match loaded_settings {
+            Ok(settings) => (settings.normalized(), None),
+            Err(error) => {
+                eprintln!("Could not load preferences; preserving the original: {error}");
+                (AudioSettings::default(), Some(error))
+            }
+        };
         let mut system = Self {
             sounds: SoundManager::new(),
             settings,
             load_failures: Vec::new(),
+            settings_load_error,
         };
         for (cue, voices, seed) in palette() {
             let bytes = render_wav(&voices, &SynthConfig::default(), seed);
@@ -89,6 +100,10 @@ impl AudioSystem {
         &self,
         notifications: &mut macroquad_toolkit::notifications::NotificationManager,
     ) {
+        if self.settings_load_error.is_some() {
+            notifications
+                .danger("PREFERENCES COULD NOT BE LOADED; CHANGES WILL NOT BE SAVED".to_owned());
+        }
         if !self.load_failures.is_empty() {
             notifications.danger(format!(
                 "AUDIO UNAVAILABLE: {}",
@@ -140,6 +155,9 @@ impl AudioSystem {
     }
 
     pub fn persist(&mut self, game_name: &str) {
+        if self.settings_load_error.is_some() {
+            return;
+        }
         if let Err(error) = save_to_slot(game_name, SETTINGS_SLOT, &self.settings) {
             self.load_failures
                 .push(format!("Could not persist audio settings: {error}"));
