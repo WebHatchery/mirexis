@@ -16,32 +16,61 @@ pub fn resolve_enemy_phase(session: &mut GameSession) {
         .collect::<Vec<_>>();
     enemies.sort();
     for enemy_id in enemies {
+        let mut ability_enabled = true;
         for _ in 0..4 {
             if session.battle_is_over() {
                 return;
             }
-            crate::enemy_abilities::try_activate(session, &enemy_id);
+            if ability_enabled {
+                ability_enabled = crate::enemy_abilities::try_activate(session, &enemy_id);
+            }
             if session.can_attack_defense_objective(&enemy_id) {
-                let _ = session.execute(Command::AttackObjective {
-                    attacker_id: enemy_id.clone(),
-                });
+                if !execute_enemy_command(
+                    session,
+                    Command::AttackObjective {
+                        attacker_id: enemy_id.clone(),
+                    },
+                ) {
+                    break;
+                }
                 continue;
             }
             if let Some(target_id) = best_attack_target(session, &enemy_id) {
-                let _ = session.execute(Command::Attack {
-                    attacker_id: enemy_id.clone(),
-                    target_id,
-                });
+                if !execute_enemy_command(
+                    session,
+                    Command::Attack {
+                        attacker_id: enemy_id.clone(),
+                        target_id,
+                    },
+                ) {
+                    break;
+                }
                 continue;
             }
             if let Some(destination) = best_enemy_move(session, &enemy_id) {
-                let _ = session.execute(Command::Move {
-                    unit_id: enemy_id.clone(),
-                    to: destination,
-                });
+                if !execute_enemy_command(
+                    session,
+                    Command::Move {
+                        unit_id: enemy_id.clone(),
+                        to: destination,
+                    },
+                ) {
+                    break;
+                }
                 continue;
             }
             break;
+        }
+    }
+}
+
+/// A rejected action ends the unit's action loop instead of repeating it.
+pub(crate) fn execute_enemy_command(session: &mut GameSession, command: Command) -> bool {
+    match session.execute(command.clone()) {
+        Ok(_) => true,
+        Err(error) => {
+            eprintln!("Enemy command rejected: {command:?}: {error:?}");
+            false
         }
     }
 }

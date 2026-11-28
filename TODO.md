@@ -21,9 +21,9 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   guest versus recruited Waystation characters and modal cancellation; fix reproduced inaccessible
   prompts or action leakage.
 
-- [ ] **P2 — Make rejected enemy commands diagnosable.** `src/tactical_ai.rs` and
-  `src/enemy_abilities.rs` discard execution errors. Capture command/unit context, stop repeating a
-  rejected action within the phase, and preserve deterministic fallback behaviour.
+- [ ] **P2 — Exercise rejected enemy command recovery.** Reproduce an execution rejection during an
+  enemy phase and verify the diagnostic and deterministic fallback in a running game. Normal
+  selection validates commands immediately before execution, so this path has not yet been exercised.
 
 - [ ] **P2 — Finish migration of retained source-local suites.** Use the existing library to move
   data, save-integrity, and settled tactical algorithm coverage into `tests/`; remove obsolete

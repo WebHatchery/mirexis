@@ -15,7 +15,8 @@ pub fn ability_name(faction: Option<&str>) -> Option<&'static str> {
     }
 }
 
-pub fn try_activate(session: &mut GameSession, unit_id: &str) {
+/// Returns false only when a validated ability command is unexpectedly rejected.
+pub fn try_activate(session: &mut GameSession, unit_id: &str) -> bool {
     let faction = session
         .unit(unit_id)
         .and_then(|unit| unit.faction.as_deref())
@@ -28,8 +29,9 @@ pub fn try_activate(session: &mut GameSession, unit_id: &str) {
         target_id,
     };
     if session.validate(&command).is_ok() {
-        let _ = session.execute(command);
+        return crate::tactical_ai::execute_enemy_command(session, command);
     }
+    true
 }
 
 pub fn validate(
