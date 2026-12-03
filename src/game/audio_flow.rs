@@ -18,23 +18,10 @@ impl Game {
                     self.show_memorial = false;
                 }
             }
-            UiAction::AudioVolumeDown => {
-                self.audio.adjust_volume(-25, &game_name);
-                self.audio.play(SoundCue::Focus);
-            }
-            UiAction::AudioVolumeUp => {
-                self.audio.adjust_volume(25, &game_name);
-                self.audio.play(SoundCue::Focus);
-            }
-            UiAction::ToggleMute => {
-                let was_muted = self.audio.settings.muted;
-                self.audio.toggle_mute(&game_name);
-                if was_muted {
-                    self.audio.play(SoundCue::Focus);
-                }
-            }
             UiAction::ToggleReducedMotion => self.audio.toggle_reduced_motion(&game_name),
-            UiAction::ToggleFullscreen => self.audio.toggle_fullscreen(&game_name),
+            UiAction::OpenMenu => macroquad_toolkit::menu::open(),
+            UiAction::OpenSharedSettings => macroquad_toolkit::menu::open_settings(),
+            UiAction::ExitGame => macroquad_toolkit::menu::quit_game(),
             _ => {
                 if !tactical_command(action) {
                     self.audio.play(SoundCue::Focus);
@@ -45,8 +32,20 @@ impl Game {
         true
     }
 
-    pub fn apply_display_settings(&self) {
-        self.audio.apply_display();
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            MenuEvent::SettingsApplied(settings) => self.audio.apply_settings(&settings),
+            MenuEvent::ExitToMenu => self.events.push(UiAction::ReturnToTitle),
+            MenuEvent::Action("options") if !self.show_settings => {
+                self.events.push(UiAction::ToggleSettings)
+            }
+            MenuEvent::Action("utilities") if !self.show_utilities => {
+                self.events.push(UiAction::ToggleUtilities)
+            }
+            MenuEvent::Action(_) => {}
+        }
     }
 
     pub fn update_motion(&mut self, dt: f32) {

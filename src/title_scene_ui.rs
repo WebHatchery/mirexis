@@ -63,7 +63,15 @@ pub fn draw(context: TitleDrawContext<'_>) -> Vec<UiAction> {
         true,
         mouse,
     ) {
-        actions.push(UiAction::ToggleSettings);
+        actions.push(UiAction::OpenSharedSettings);
+    }
+    if button(
+        Rect::new(76.0, 436.0, 212.0, 48.0),
+        "EXIT GAME",
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::ExitGame);
     }
     if let Some(focus_continue) = controller_focus_continue {
         let focus = if focus_continue {

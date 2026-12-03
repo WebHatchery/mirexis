@@ -165,8 +165,42 @@ pub fn colony_modal_input(
     }
 }
 impl Game {
+    /// True when Escape has a game sheet, mode or sub-screen to back out of.
+    fn escape_has_target(&self) -> bool {
+        let overlay = self.show_settings
+            || self.show_utilities
+            || self.show_field_notes
+            || self.show_memorial
+            || self.campaign.first_hour.help_open;
+        overlay
+            || match self.state {
+                AppState::Colony => {
+                    self.facility_upgrade_open
+                        || self.salvage_open
+                        || self.operations_focus.is_some()
+                        || self.colony_explorer.is_talking()
+                        || self.colony_operations_open
+                        || self.colony_explorer.build_mode()
+                }
+                AppState::Roster
+                | AppState::GeneLab
+                | AppState::MissionBriefing
+                | AppState::DemoComplete => true,
+                AppState::Tactical => {
+                    self.phase_replay.is_active()
+                        || self.show_tactical_help
+                        || self.show_battle_log
+                        || self.targeting.is_some()
+                }
+                AppState::Title | AppState::Debrief | AppState::FieldReturn => false,
+            }
+    }
+
     pub fn capture_input(&mut self) -> bool {
-        let input = InputState::capture();
+        let mut input = InputState::capture();
+        // Escape belongs to the game only while it has something to close;
+        // otherwise the press is left for the shared menu.
+        input.escape_pressed = self.escape_has_target() && macroquad_toolkit::menu::take_escape();
         let pad = self.gamepad.capture();
         if pad.connected && !self.gamepad_connected {
             self.notifications
@@ -359,7 +393,7 @@ impl Game {
             } else if self.colony_explorer.build_mode() {
                 UiAction::SetColonyBuildMode(false)
             } else {
-                UiAction::ToggleUtilities
+                UiAction::OpenMenu
             });
         }
         if is_key_pressed(KeyCode::B)
@@ -450,7 +484,7 @@ impl Game {
             } else if self.targeting.is_some() {
                 UiAction::CancelTargeting
             } else {
-                UiAction::ReturnToTitle
+                UiAction::OpenMenu
             });
         }
         if is_key_pressed(KeyCode::H) {

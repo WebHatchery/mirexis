@@ -143,11 +143,12 @@ pub enum UiAction {
     PreviousMemorialPage,
     NextMemorialPage,
     SelectFieldNote(usize),
-    AudioVolumeDown,
-    AudioVolumeUp,
-    ToggleMute,
     ToggleReducedMotion,
-    ToggleFullscreen,
+    /// Open the shared Escape menu.
+    OpenMenu,
+    /// Open the shared settings page (volume, display).
+    OpenSharedSettings,
+    ExitGame,
     Save,
     Load,
     DeleteSave,

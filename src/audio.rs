@@ -1,4 +1,5 @@
-//! Procedural response palette and cross-platform preferences.
+//! Procedural response palette and the game's own preferences. Volume and
+//! display come from the shared toolkit settings page.
 
 use crate::state::{BattleEvent, ObjectiveState};
 use macroquad_toolkit::audio::SoundManager;
@@ -25,37 +26,16 @@ pub enum SoundCue {
     Defeat,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AudioSettings {
-    pub volume_percent: u8,
-    pub muted: bool,
+/// Game-specific options, shown on the Options sheet.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Preferences {
     #[serde(default)]
     pub reduced_motion: bool,
-    #[serde(default)]
-    pub fullscreen: bool,
-}
-
-impl Default for AudioSettings {
-    fn default() -> Self {
-        Self {
-            volume_percent: 75,
-            muted: false,
-            reduced_motion: false,
-            fullscreen: false,
-        }
-    }
-}
-
-impl AudioSettings {
-    pub fn normalized(mut self) -> Self {
-        self.volume_percent = self.volume_percent.min(100);
-        self
-    }
 }
 
 pub struct AudioSystem {
     sounds: SoundManager<SoundCue>,
-    pub settings: AudioSettings,
+    pub settings: Preferences,
     pub load_failures: Vec<String>,
     settings_load_error: Option<String>,
 }
@@ -63,15 +43,15 @@ pub struct AudioSystem {
 impl AudioSystem {
     pub async fn new(game_name: &str) -> Self {
         let loaded_settings = match (SlotSaveStore { game_name }).read(SETTINGS_SLOT) {
-            Ok(None) => Ok(AudioSettings::default()),
-            Ok(Some(_)) => load_from_slot::<AudioSettings>(game_name, SETTINGS_SLOT),
+            Ok(None) => Ok(Preferences::default()),
+            Ok(Some(_)) => load_from_slot::<Preferences>(game_name, SETTINGS_SLOT),
             Err(error) => Err(error),
         };
         let (settings, settings_load_error) = match loaded_settings {
-            Ok(settings) => (settings.normalized(), None),
+            Ok(settings) => (settings, None),
             Err(error) => {
                 eprintln!("Could not load preferences; preserving the original: {error}");
-                (AudioSettings::default(), Some(error))
+                (Preferences::default(), Some(error))
             }
         };
         let mut system = Self {
@@ -90,10 +70,12 @@ impl AudioSystem {
     }
 
     pub fn play(&mut self, cue: SoundCue) {
-        self.apply_volume();
-        if !self.settings.muted {
-            self.sounds.play_sfx(cue, 1.0);
-        }
+        self.sounds.play_sfx(cue, 1.0);
+    }
+
+    /// Follow the volumes chosen on the shared settings page.
+    pub fn apply_settings(&mut self, settings: &macroquad_toolkit::settings::GameSettings) {
+        self.sounds.apply_settings(settings, true);
     }
 
     pub fn report_failures(
@@ -119,39 +101,9 @@ impl AudioSystem {
         }
     }
 
-    pub fn adjust_volume(&mut self, delta: i8, game_name: &str) {
-        self.settings.volume_percent =
-            (self.settings.volume_percent as i16 + delta as i16).clamp(0, 100) as u8;
-        if self.settings.volume_percent > 0 {
-            self.settings.muted = false;
-        }
-        self.persist(game_name);
-        self.apply_volume();
-    }
-
-    pub fn toggle_mute(&mut self, game_name: &str) {
-        self.settings.muted = !self.settings.muted;
-        self.persist(game_name);
-        self.apply_volume();
-    }
-
     pub fn toggle_reduced_motion(&mut self, game_name: &str) {
         self.settings.reduced_motion = !self.settings.reduced_motion;
         self.persist(game_name);
-    }
-
-    pub fn toggle_fullscreen(&mut self, game_name: &str) {
-        self.settings.fullscreen = !self.settings.fullscreen;
-        macroquad::window::set_fullscreen(self.settings.fullscreen);
-        self.persist(game_name);
-    }
-
-    /// Restores a saved full-screen preference at launch. Browsers only allow
-    /// full screen from a user gesture, so the web build waits for the toggle.
-    pub fn apply_display(&self) {
-        if cfg!(not(target_arch = "wasm32")) && self.settings.fullscreen {
-            macroquad::window::set_fullscreen(true);
-        }
     }
 
     pub fn persist(&mut self, game_name: &str) {
@@ -160,16 +112,8 @@ impl AudioSystem {
         }
         if let Err(error) = save_to_slot(game_name, SETTINGS_SLOT, &self.settings) {
             self.load_failures
-                .push(format!("Could not persist audio settings: {error}"));
+                .push(format!("Could not persist preferences: {error}"));
         }
-    }
-
-    pub fn apply_volume(&mut self) {
-        self.sounds.sfx_volume = if self.settings.muted {
-            0.0
-        } else {
-            self.settings.volume_percent as f32 / 100.0
-        };
     }
 }
 

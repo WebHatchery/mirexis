@@ -4,7 +4,6 @@ use macroquad::prelude::*;
 use macroquad_toolkit::capture;
 
 use mirexis::game::Game;
-use mirexis::ui;
 
 pub const UI_FONT_SIZES: &[u16] = &[
     9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 30, 34, 82,
@@ -30,33 +29,49 @@ pub fn warm_ui_font_atlases() {
 }
 
 pub fn window_conf() -> Conf {
-    capture::capture_window_conf(
-        "MIREXIS",
-        "Mirexis",
-        1920,
-        1080,
-    )
+    capture::capture_window_conf("MIREXIS", "Mirexis", 1920, 1080)
 }
 
 #[macroquad::main(window_conf)]
 pub async fn main() {
     macroquad_toolkit::ui::set_min_ui_font_size(13.0);
     warm_ui_font_atlases();
+    let shared = macroquad_toolkit::menu::install(
+        "mirexis",
+        macroquad_toolkit::settings::SettingsFeatures {
+            fullscreen: true,
+            ..Default::default()
+        },
+    );
+    if capture::capture_requested("MIREXIS") {
+        set_fullscreen(false);
+    }
+    macroquad_toolkit::menu::set_menu_actions(&[macroquad_toolkit::menu::PauseAction {
+        id: "options",
+        label: "Game Options",
+    }]);
+    macroquad_toolkit::menu::set_pause_actions(&[macroquad_toolkit::menu::PauseAction {
+        id: "utilities",
+        label: "Save / Load",
+    }]);
     let mut game = Game::new().await;
+    game.handle_menu(macroquad_toolkit::menu::MenuEvent::SettingsApplied(shared));
 
     if let Some(configs) = capture::CaptureConfig::all_from_env("MIREXIS") {
         for config in configs {
             game.begin_capture_scene(&config.scene);
             capture::run_capture_once(&config, |dt| {
-                game.update(dt);
-                game.draw();
+                if macroquad_toolkit::menu::begin_frame() {
+                    game.update(dt);
+                    game.draw();
+                    macroquad_toolkit::menu::end_frame();
+                }
             })
             .await;
         }
         return;
     }
 
-    game.apply_display_settings();
     let mut analytics = macroquad_toolkit::analytics::GameAnalytics::start(
         include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/analytics.json")),
         env!("CARGO_PKG_VERSION"),
@@ -67,10 +82,16 @@ pub async fn main() {
 
     loop {
         let dt = get_frame_time().min(0.1);
-        game.update(dt);
-        game.draw();
+        if macroquad_toolkit::menu::begin_frame() {
+            game.update(dt);
+            game.draw();
+            macroquad_toolkit::menu::end_frame();
+        }
+        while let Some(event) = macroquad_toolkit::menu::take_event() {
+            game.handle_menu(event);
+        }
         analytics.observe_run(game.analytics_run_state());
-        analytics.update(game.analytics_playing());
+        analytics.update(game.analytics_playing() && !macroquad_toolkit::menu::is_open());
         next_frame().await;
     }
 }

@@ -82,18 +82,3 @@ fn reinforcement_cue_wins_over_a_damage_tail() {
         Some(SoundCue::Reinforcement)
     );
 }
-
-#[test]
-fn persisted_volume_is_normalized_before_playback() {
-    let settings = AudioSettings {
-        volume_percent: u8::MAX,
-        muted: false,
-        reduced_motion: true,
-        fullscreen: false,
-    }
-    .normalized();
-
-    assert_eq!(settings.volume_percent, 100);
-    assert!(!settings.muted);
-    assert!(settings.reduced_motion);
-}

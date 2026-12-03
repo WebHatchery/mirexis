@@ -120,7 +120,9 @@ impl Game {
         use crate::tactical::ObjectiveState;
         use macroquad_toolkit::analytics::RunState;
         match self.state {
-            AppState::Tactical if self.show_settings => RunState::Paused,
+            AppState::Tactical if self.show_settings || macroquad_toolkit::menu::is_open() => {
+                RunState::Paused
+            }
             AppState::Tactical => RunState::Playing { mode: "mission" },
             AppState::Debrief | AppState::FieldReturn => {
                 self.last_outcome
@@ -143,6 +145,10 @@ impl Game {
     }
 
     pub fn update(&mut self, dt: f32) {
+        macroquad_toolkit::menu::set_in_game(!matches!(
+            self.state,
+            AppState::Title | AppState::DemoComplete
+        ));
         if self.colony_explorer_can_update() {
             self.colony_explorer.update(dt, &self.campaign.colony);
             self.colony_explorer
