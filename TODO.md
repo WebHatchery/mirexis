@@ -33,3 +33,11 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   camera/colony evidence with `docs/PHASE_1_ACCEPTANCE_MATRIX.md` and README, remove obsolete
   alternate-target build commands, and keep outstanding engineering findings distinct from the
   separate participant-study record.
+
+## Desktop resolution
+
+- [ ] **P2 - Verify and fix the actual 1920x1080 client area.** Check the default
+  window with a fresh profile and no size overrides. The recorded client output is 1904x1022. Check window borders and work-area clamping.
+  Correct any mismatch while preserving saved choices and smaller viewports.
+  Repeat the hidden capture for `shared_settings` at 1920x1080, confirm the PNG
+  dimensions and check Settings, gameplay layout and pointer alignment.
