@@ -32,6 +32,11 @@ impl Game {
                 self.state = AppState::Colony;
                 true
             }
+            "shared_settings" => {
+                self.state = AppState::Colony;
+                macroquad_toolkit::menu::open_settings();
+                true
+            }
             "colony_utilities" | "delete_save_confirm" => {
                 self.state = AppState::Colony;
                 self.show_utilities = true;
@@ -49,11 +54,6 @@ impl Game {
                 // power and the rest cannot afford a branch.
                 self.campaign.colony.resources.materials = 40;
                 self.campaign.colony.resources.power = 0;
-                true
-            }
-            "settings" => {
-                self.state = AppState::Colony;
-                self.show_settings = true;
                 true
             }
             "field_notes" => {

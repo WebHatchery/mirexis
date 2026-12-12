@@ -16,6 +16,32 @@ Status: automated and internal verification complete; external playtests pending
 | Browser refresh | WebGL campaign autosave survived a page reload on 29 August 2026 | pass |
 | Resize | Live WebGL city inspected at 1024×768, 1280×720, and 1440×900 with no console warning/error | pass |
 
+## Shared settings and desktop resolution (12 December 2026)
+
+- The default window request remains 1920x1080. Fullscreen remains an existing,
+  opt-in preference; no resolution selector or new default was introduced.
+- On this 1920x1080 Windows display, the work area is 1920x1032. The decorated
+  window capture is 1904x1022 because the requested window cannot occupy more
+  than the available work area without covering the taskbar. The fullscreen
+  capture is 1920x1080. The 1280x720 compact request reports a 1280x720 client
+  to the capture harness but emits a 1264x681 PNG on this host; the settings
+  controls remain visible in the compact capture. These are host/capture
+  measurements, not changes to the game's virtual-canvas dimensions.
+- The game-drawn Accessibility modal is no longer registered as a separate
+  Settings page. Title and colony/field utility Settings actions open the shared
+  full-window page; common audio/display preferences and Mirexis's persisted
+  Reduced motion choice are in one Apply/Cancel flow. The existing
+  `audio_preferences` slot remains the source for Reduced motion, while common
+  settings continue using the toolkit's settings storage.
+- At fullscreen 1920x1080, all page controls and Apply/Cancel/Defaults remain
+  inside the screen. At the compact capture, all rows and actions remain
+  visible. Pointer bounds were reviewed against the toolkit's screen-space
+  pointer hit testing; no live desktop clicks or settings changes were made.
+- `docs/verification/ui_shared_settings.png` records the 1920x1080 fullscreen
+  layout. Title and colony utility actions reach the shared page; the page leaves
+  the current game state behind it intact. Live mission interaction was not
+  performed in this pass.
+
 ## Accessibility and presentation audit
 
 | Concern | Implemented response | Remaining observation target |

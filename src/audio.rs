@@ -26,7 +26,7 @@ pub enum SoundCue {
     Defeat,
 }
 
-/// Game-specific options, shown on the Options sheet.
+/// Mirexis's game-specific setting, exposed in the shared Settings page.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Preferences {
     #[serde(default)]
@@ -102,7 +102,14 @@ impl AudioSystem {
     }
 
     pub fn toggle_reduced_motion(&mut self, game_name: &str) {
-        self.settings.reduced_motion = !self.settings.reduced_motion;
+        self.set_reduced_motion(!self.settings.reduced_motion, game_name);
+    }
+
+    pub fn set_reduced_motion(&mut self, enabled: bool, game_name: &str) {
+        if self.settings.reduced_motion == enabled {
+            return;
+        }
+        self.settings.reduced_motion = enabled;
         self.persist(game_name);
     }
 

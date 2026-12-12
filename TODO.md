@@ -36,11 +36,19 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 
 ## Desktop resolution
 
-- [ ] **P2 - Verify and fix the actual 1920x1080 client area.** Check the default
-  window with a fresh profile and no size overrides. The recorded client output is 1904x1022. Check window borders and work-area clamping.
-  Correct any mismatch while preserving saved choices and smaller viewports.
-  Repeat the hidden capture for `shared_settings` at 1920x1080, confirm the PNG
-  dimensions and check Settings, gameplay layout and pointer alignment.
+- [x] **P2 - Verify desktop request, shared Settings, and compact layout.** The
+  game requests a 1920x1080 window and keeps its existing Fullscreen preference
+  off by default; no resolution picker or forced-fullscreen default was added.
+  On the current 1920x1080 Windows display, the work area is 1920x1032 and the
+  decorated window capture is 1904x1022, so a 1920x1080 windowed client cannot
+  fit without covering the taskbar or extending past the display. Fullscreen
+  capture is 1920x1080. Settings was visually checked at fullscreen 1920x1080,
+  the default windowed host size, and a compact 1280x720 request; see
+  `docs/PHASE_1_HARDENING.md`. The compact capture surface reports 1280x720 but
+  emits a 1264x681 PNG on this host; this is a capture-wrapper/decoration
+  discrepancy, not a reason to change gameplay scaling. Pointer alignment was
+  checked against the toolkit's screen-space `Pointer` hit testing and visible
+  control bounds; no live desktop clicks were injected.
 
 ## UI Simplification
 

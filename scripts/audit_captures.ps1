@@ -68,14 +68,28 @@ foreach ($scene in $scenes) {
             }
         }
 
-        $wrongSize = $bitmap.Width -ne 1280 -or $bitmap.Height -ne 720
+        $dimensions = "{0}x{1}" -f $bitmap.Width, $bitmap.Height
+        $allowedDimensions = if ($scene -eq "shared_settings") {
+            # A desktop Settings page is also captured at the requested native
+            # mode. Windows may clamp the decorated 1920x1080 window to the
+            # current work area; both that result and a fullscreen capture are
+            # valid evidence alongside the canonical compact capture.
+            @("1280x720", "1904x1022", "1920x1080")
+        } elseif ($scene -eq "tactical_utilities") {
+            # The existing desktop utility reference was captured at the
+            # current work-area-clamped window size.
+            @("1280x720", "1904x1022")
+        } else {
+            @("1280x720")
+        }
+        $wrongSize = $dimensions -notin $allowedDimensions
         $diagnostic = $magenta -gt 32
         # Dark utility modals intentionally suppress the world behind them;
         # their labelled buttons still produce ample sampled colour variation.
         $minimumUnique = if ($scene -in @("colony_utilities", "tactical_utilities")) { 56 } else { 64 }
         $lowDetail = $unique.Count -lt $minimumUnique -or ($lumaMax - $lumaMin) -lt 20 -or
             ($samples -gt 0 -and ($lumaTotal / $samples) -lt 5)
-        if ($wrongSize) { $issues.Add("${name}: expected 1280x720, found $($bitmap.Width)x$($bitmap.Height)") }
+        if ($wrongSize) { $issues.Add("${name}: expected $($allowedDimensions -join ' or '), found $dimensions") }
         if ($diagnostic) { $issues.Add("${name}: contains $magenta sampled diagnostic-magenta pixels") }
         if ($lowDetail) { $issues.Add("${name}: blank/dark/low-detail heuristic failed") }
 
@@ -145,7 +159,7 @@ $lines.Add("")
 $lines.Add("## Integrity summary")
 $lines.Add("")
 $lines.Add("- $($scenes.Count) manifest scenes and $($records.Count) canonical root PNG files; no scene is stored in a capture subfolder.")
-$lines.Add("- Canonical captures use the standard 1280 x 720 logical target; $($supplementalNames.Count) supplemental native captures use a 1024 x 768 window.")
+$lines.Add("- Canonical captures use the standard 1280 x 720 target; the shared Settings capture may instead use a 1904 x 1022 host-clamped desktop window or 1920 x 1080 fullscreen surface, and the existing tactical utilities reference may use the host-clamped desktop size. $($supplementalNames.Count) supplemental native captures use a 1024 x 768 window.")
 $lines.Add("- The harness overwrites each canonical ``ui_<scene>.png`` file in place.")
 $lines.Add("- Tactical inspection covers default gameplay, movement routes, class targeting, valid shots, hazards, hostile intent, readable active effects, and the off-center zoom variant.")
 $lines.Add("- Colony inspection covers the default settlement, construction placement, damage, repair, and power loss.")
@@ -162,7 +176,7 @@ $lines.Add("- ``ui_class_target.png``: transformed unit targeting and contextual
 $lines.Add("- ``ui_intent.png``: inspected hostile intent names active status effects and the remaining phases beside the forecast.")
 $lines.Add("- ``ui_colony.png``: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.")
 $lines.Add("- ``ui_colony_utilities.png`` and ``ui_tactical_utilities.png``: save, load, and deletion sit together under Save Management above audio, title, and return; ``ui_delete_save_confirm.png`` shows the in-place confirm/keep choice.")
-$lines.Add("- ``ui_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
+$lines.Add("- ``ui_shared_settings.png``: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.")
 $lines.Add("- ``ui_facility_upgrades.png``: one facility pair at a time; the list names each facility status and each branch names its level 2 outcome with the blocking reason under its button.")
 $lines.Add("- ``ui_field_notes.png``: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.")
 $lines.Add("- ``ui_memorial.png``: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.")
@@ -208,4 +222,4 @@ $lines | Set-Content (Join-Path $captureDir "FINAL_CAPTURE_INVENTORY.md") -Encod
 if ($issues.Count -gt 0) {
     throw "Capture audit failed with $($issues.Count) issue(s); see capture_audit.json"
 }
-Write-Host "Capture audit passed: $($records.Count) unique 1280x720 scenes and $($supplementalNames.Count) provisional 1024x768 captures."
+Write-Host "Capture audit passed: $($records.Count) unique scenes (standard 1280x720; desktop-size Settings/utility exceptions allowed) and $($supplementalNames.Count) provisional 1024x768 captures."

@@ -43,18 +43,26 @@ pub async fn main() {
             ..Default::default()
         },
     );
+    macroquad_toolkit::settings::set_menu_style(macroquad_toolkit::settings::MenuStyle {
+        background: Color::new(0.012, 0.022, 0.030, 1.0),
+        card: Color::new(0.025, 0.055, 0.070, 1.0),
+        control: Color::new(0.065, 0.125, 0.150, 1.0),
+        control_hover: Color::new(0.100, 0.220, 0.240, 1.0),
+        edge: Color::new(0.310, 0.750, 0.640, 1.0),
+        accent: Color::new(1.000, 0.780, 0.320, 1.0),
+        text: Color::new(0.930, 0.960, 0.940, 1.0),
+        heading_font: None,
+        body_font: None,
+    });
     if capture::capture_requested("MIREXIS") {
         set_fullscreen(false);
     }
-    macroquad_toolkit::menu::set_settings_page(macroquad_toolkit::menu::PauseAction {
-        id: "options",
-        label: "Accessibility",
-    });
     macroquad_toolkit::menu::set_pause_actions(&[macroquad_toolkit::menu::PauseAction {
         id: "utilities",
         label: "Save / Load",
     }]);
     let mut game = Game::new().await;
+    game.publish_shared_settings();
     game.handle_menu(macroquad_toolkit::menu::MenuEvent::SettingsApplied(shared));
 
     if let Some(configs) = capture::CaptureConfig::all_from_env("MIREXIS") {

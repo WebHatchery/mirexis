@@ -72,7 +72,7 @@ Each row must have a post-overhaul PNG in the final capture directory and pass t
 | colony | Colony | Prototype island lacks full inhabited/state detail | `ui_colony.png` | PASS |
 | colony_utilities | Colony utility menu | Settings and title recovery competed with Operations in the header | `ui_colony_utilities.png` | PASS |
 | facility_upgrades | Facility-upgrade modal | Facility headers overlapped the first branch row and descriptions ran beneath queue controls | `ui_facility_upgrades.png` | PASS |
-| settings | Settings overlay | No canonical visual reference for persistent audio/readability controls | `ui_settings.png` | PASS |
+| shared_settings | Shared full-window Settings page | Common audio/display and game readability preferences share Apply/Cancel | `ui_shared_settings.png` | PASS |
 | field_notes | Field Notes archive | Acknowledged story beats could not be revisited after dialogue | `ui_field_notes.png` | PASS |
 | memorial | Memorial Register | Permanent costs, failed objectives, and character legacies were only visible in specialist screens | `ui_memorial.png` | PASS |
 | memorial_page_two | Memorial Register page two | Long campaign histories could silently truncate after the first six visible rows | `ui_memorial_page_two.png` | PASS |

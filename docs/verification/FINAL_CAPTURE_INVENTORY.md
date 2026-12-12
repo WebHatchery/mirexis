@@ -1,13 +1,13 @@
 # Mirexis Final Capture Inventory
 
-Generated: 2026-11-03
+Generated: 2026-12-12
 Capture root: `docs/verification`
 Manifest: `scripts/capture_ui.ps1`
 
 ## Integrity summary
 
 - 130 manifest scenes and 130 canonical root PNG files; no scene is stored in a capture subfolder.
-- Canonical captures use the standard 1280 x 720 logical target; 0 supplemental native captures use a 1024 x 768 window.
+- Canonical captures use the standard 1280 x 720 target; the shared Settings capture may instead use a 1904 x 1022 host-clamped desktop window or 1920 x 1080 fullscreen surface, and the existing tactical utilities reference may use the host-clamped desktop size. 0 supplemental native captures use a 1024 x 768 window.
 - The harness overwrites each canonical `ui_<scene>.png` file in place.
 - Tactical inspection covers default gameplay, movement routes, class targeting, valid shots, hazards, hostile intent, readable active effects, and the off-center zoom variant.
 - Colony inspection covers the default settlement, construction placement, damage, repair, and power loss.
@@ -24,7 +24,7 @@ Manifest: `scripts/capture_ui.ps1`
 - `ui_intent.png`: inspected hostile intent names active status effects and the remaining phases beside the forecast.
 - `ui_colony.png`: centered settlement with a visible first-hour coordinator route and undeveloped 20 x 20 frontier.
 - `ui_colony_utilities.png` and `ui_tactical_utilities.png`: save, load, and deletion sit together under Save Management above audio, title, and return; `ui_delete_save_confirm.png` shows the in-place confirm/keep choice.
-- `ui_settings.png`: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.
+- `ui_shared_settings.png`: persistent audio and readability controls show the current volume level, mute state, reduced-motion state, and return path.
 - `ui_facility_upgrades.png`: one facility pair at a time; the list names each facility status and each branch names its level 2 outcome with the blocking reason under its button.
 - `ui_field_notes.png`: the Operations archive keeps chronological speaker, title, transcript, navigation, and return context visible.
 - `ui_memorial.png`: the Operations register keeps persistent scars, recovery records, lost objectives, and character legacies visible with an explicit return path.
@@ -63,15 +63,15 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 1 | title | `ui_title.png` | 418870 | `34c054889ff03673e3197c9b922407c6cec0e3f8dce40568b97697ac6f325f3d` |
 | 2 | title_controller | `ui_title_controller.png` | 422995 | `7917aa394765d3ab462d3809fff7cd4d76067672711b019588b52a98b383aa07` |
 | 3 | title_hover | `ui_title_hover.png` | 418528 | `b232733e3836b01e71e8d2491e9125124b33fc27d74ad262cab37d0671c5d83d` |
-| 4 | colony | `ui_colony.png` | 1774907 | `c08e5cfa34e521a1dfd56cef0687cb5018ba4f40887c6f753fd8db190d08fd89` |
-| 5 | colony_build | `ui_colony_build.png` | 901114 | `b3f9d870291271e38893b71227ad16d4dada5d51df3ddbf634863c7ca5565bf7` |
-| 6 | colony_station | `ui_colony_station.png` | 1455664 | `3c81d487fd0cfb6afc14137bc04f46a499b009dcd53c4e809ec410a9c2178442` |
-| 7 | first_hour_header | `ui_first_hour_header.png` | 1784966 | `35bc89f1f247ca8e7435fec54925f9267e7f5cea78ada29d0d0e3fc6461af9d2` |
+| 4 | colony | `ui_colony.png` | 2152916 | `e50e28a79d7dfcfae77b2f555facadd6a8e9b4b7179a67cd95c687baab1c62a4` |
+| 5 | colony_build | `ui_colony_build.png` | 856301 | `c2eb79afeca0b8b52572aa17642af404d4d797f902e40a383d3189772289bc51` |
+| 6 | colony_station | `ui_colony_station.png` | 1842134 | `19ec85c098b53afb79eb02d21a42dba2b8428c491f514d5bded6b256d2f6ecbd` |
+| 7 | first_hour_header | `ui_first_hour_header.png` | 2162770 | `a80515784adb0631ab0c5205a40eadd03cb409463a2f96e9e25a7dfd9874955b` |
 | 8 | colony_utilities | `ui_colony_utilities.png` | 270514 | `d803c62204b947e77a65a4af54615c7ca4cf40d0ac104d1d555d20335c9c7987` |
-| 9 | delete_save_confirm | `ui_delete_save_confirm.png` | 281038 | `ac637282f3b263fccd773db62f69313e6364bc906403052295500bf838fd2cb2` |
-| 10 | facility_upgrades | `ui_facility_upgrades.png` | 191304 | `76093eb17d6430553746720bbc6b05fc46ab0afb47e45f0ab2abfd6272ebf9fb` |
-| 11 | facility_upgrades_blocked | `ui_facility_upgrades_blocked.png` | 164819 | `e203aa644a6b1f2fafd0baa15b5a7b85f3c0e2869637d3faaebdd71ff900471c` |
-| 12 | settings | `ui_settings.png` | 236148 | `abc1cf14ced7cec57b75e6f1f986d8e80232501fcba6a87d54d9e712602ada6f` |
+| 9 | shared_settings | `ui_shared_settings.png` | 115463 | `198f21b548e7ce47575c9be844320ddcc2d2c7fc3905942559a006d1e0ca1402` |
+| 10 | delete_save_confirm | `ui_delete_save_confirm.png` | 281038 | `ac637282f3b263fccd773db62f69313e6364bc906403052295500bf838fd2cb2` |
+| 11 | facility_upgrades | `ui_facility_upgrades.png` | 191304 | `76093eb17d6430553746720bbc6b05fc46ab0afb47e45f0ab2abfd6272ebf9fb` |
+| 12 | facility_upgrades_blocked | `ui_facility_upgrades_blocked.png` | 164819 | `e203aa644a6b1f2fafd0baa15b5a7b85f3c0e2869637d3faaebdd71ff900471c` |
 | 13 | field_notes | `ui_field_notes.png` | 235899 | `da47f1cd26be99bcf4d8c1756c531702162d130ef2e9ac42b1725b1e5fdc9564` |
 | 14 | memorial | `ui_memorial.png` | 233541 | `aff0f650247bd9506716ad501d46e1570e32d4886baf58fe77d9811736bbb5d1` |
 | 15 | memorial_page_two | `ui_memorial_page_two.png` | 116103 | `1694bbcb23f2cf7d9aed194b238915e8d68ce5eb4489bc02db1e0aabeb204d00` |
@@ -135,7 +135,7 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 73 | loadout_briefing | `ui_loadout_briefing.png` | 209866 | `68518a296f3caf249f029a394362af61def5be184fb5752154be211657ac7879` |
 | 74 | pressure | `ui_pressure.png` | 248075 | `beacebe0969a41704d9d311306604206d1e7a01b08f1781337b2eb81adf34d1e` |
 | 75 | gameplay | `ui_gameplay.png` | 1627286 | `4fb295c452f60bb5eebde2e0a5ca82622ca74ffd31b883ab615ce06ffcdf2e90` |
-| 76 | tactical_utilities | `ui_tactical_utilities.png` | 699878 | `70237a5cd2f218f4747b188afcd7b806db62dc591211090d85a583fb05c41a4c` |
+| 76 | tactical_utilities | `ui_tactical_utilities.png` | 1370358 | `2fb3bff9e6c22f9efd90550dd5b31edcd843730d6404c271b12ecb79c5c6aa65` |
 | 77 | camera_zoom_min | `ui_camera_zoom_min.png` | 1351912 | `30b8b2c39aec85da2ce09e646619d6a2593f81994c5b2794bbb1239cbf508c94` |
 | 78 | camera_zoom_max | `ui_camera_zoom_max.png` | 1874761 | `b54ca96d4231150544f14c97afb87fac0f02377eb320aa3a86f88ed8cc37fa37` |
 | 79 | camera_map_edge | `ui_camera_map_edge.png` | 1871178 | `efe08bc01eb600f91de7fd985e2b6cb1efd6723e7e487edffe599ad687b46b5e` |
@@ -167,7 +167,7 @@ Supplemental native-window captures: . The uniform scale makes small labels and 
 | 105 | first_hour_skipped_tactical | `ui_first_hour_skipped_tactical.png` | 1632801 | `d3472dac25238e9bb1617fc3ae31ee56db98f1c0b68cd7adaba8cbfcefc07ef8` |
 | 106 | first_hour_return | `ui_first_hour_return.png` | 1775259 | `0d3bfd18d8c7b277a453fad5e473e79ea618439d702e7a207219d899abd2ea6e` |
 | 107 | first_hour_promise | `ui_first_hour_promise.png` | 1776164 | `1f4d303ad6aba823c7406284c67e40d85ea4d4526aaa67a7dab07ece2c8d420c` |
-| 108 | first_hour_operations | `ui_first_hour_operations.png` | 1256754 | `0df4e8a740f74f0bc05ba1ec56dfeebab1ae6d5c35b7c6be918562fd6c03b834` |
+| 108 | first_hour_operations | `ui_first_hour_operations.png` | 1583153 | `3190ea4800230226a452907679991d65aa0a002260a489fbf064beee65653efc` |
 | 109 | battle_log | `ui_battle_log.png` | 692288 | `97c300088a209566d2e448fc55cd8ca2197ed9529aa4e399a3c2e998102cf015` |
 | 110 | combat_feedback | `ui_combat_feedback.png` | 1624510 | `2ff5581724c85a3dc11d91762612d800419827525e115e6d1ff23402da37ee44` |
 | 111 | phase_replay | `ui_phase_replay.png` | 1546697 | `18546ad784931a3562f28352724553e7635955d55db5079f99e908b2583d212a` |

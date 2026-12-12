@@ -17,11 +17,15 @@ and [docs/PHASE_1_PLAYTEST_LOG.md](docs/PHASE_1_PLAYTEST_LOG.md).
 
 ## Screen decisions and viewport target
 
-**Supported resolution: 1280×720 desktop.** The game is laid out on a 1280×720
-logical canvas (`src/ui.rs`) and is reviewed at exactly that size in native,
-browser, and embedded builds. Smaller windows and touch-primary play are not
-supported targets; layouts are not reflowed for them. Verification captures in
-`docs/verification/` are 1280×720.
+**Gameplay layout target: 1280x720.** Native startup requests a 1920x1080 window;
+the existing Fullscreen setting is optional and stays off by default. Gameplay
+uses a 1280x720 logical canvas (`src/ui.rs`) and is reviewed at that target in
+native, browser, and embedded builds. The shared Settings page fills the window
+and was checked at 1920x1080 and a compact viewport, but the rest of the game
+does not claim compact-window support. On a 1920x1080 Windows display, window
+decorations/work-area clamping produce a 1904x1022 client capture. Standard
+verification captures use 1280x720; the shared Settings and existing tactical
+utilities references may record the desktop dimensions noted in the audit.
 
 | Screen | Current decision and dominant area | Advancing action and essential context | Deferred information and desktop layout |
 | --- | --- | --- | --- |

@@ -3,24 +3,42 @@
 use super::Game;
 use crate::audio::SoundCue;
 use crate::ui::UiAction;
+use macroquad_toolkit::settings::{SettingsChoice, SettingsExtension, SettingsSection};
 use macroquad_toolkit::ui::VirtualUi;
 
 impl Game {
+    /// Keep the game's one custom accessibility choice in the common draft.
+    pub fn publish_shared_settings(&self) {
+        macroquad_toolkit::menu::set_settings_extension(SettingsExtension {
+            general: vec![SettingsSection {
+                title: "Accessibility".to_owned(),
+                choices: vec![SettingsChoice {
+                    key: "mirexis_reduced_motion".to_owned(),
+                    label: "Reduced motion".to_owned(),
+                    options: vec!["Off".to_owned(), "On".to_owned()],
+                    value: if self.audio.settings.reduced_motion {
+                        1
+                    } else {
+                        0
+                    },
+                    default: 0,
+                }],
+            }],
+            ..SettingsExtension::default()
+        });
+    }
     pub fn apply_audio_action(&mut self, action: &UiAction) -> bool {
         let game_name = self.data.config.game_name.clone();
         match action {
             UiAction::ToggleSettings => {
-                self.show_settings = !self.show_settings;
-                if self.show_settings {
-                    self.show_utilities = false;
-                    self.clear_colony_explorer_motion();
-                    self.show_field_notes = false;
-                    self.show_memorial = false;
-                } else {
-                    macroquad_toolkit::menu::return_to_settings();
-                }
+                // Keep legacy callers on the same full-window page as title and utility menus.
+                self.show_settings = false;
+                macroquad_toolkit::menu::open_settings();
             }
-            UiAction::ToggleReducedMotion => self.audio.toggle_reduced_motion(&game_name),
+            UiAction::ToggleReducedMotion => {
+                self.audio.toggle_reduced_motion(&game_name);
+                self.publish_shared_settings();
+            }
             UiAction::OpenMenu => macroquad_toolkit::menu::open(),
             UiAction::OpenSharedSettings => macroquad_toolkit::menu::open_settings(),
             UiAction::ExitGame => macroquad_toolkit::menu::quit_game(),
@@ -38,11 +56,17 @@ impl Game {
     pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
         use macroquad_toolkit::menu::MenuEvent;
         match event {
-            MenuEvent::SettingsApplied(settings) => self.audio.apply_settings(&settings),
-            MenuEvent::ExitToMenu => self.events.push(UiAction::ReturnToTitle),
-            MenuEvent::Action("options") if !self.show_settings => {
-                self.events.push(UiAction::ToggleSettings)
+            MenuEvent::SettingsApplied(settings) => {
+                self.audio.apply_settings(&settings);
+                if let Some(value) =
+                    macroquad_toolkit::menu::settings_choice("mirexis_reduced_motion")
+                {
+                    let game_name = self.data.config.game_name.clone();
+                    self.audio.set_reduced_motion(value == 1, &game_name);
+                }
+                self.publish_shared_settings();
             }
+            MenuEvent::ExitToMenu => self.events.push(UiAction::ReturnToTitle),
             MenuEvent::Action("utilities") if !self.show_utilities => {
                 self.events.push(UiAction::ToggleUtilities)
             }
