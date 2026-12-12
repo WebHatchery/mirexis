@@ -7,7 +7,13 @@ use macroquad_toolkit::grid::TilePos;
 
 impl Game {
     pub fn begin_capture_scene(&mut self, scene: &str) {
+        macroquad_toolkit::menu::close();
         self.reset_capture_world();
+        if scene == "shared_settings" {
+            self.state = AppState::Colony;
+            macroquad_toolkit::menu::open_settings();
+            return;
+        }
         if self.capture_campaign_scene(scene) || self.capture_tactical_scene(scene) {
             return;
         }

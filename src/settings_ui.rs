@@ -20,7 +20,7 @@ pub fn draw_modal(settings: Preferences, open: bool, mouse: Vec2, actions: &mut 
         &SurfaceStyle::new(Color::new(0.04, 0.07, 0.075, 0.99))
             .with_border(2.0, Color::new(0.34, 0.86, 0.68, 1.0)),
     );
-    text("OPTIONS", 432.0, 274.0, 28.0, dark::TEXT_BRIGHT);
+    text("ACCESSIBILITY", 432.0, 274.0, 28.0, dark::TEXT_BRIGHT);
 
     text("READABILITY", 432.0, 316.0, 17.0, dark::ACCENT);
     if button(
@@ -36,7 +36,12 @@ pub fn draw_modal(settings: Preferences, open: bool, mouse: Vec2, actions: &mut 
         actions.push(UiAction::ToggleReducedMotion);
     }
 
-    if button(Rect::new(432.0, 404.0, 386.0, 42.0), "RETURN", true, mouse) {
+    if button(
+        Rect::new(432.0, 404.0, 386.0, 42.0),
+        "BACK TO SETTINGS",
+        true,
+        mouse,
+    ) {
         actions.push(UiAction::ToggleSettings);
     }
 }

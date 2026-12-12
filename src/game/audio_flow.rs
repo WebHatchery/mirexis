@@ -16,6 +16,8 @@ impl Game {
                     self.clear_colony_explorer_motion();
                     self.show_field_notes = false;
                     self.show_memorial = false;
+                } else {
+                    macroquad_toolkit::menu::return_to_settings();
                 }
             }
             UiAction::ToggleReducedMotion => self.audio.toggle_reduced_motion(&game_name),

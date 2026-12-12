@@ -46,10 +46,10 @@ pub async fn main() {
     if capture::capture_requested("MIREXIS") {
         set_fullscreen(false);
     }
-    macroquad_toolkit::menu::set_menu_actions(&[macroquad_toolkit::menu::PauseAction {
+    macroquad_toolkit::menu::set_settings_page(macroquad_toolkit::menu::PauseAction {
         id: "options",
-        label: "Game Options",
-    }]);
+        label: "Accessibility",
+    });
     macroquad_toolkit::menu::set_pause_actions(&[macroquad_toolkit::menu::PauseAction {
         id: "utilities",
         label: "Save / Load",
